@@ -89,4 +89,28 @@ An empty GitHub wiki **cannot be cloned** — `git clone` fails until at least o
 page exists, and the first page can only be created through the browser UI. If
 you ever recreate this wiki from scratch, make `Home` in the browser first.
 
+## Line endings — pinned to LF
+
+The wiki is edited from Windows, Linux and the browser UI, so line endings
+drift. A Windows checkout that rewrites a page will convert it to CRLF, and git
+then reports **every line as changed** — the real edit disappears into the
+noise.
+
+This bit [[Log]] first, and worst: a one-line append showed as 37 added and 35
+deleted lines. An append-only history whose diffs are unreadable is not much of
+a history.
+
+`.gitattributes` in the wiki repo now pins everything to LF:
+
+```text
+* text=auto eol=lf
+*.md text eol=lf
+```
+
+If you find a page showing whole-file churn for a small edit, it predates the
+fix — run `git add --renormalize .` and commit that separately from the content
+change. The main repo has the same trap in a different place; see
+[[Decision-Spec-Kit-Upgrade]], where Spec Kit hashes its scripts as LF while
+`.gitattributes` forced CRLF.
+
 See also: [[Wiki-Conventions]], [[Gotchas]], [[Home]].

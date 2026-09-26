@@ -29,6 +29,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Flat namespace — folders do not nest, filenames must be globally unique | [[Wiki-Conventions]] |
 | YAML frontmatter is **not** stripped by the wiki; it renders as visible junk. Use the `<!--meta -->` block | [[Wiki-Conventions]] |
 | Browser-UI edits bypass `wiki:lint` entirely | [[Guide-Wiki-Contributing]] |
+| A Windows checkout rewrites a page to CRLF, so a one-line edit diffs as whole-file churn; `.gitattributes` pins the wiki to LF | [[Guide-Wiki-Contributing]] |
 | 5,000-file soft limit; GitHub Pages is the documented escape hatch | [[Wiki-Conventions]] |
 
 ## Toolchain and validation
