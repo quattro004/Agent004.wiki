@@ -101,9 +101,11 @@ Two items are left open rather than hidden:
 - The bundled `git` extension is **orphaned**. `specify extension update` skips
   it with *"Not found in catalog"*, because `.specify/extension-catalogs.yml`
   lists only the community catalog while `git` became a bundled extension at
-  `v0.10.0`. It is frozen at `v1.0.0`.
+  `v0.10.0`. It is frozen at `v1.0.0`. Tracked in
+  [issue #24](https://github.com/quattro004/Agent004/issues/24).
 - `.specify/extensions.yml` still wires two hooks to `taskstoissues`, which
-  upstream has slated for deprecation.
+  upstream has slated for deprecation. Tracked in
+  [issue #25](https://github.com/quattro004/Agent004/issues/25).
 
 Removed CLI flags — `--ai`, `--ai-commands-dir`, `--no-git` — no longer exist.
 New surfaces worth knowing: `/speckit.converge`, presets, the workflow
