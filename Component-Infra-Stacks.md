@@ -1,0 +1,99 @@
+<!--meta
+type: component
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - packages/infra/lib/agent-stack.ts
+  - packages/infra/lib/budget-stack.ts
+  - packages/infra/lib/cognito-stack.ts
+  - packages/infra/lib/frontend-stack.ts
+  - packages/infra/lib/handlers/websocket-handler.ts
+related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget-Ceiling, Concept-Credential-Hygiene]
+-->
+
+# Component Infra Stacks
+
+The infra package defines four CDK stacks: WebSocket/Lambda plumbing, monthly budget enforcement, Cognito guest identity, and static frontend hosting. It also contains the WebSocket Lambda handler described in [[Component-WebSocket-Transport]]. The CDK code read on 2026-09-26 does not define an AgentCore runtime construct and does not define an AgentCore Memory construct.
+
+## Files
+
+- `packages/infra/lib/agent-stack.ts`
+- `packages/infra/lib/budget-stack.ts`
+- `packages/infra/lib/cognito-stack.ts`
+- `packages/infra/lib/frontend-stack.ts`
+- `packages/infra/lib/handlers/websocket-handler.ts`
+
+## Exported classes and props
+
+- `class AgentStack extends cdk.Stack`
+- `interface BudgetStackProps extends cdk.StackProps { unauthRole: iam.Role; unauthPolicyName: string; }`
+- `class BudgetStack extends cdk.Stack`
+- `interface CognitoStackProps extends cdk.StackProps { agentRuntimeArn: string; }`
+- `class CognitoStack extends cdk.Stack`
+  - `identityPoolId: string`
+  - `unauthRole: iam.Role`
+  - `unauthPolicyName: string`
+- `class FrontendStack extends cdk.Stack`
+- `handler: APIGatewayProxyWebsocketHandlerV2`
+
+## `AgentStack`
+
+Current resources:
+
+- Imports two SSM SecureString parameters by name for weather and news API keys.
+- Creates `WebSocketHandler` Lambda from `lib/handlers`, Node.js 22.x, 30 second timeout, 256 MB memory.
+- Publishes a Lambda version and `live` alias for rollback.
+- Grants the Lambda read access to those two secure parameters.
+- Creates an API Gateway v2 WebSocket API with route selection expression `$request.body.type`.
+- Creates Lambda proxy integration.
+- Creates `$connect` route with `AWS_IAM` authorization.
+- Creates `$disconnect` and `$default` routes.
+- Creates `prod` stage with auto deploy and route throttling.
+- Grants API Gateway permission to invoke the Lambda alias.
+- Grants the Lambda `execute-api:ManageConnections` for the WebSocket API.
+- Outputs the WebSocket endpoint, live alias ARN, and expected SSM parameter names.
+
+Important verification: no AgentCore runtime resource and no AgentCore Memory resource are constructed in `agent-stack.ts`. There is no `CfnMemory`, memory ID output, memory policy, or AgentCore memory wiring in the stack code read.
+
+## `BudgetStack`
+
+Current resources:
+
+- SNS topic for budget alerts.
+- Inline Node.js 22 Lambda that deletes a named inline policy from the unauth role.
+- IAM permission allowing that Lambda to delete the specific role policy.
+- Lambda subscription to the SNS topic.
+- AWS Budgets monthly cost budget named for Max Height, with actual-cost notifications at 50%, 80%, and 100% of a 10 USD monthly amount.
+- Output for the alert topic ARN.
+
+The 100% budget notification drives the hard-stop Lambda by removing the unauthenticated role policy supplied by `CognitoStack`.
+
+## `CognitoStack`
+
+Current resources:
+
+- Cognito Identity Pool with unauthenticated identities enabled.
+- Federated unauthenticated IAM role for Cognito Identity.
+- Policy allowing `bedrock-agentcore:InvokeAgentRuntime` on `props.agentRuntimeArn`.
+- Policy allowing Polly neural synthesis with `VoiceId` constrained to `Matthew`; resource is `*`.
+- Identity pool role attachment.
+- Output for the identity pool ID.
+
+The stack exposes `unauthRole` and `unauthPolicyName` so [[Concept-Budget-Ceiling]] enforcement can detach the policy.
+
+## `FrontendStack`
+
+Current resources:
+
+- Private S3 bucket with block-public-access, S3-managed encryption, SSL enforcement, destroy removal policy, and auto-delete objects.
+- CloudFront response headers policy with CSP, content-type options, frame deny, strict-origin referrer policy, and HSTS.
+- CloudFront distribution with S3 origin access control, HTTPS redirect, `index.html` root, and SPA-style 403/404 fallback to `/index.html`.
+- Outputs for distribution URL and bucket name.
+
+## Gotchas
+
+- Known deviation C4 is real in current code: `agent-stack.ts` does not contain an AgentCore Memory construct.
+- `CognitoStackProps` requires an `agentRuntimeArn`, but `AgentStack` does not create or expose an AgentCore runtime ARN.
+- `AgentStack` deploys a WebSocket Lambda handler from infra code; it is not the same runtime path as `packages/agent/src/index.ts`.
+- `AgentStack` outputs a WebSocket endpoint. Treat deployed endpoint values as public routing data, and avoid copying environment-specific endpoints into public wiki pages.

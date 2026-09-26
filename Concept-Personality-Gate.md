@@ -1,0 +1,64 @@
+<!--meta
+type: concept
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - .specify/memory/constitution.md
+related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability]
+-->
+
+# Personality Gate
+
+Personality gate combines constitution principles P3 and P5. The character is
+the product, and its quality is evaluated offline rather than by a live judge in
+the request path.
+
+P3 says the personality gate is a **hard gate**, not a checkpoint. No 3D work,
+visual polish, or stretch features may ship until the golden-set rubric passes.
+The constitution names this as Phase 1.5 in `initial-plan.md`.
+
+P5 says personality evaluation must use offline golden sets and rubrics. A live
+LLM must **not** score live outputs in the hot path.
+
+The concrete rubric requirement appears in the quality gates: the golden-set
+rubric has **50 cases** and must pass before any visual or audio polish ships.
+It is evaluated offline, consistent with P5.
+
+For implementation work, this means:
+
+- Do not prioritize visual spectacle over the character response quality gate.
+- Do not add a second live LLM call to grade every response.
+- Do not hide personality regressions behind animation, audio effects, or UI
+  polish.
+- When behavior changes, add tests or golden-set coverage that proves the
+  intended voice and constraints still hold.
+- Make regressions diagnosable through traces and logs, not by guessing from a
+  demo failure.
+
+The ban on a real-time judge is both a cost and reliability rule. A second LLM
+call per response would add latency, double part of the inference cost, and
+create feedback-loop hazards where the judge influences what it judges.
+
+Use [[Concept-Testing-And-TDD]] for the code-level discipline around behavior
+changes. Use [[Concept-Observability]] when a personality failure must be traced
+back through the production path.
+
+## Practical review questions
+
+When a change affects prompts, memory, tools, response shaping, or audio/visual
+presentation, ask:
+
+- Does it improve the character, or only the wrapper around the character?
+- Is the expected behavior represented in an offline test or golden case?
+- Could this make responses generic, overly helpful, or out of voice?
+- Does it add live latency or cost for evaluation that belongs offline?
+- Can a regression be diagnosed later without recreating the exact demo?
+
+The personality gate is intentionally earlier than polish. A slicker screen
+cannot compensate for weak behavior, and a polished regression is harder to
+remove because it feels more finished.
+
+When in doubt, protect the voice first and defer presentation work.
+
+See also: [[Source-Constitution]], [[Concept-Budget-Ceiling]].

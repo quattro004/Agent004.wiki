@@ -1,0 +1,117 @@
+<!--meta
+type: guide
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - README.md
+  - AGENTS.md
+  - .github/copilot-instructions.md
+  - specs/001-max-height-ai-character/quickstart.md
+  - package.json
+  - packages/infra/test/toolchain.test.ts
+related: [Guide-Validation-Gate, Guide-Deployment, Guide-MCP-Servers, Source-Quickstart]
+-->
+
+# Guide: Local Setup
+
+This repo is a pnpm workspace for **Max Height**:
+
+| Package | Purpose | Local command |
+| --- | --- | --- |
+| `packages/frontend` | React + Vite web app | `cd packages/frontend && pnpm run dev` |
+| `packages/agent` | Strands/AgentCore agent | `cd packages/agent && pnpm run dev` |
+| `packages/infra` | AWS CDK infrastructure | `cd packages/infra && npx cdk synth` |
+
+Read [[Guide-Validation-Gate]] after setup; `pnpm run validate` is the final
+quality gate. Deployment-only tooling is covered in [[Guide-Deployment]].
+
+## Prerequisites
+
+For install/build/test, you need a system Node new enough to run pnpm under the
+repo's engine check, and a pnpm 11 install capable of self-switching. AWS CLI,
+CDK CLI, AgentCore CLI and Docker are only needed for deployment work.
+
+**Do not add Corepack steps.** The toolchain is self-pinning:
+
+- `package.json` `packageManager` pins the exact pnpm version.
+- `package.json` `devEngines.runtime` pins the Node runtime range and tells pnpm
+  to download it when missing.
+- `packages/infra/test/toolchain.test.ts` verifies `devEngines.runtime` exists,
+  downloads on failure, and stays on the same Node major as `.nvmrc`.
+
+That trap is indexed from [[Gotchas]] because adding Corepack would be redundant
+and can age badly as Node distributions change.
+
+## Clone and install
+
+```sh
+git clone https://github.com/quattro004/Agent004.git
+cd Agent004
+
+node -v
+npm install -g pnpm@11   # only if pnpm 11 is not already installed
+
+pnpm install
+```
+
+After `pnpm install`, the repo's pinned tools take over. Use:
+
+```sh
+pnpm -v
+pnpm exec node -v
+```
+
+to confirm the active script toolchain, not just the system binaries on `PATH`.
+
+## Run the packages locally
+
+### Frontend
+
+```sh
+cd packages/frontend
+pnpm run dev
+```
+
+The frontend dev server runs the browser app with hot reload. Local UI work can
+use mock backend behavior; AWS credentials are not required just to iterate on
+the app shell.
+
+### Agent
+
+```sh
+cd packages/agent
+pnpm run dev
+```
+
+The quickstart also documents `agentcore dev` for local AgentCore-style work.
+That path needs deployment tooling and AWS credentials for Bedrock calls.
+
+### Infrastructure
+
+```sh
+cd packages/infra
+npx cdk synth
+npx cdk diff
+```
+
+Do not deploy casually. See [[Guide-Deployment]] first, especially the split
+between CDK-managed stacks and the AgentCore Runtime V2 deployment path.
+
+## Optional MCP servers
+
+MCP config is for AI coding assistants, not for building, testing or deploying
+the repo. See [[Guide-MCP-Servers]] before editing `.mcp.json` or
+`.vscode/mcp.json`.
+
+## First health check
+
+Run the full gate after install:
+
+```sh
+pnpm run validate
+```
+
+It chains lint, formatting, type-check, build and tests. See
+[[Guide-Validation-Gate]] for the exact order, individual commands, and known
+validation traps.

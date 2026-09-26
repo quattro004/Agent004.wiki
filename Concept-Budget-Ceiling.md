@@ -1,0 +1,68 @@
+<!--meta
+type: concept
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - .specify/memory/constitution.md
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene]
+-->
+
+# Budget Ceiling
+
+Budget ceiling is constitution principle P2. The budget is not guidance, a
+target, or a monthly hope; it is a hard project rule.
+
+The constitution sets the concrete limit at **$10/month** and requires automated
+enforcement:
+
+- AWS Budgets email alarms must fire at **$5** and **$8**.
+- A hard-stop mechanism must activate at **$10**, such as disabling the Cognito
+  guest role.
+- A per-session token cap must be enforced.
+- No feature ships without a documented cost model.
+
+The quality gate adds another concrete threshold: every feature must include a
+cost estimate before implementation begins, and any feature that pushes the
+projected monthly total above **$8** must include a mitigation plan.
+
+For someone writing code, this changes what "done" means. A new agent call,
+TTS path, memory operation, hosted asset workflow, or AWS resource is not just a
+technical change; it is a cost-model change. The implementation must preserve
+the cap, expose enough telemetry to prove usage, and fail closed before runaway
+spend.
+
+This is why [[Concept-Cloud-Only-Inference]] centralizes AI work on AWS: one
+path can be metered and stopped. It is also why [[Concept-Credential-Hygiene]]
+avoids credential mechanisms that create unnecessary account-level cost or
+blast radius.
+
+Practical rules:
+
+- Do not add a recurring cloud resource without an explicit cost model.
+- Do not bypass per-session limits for convenience in tests or demos.
+- Do not treat free-tier assumptions as permanent facts; verify them before
+  acting.
+- Prefer mechanisms that can be disabled automatically when the cap is reached.
+
+The project is a personal, non-commercial fan project. Budget control is a
+product requirement, not an afterthought.
+
+## What to watch in reviews
+
+Budget risk is not limited to obvious infrastructure. Reviewers should look for:
+
+- New model calls, retries, background jobs, or scheduled prompts.
+- Longer prompts, larger context windows, or unbounded memory reads.
+- TTS generation that can be repeated without a session cap.
+- Hosted assets or logs whose storage grows without a lifecycle policy.
+- Any test, demo, or script that can accidentally call paid cloud services.
+
+If a feature is useful but pushes the projected monthly total above **$8**, the
+mitigation plan must be written before implementation proceeds. If the hard cap
+would be exceeded, the feature is out of scope until the design changes.
+
+Cost estimates do not need false precision, but they do need enough detail for
+another contributor to verify the assumption later.
+
+See also: [[Source-Constitution]], [[Concept-Observability]].

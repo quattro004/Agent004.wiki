@@ -1,0 +1,119 @@
+<!--meta
+type: guide
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - specs/001-max-height-ai-character/quickstart.md
+  - docs/infra-plan.md
+  - .specify/memory/constitution.md
+related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V2, Component-Infra-Stacks]
+-->
+
+# Guide: Deployment
+
+Deployment is split on purpose:
+
+- **CDK owns the stacks**: Cognito, WebSocket/Lambda integration, frontend
+  hosting, budget controls, and the rest of the infrastructure modeled in
+  `packages/infra`.
+- **AgentCore Runtime V2 is deployed outside CDK** with the `agentcore` CLI or
+  AWS CLI, because V2 requires `platformVersion: V2` and the current
+  CloudFormation/CDK path cannot set it.
+
+Read [[Decision-AgentCore-Runtime-V2]] before changing this split and
+[[Component-Infra-Stacks]] before editing stack code.
+
+## Prerequisites
+
+Install and validate the repo first:
+
+```sh
+pnpm install
+pnpm run validate
+```
+
+Deployment additionally requires the AWS CLI, AWS CDK CLI, AgentCore CLI,
+Docker for container-based agent work, and temporary AWS credentials supplied as
+environment variables. Per [[Concept-Credential-Hygiene]], do not store
+long-lived access keys on disk and do not paste credentials into docs, chats,
+issues or pull requests.
+
+## Deploy guardrails first
+
+The project has a hard budget ceiling. The infra plan calls out that spend
+guardrails should exist before runtime resources that can spend money. In
+practice, deploy or verify the budget controls before bringing up the agent
+runtime.
+
+## CDK-managed infrastructure
+
+From the infra package:
+
+```sh
+cd packages/infra
+npx cdk synth
+npx cdk diff
+npx cdk deploy --all
+```
+
+The quickstart describes these stacks:
+
+| Stack | Role |
+| --- | --- |
+| CognitoStack | Guest identity pool and scoped IAM roles |
+| AgentStack | WebSocket API, Lambda integration, SSM parameter imports, and memory-related infrastructure as implemented |
+| FrontendStack | S3 bucket and CloudFront distribution |
+| BudgetStack | Budget alarms and hard-stop controls |
+
+Keep deployment output and generated identifiers out of public wiki pages if
+they include account-specific values. This page intentionally uses only generic
+names and commands.
+
+## AgentCore Runtime V2
+
+The agent runtime targets platform version V2. The quickstart and infra plan
+both state that CDK/CloudFormation cannot currently set that platform version,
+so deploy the runtime with:
+
+```sh
+cd packages/agent
+agentcore deploy
+```
+
+If the CLI cannot express the required V2 flag, use the AWS CLI control-plane
+operation with `--platform-version V2` and placeholders for project-specific
+values. Do not document account IDs, ARNs containing account IDs, credentials or
+secret endpoints in the wiki.
+
+After create/update, poll runtime status until it reaches a terminal or ready
+state. The infra plan notes that V2 operations can return while creation is
+still in progress; updating or deleting too early can conflict.
+
+## Frontend publish
+
+After the stacks and runtime are deployed, copy the relevant stack outputs into
+the frontend environment file locally, then build and publish the static app:
+
+```sh
+cd packages/frontend
+pnpm run build
+aws s3 sync dist/ s3://<frontend-bucket>
+```
+
+Use placeholders in docs and handoffs. Real bucket names, distribution domains,
+credentials and account-specific ARNs do not belong in this public wiki.
+
+## Rollback posture
+
+The quickstart documents a Lambda `live` alias for the WebSocket handler so a
+bad handler deploy can be rolled back by repointing the alias to a known-good
+version. Treat rollback commands as operational runbooks and keep any concrete
+resource identifiers out of wiki pages.
+
+## Before and after deployment
+
+Run [[Guide-Validation-Gate]] before deployment. After deployment, verify the
+user-visible path rather than assuming stack success proves product success:
+frontend loads, the connection path works, and graceful failure states still
+show Max Height rather than a blank page.

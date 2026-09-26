@@ -60,4 +60,18 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | The brass knob is **baked pixels** in `TV-frame.png`; `.volume-knob` geometry is asserted by an E2E test | [[Feature-Volume-Knob]] |
 | Never write "Max Headroom" in project-visible copy — the name is **Max Height** | [[Concept-IP-And-Legal-Posture]] |
 
+## Code that is not what it looks like
+
+Found while ingesting the code on 2026-09-26. Each one is a place where the
+obvious assumption is wrong.
+
+| Trap | Full story on |
+| --- | --- |
+| Volume lives in local `App.tsx` state, **not** in `voiceStore` — so it resets on reload | [[Component-Volume-Knob]] |
+| `TextInput` allows 2,000 characters; the Lambda rejects `user_message` text over **500** | [[Component-WebSocket-Transport]] |
+| Speech input is fully written but **not wired into `App.tsx`** — only `TextInput` renders | [[Component-Speech-Input]] |
+| `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
+| `createAgentCoreMemoryClient()` deliberately **throws** — production memory is not configured | [[Component-Agent-Runtime]] |
+| `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
+
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].

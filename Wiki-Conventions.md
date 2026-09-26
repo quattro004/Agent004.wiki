@@ -101,8 +101,9 @@ A source that has since left the tree is cited by **pinned git permalink** —
 - No orphans — every page has at least one inbound link.
 - Every `[[wikilink]]` resolves to an existing page.
 - A valid metadata block with a known `type` and `status`.
-- Every path in `sources:` resolves — a live repo path, or a `path@sha`
-  permalink for a source that has been removed.
+- Every path in `sources:` resolves — a live repo path, a `path@sha`
+  permalink for a source that has been removed, or an absolute URL for an
+  off-repo source such as a GitHub issue.
 - Filenames match an allowed prefix and are unique.
 - Page length is at most 300 lines; longer pages must split.
 - [[Log]] has an entry at least as new as the newest page `updated:`.

@@ -1,0 +1,104 @@
+<!--meta
+type: component
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - packages/frontend/src/audio/audioChain.ts
+  - packages/frontend/src/audio/eqProcessor.ts
+  - packages/frontend/src/audio/pitchProcessor.ts
+  - packages/frontend/src/audio/staticProcessor.ts
+  - packages/frontend/src/audio/stutterProcessor.ts
+  - packages/frontend/src/audio/worklet.d.ts
+  - packages/frontend/src/hooks/useAudio.ts
+related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation]
+-->
+
+# Component Audio Chain
+
+The audio chain is the browser-side Web Audio path for generated speech and TV static. It registers four `AudioWorkletProcessor`s, routes decoded speech through them, exposes volume control through a `GainNode`, and feeds mouth animation by sampling low-frequency analyser energy. It is created by [[Component-Frontend-App]] and updates [[Component-State-Stores]] through `voiceStore`.
+
+## Files
+
+- `packages/frontend/src/audio/audioChain.ts` owns `AudioContext`, worklet registration, node graph, static playback, volume, mouth-open detection, and disposal.
+- `packages/frontend/src/audio/stutterProcessor.ts` replays a short ring buffer while stuttering.
+- `packages/frontend/src/audio/pitchProcessor.ts` pitch-shifts speech upward using a granular delay-line ring buffer.
+- `packages/frontend/src/audio/eqProcessor.ts` adds a boosted 4-6 kHz-ish band back into the dry signal.
+- `packages/frontend/src/audio/staticProcessor.ts` injects short white-noise bursts.
+- `packages/frontend/src/audio/worklet.d.ts` declares worklet globals for TypeScript.
+- `packages/frontend/src/hooks/useAudio.ts` subscribes to conversation completion, synthesizes TTS, plays audio, and polls mouth state.
+
+## Exported functions and types
+
+- `interface AudioChain`
+  - `init(): Promise<void>`
+  - `play(audioBuffer: AudioBuffer): void`
+  - `stop(): void`
+  - `setVolume(level: number): void`
+  - `getIsMouthOpen(): boolean`
+  - `triggerStutter(): void`
+  - `triggerStaticBurst(): void`
+  - `playStatic(durationMs?: number): void`
+  - `stopStatic(): void`
+  - `dispose(): void`
+- `createAudioChain(): AudioChain`
+- `interface UseAudioHandle { dispose: () => void; }`
+- `createUseAudio(audioChain: AudioChain, budget?: ReturnType<typeof createBudgetDegradation>): UseAudioHandle`
+
+The processor modules register names rather than exporting functions:
+
+- `registerProcessor('stutter-processor', StutterProcessor)`
+- `registerProcessor('pitch-processor', PitchProcessor)`
+- `registerProcessor('eq-processor', EqProcessor)`
+- `registerProcessor('static-processor', StaticProcessor)`
+
+## Graph order
+
+`audioChain.init()` creates and connects:
+
+```text
+AudioBufferSourceNode
+  -> stutter-processor
+  -> pitch-processor
+  -> eq-processor
+  -> static-processor
+  -> AnalyserNode
+  -> GainNode
+  -> AudioContext.destination
+```
+
+`playStatic()` is separate: it creates a looping mono white-noise `AudioBufferSourceNode` and connects it directly to the `GainNode`, so the same volume knob controls power-on static. It does not pass through stutter, pitch, EQ, static burst, or analyser.
+
+## Parameters and control surfaces
+
+There are no exported `AudioParam` maps from the worklets. Runtime controls are methods and `MessagePort` messages:
+
+| Node | Control exposed today | Fixed parameters in code |
+| --- | --- | --- |
+| `stutter-processor` | Port messages `{ type: 'stutter-start' }` and `{ type: 'stutter-stop' }` | 2,205-sample ring buffer, about 50 ms at 44.1 kHz |
+| `pitch-processor` | None | `pitchFactor = 1.05`, `RING_SIZE = 8192`, `GRAIN_SIZE = 1024` |
+| `eq-processor` | None | hard-coded biquad-like coefficients and `boostGain = 2.0` |
+| `static-processor` | Port message `{ type: 'burst' }` | 441-sample burst, `burstGain = 0.15` |
+| `AnalyserNode` | `getIsMouthOpen()` reads it | `fftSize = 256`, first 8 bins averaged, threshold `100` |
+| `GainNode` | `setVolume(level)` | level clamped to `[0, 1]`, 20 ms linear ramp |
+
+## Hook behavior
+
+`createUseAudio()` subscribes to `useConversationStore`. When it observes `isStreaming` transition from true to false with non-empty `currentResponseText`, it processes that turn once by `currentTurnIndex`.
+
+Normal path:
+
+1. Set `useVoiceStore.getState().setSpeaking(true)`.
+2. Call `synthesizeTurn(text)`.
+3. Decode `audioData` in a temporary `AudioContext`.
+4. Call `audioChain.play(audioBuffer)`.
+5. Poll `audioChain.getIsMouthOpen()` every 50 ms and write `setMouthOpen(isOpen)`.
+
+Fallback path uses browser speech synthesis when budget degradation is in `browser_tts` mode, when Polly returns text-only, or when Polly throws and browser TTS is available.
+
+## Gotchas
+
+- `createUseAudio()` starts mouth polling after `audioChain.play()`, but no callback from `AudioBufferSourceNode.onended` stops polling or resets `isSpeaking` when speech finishes. `dispose()` stops polling, and error/browser fallback paths reset speaking, but the successful audio-buffer path does not.
+- `audioChain.play()` is a no-op before `init()` has completed; callers must initialize first.
+- `triggerStutter()` always schedules `stutter-stop` after 80 ms and also triggers a static burst.
+- `setVolume()` before initialization is buffered in `pendingVolume` and applied after nodes exist.

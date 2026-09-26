@@ -1,0 +1,66 @@
+<!--meta
+type: concept
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - .specify/memory/constitution.md
+related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Graceful-Degradation]
+-->
+
+# Cloud-Only Inference
+
+Cloud-only inference is constitution principle P1. It means the browser is a
+presentation and input surface, not an AI runtime.
+
+The constitution's hard rule is direct: **all LLM inference and TTS MUST run
+server-side on AWS.** The project permits **no on-device model weights, no
+WebGPU inference, and no browser-side LLMs.**
+
+In practice, code written for Max Height must preserve a single server-side AI
+path:
+
+- The frontend can capture input, manage UI state, render the avatar, and play
+  audio.
+- The frontend must not load, cache, ship, or execute model weights.
+- The frontend must not add browser-side LLM packages, local model runtimes, or
+  WebGPU inference fallbacks.
+- Text-to-speech belongs on the AWS-backed path, with browser TTS only as a
+  degradation choice if a spec explicitly allows it.
+- Any new AI behavior must be observable and budgeted in the cloud path before
+  it ships.
+
+The reason is operational control. A single inference path gives the project
+one place to monitor, one place to cap cost, and one place to debug behavior.
+It also keeps the experience consistent across machines instead of depending on
+client GPU support.
+
+This principle is tightly coupled to [[Concept-Budget-Ceiling]] because every
+AI call must be counted against the $10/month hard cap. It also depends on
+[[Concept-Graceful-Degradation]]: when the cloud path is unavailable, the app
+should show an in-character error state rather than silently trying an
+unapproved local model.
+
+For implementation work, treat "can we just run this in the browser?" as a
+constitution question, not an engineering shortcut. The answer is no unless the
+constitution is amended.
+
+## Code review checklist
+
+Before approving a change that touches AI behavior, check:
+
+- No browser dependency downloads or executes model weights.
+- No WebGPU path is introduced as an inference optimization.
+- No local LLM fallback is hidden behind capability detection.
+- TTS requests still flow through the server-side AWS path unless an approved
+  fallback page or spec says otherwise.
+- Usage can be associated with cloud-side traces and cost controls.
+
+Allowed browser-side work includes rendering, audio playback, microphone
+capture, speech-recognition integration, connection state, and fallback UI.
+Those are client capabilities, not inference.
+
+If a proposed package blurs that line, evaluate it under
+[[Concept-Supply-Chain-Discipline]] and the constitution before adding it.
+
+See also: [[Source-Constitution]], [[Concept-Observability]].
