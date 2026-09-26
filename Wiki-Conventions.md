@@ -155,6 +155,13 @@ it on the page that owns it and link it from [[Gotchas]] in the same change.**
 This is the human-facing counterpart to the `AGENTS.md` rule about keeping
 steering files current — same discipline, wider audience.
 
+**Publish what you remember** — agents also keep private memories. Those reach
+one agent and one user; they reach no contributor and no human reader. So
+storing a memory is a trigger to ask whether the same fact belongs here. A
+personal working preference does not. A repo convention, a corrected fact, or a
+trap does — on the page that owns it, plus [[Gotchas]] if it is a trap. The test
+is simple: *would the next contributor lose an hour without this?*
+
 ## Session start ritual
 
 ```sh
