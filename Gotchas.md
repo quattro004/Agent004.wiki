@@ -1,0 +1,63 @@
+<!--meta
+type: guide
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - docs/llm-wiki-plan.md
+  - AGENTS.md
+  - specs/001-max-height-ai-character/tasks.md
+related: [Wiki-Conventions, Guide-Wiki-Contributing, Index, Home]
+-->
+
+# Gotchas
+
+A curated index of traps — things that cost someone an hour and would cost the
+next person the same hour. Each line is a pointer; the full story lives on the
+page that owns the thing, so it is also found *in context*.
+
+**The standing rule:** when you hit a non-obvious trap, write it on the relevant
+page **and add a line here, in the same change.** See [[Wiki-Conventions]].
+
+## Wiki and documentation
+
+| Trap | Full story on |
+| --- | --- |
+| Wiki edits are live — no branch, no pull request, no CI | [[Guide-Wiki-Contributing]] |
+| An empty wiki cannot be cloned; the first page must be made in the browser | [[Guide-Wiki-Contributing]] |
+| The wiki's default branch is `master`, not `main` | [[Guide-Wiki-Contributing]] |
+| Flat namespace — folders do not nest, filenames must be globally unique | [[Wiki-Conventions]] |
+| YAML frontmatter is **not** stripped by the wiki; it renders as visible junk. Use the `<!--meta -->` block | [[Wiki-Conventions]] |
+| Browser-UI edits bypass `wiki:lint` entirely | [[Guide-Wiki-Contributing]] |
+| 5,000-file soft limit; GitHub Pages is the documented escape hatch | [[Wiki-Conventions]] |
+
+## Toolchain and validation
+
+| Trap | Full story on |
+| --- | --- |
+| A local `wiki/` clone breaks `prettier --check .` unless ignored | [[Guide-Validation-Gate]] |
+| eslint ignores `scripts/` and `*.mjs` — root scripts are silently unlinted and untested | [[Guide-Validation-Gate]] |
+| pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
+| `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
+| GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
+| The toolchain self-pins via `packageManager` + `devEngines.runtime` — never add Corepack steps | [[Guide-Local-Setup]] |
+
+## Specs, process and infrastructure
+
+| Trap | Full story on |
+| --- | --- |
+| A `[x]` in `tasks.md` is a claim, not proof (deviation C4) | [[Source-Tasks-001]] |
+| AgentCore Runtime V2 cannot be set by CDK or CloudFormation — deploy via the CLI (C5) | [[Decision-AgentCore-Runtime-V2]] |
+| MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
+| MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
+| `speckit.plan` destructively regenerates an existing feature's artifacts | [[Source-Initial-Plan]] |
+| Package names and service limits recorded in `specs/` go stale — verify before acting on them | [[Concept-Supply-Chain-Discipline]] |
+
+## Product and UI
+
+| Trap | Full story on |
+| --- | --- |
+| The brass knob is **baked pixels** in `TV-frame.png`; `.volume-knob` geometry is asserted by an E2E test | [[Feature-Volume-Knob]] |
+| Never write "Max Headroom" in project-visible copy — the name is **Max Height** | [[Concept-IP-And-Legal-Posture]] |
+
+See also: [[Index]], [[Wiki-Conventions]], [[Log]].

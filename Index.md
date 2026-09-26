@@ -1,0 +1,96 @@
+<!--meta
+type: guide
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - docs/llm-wiki-plan.md
+related: [Home, Wiki-Conventions, Gotchas, Log]
+-->
+
+# Index
+
+Every page on this wiki. Read this first; drill in from here.
+
+## Spine
+
+- [[Home]] — entry point.
+- `_Sidebar` — navigation, shown on every page.
+- **Index** — this page.
+- [[Log]] — append-only record of wiki changes.
+- [[Wiki-Conventions]] — the schema: naming, metadata, workflows, content rules.
+- [[Gotchas]] — curated index of traps.
+
+## Concepts — cross-cutting principles
+
+- [[Concept-Cloud-Only-Inference]] — P1. No on-device AI.
+- [[Concept-Budget-Ceiling]] — P2. The $10/month hard cap.
+- [[Concept-Personality-Gate]] — P3 and P5. Personality-first, no real-time judge.
+- [[Concept-IP-And-Legal-Posture]] — P4 and P7. Naming, likeness, audience.
+- [[Concept-Supply-Chain-Discipline]] — P6. Dependencies, pinning, lockfiles.
+- [[Concept-Graceful-Degradation]] — P8. Every path has a fallback.
+- [[Concept-Observability]] — P9. Instrument before you ship.
+- [[Concept-Testing-And-TDD]] — P10. Red, green, refactor.
+- [[Concept-Credential-Hygiene]] — P11. No secrets, anywhere.
+
+## Components — what the code actually is
+
+- [[Component-Frontend-App]] — React + Vite app shell and routing of state.
+- [[Component-Audio-Chain]] — Web Audio worklets: stutter, EQ, pitch, static.
+- [[Component-Volume-Knob]] — the volume control component as it exists today.
+- [[Component-CRT-Presentation]] — CRT frame, shader, static, avatar cyclers.
+- [[Component-Speech-Input]] — microphone capture and speech recognition.
+- [[Component-WebSocket-Transport]] — connection manager, reconnect, rate limit.
+- [[Component-State-Stores]] — Zustand stores and their ownership boundaries.
+- [[Component-Agent-Runtime]] — Strands agent, tools, memory, personality.
+- [[Component-Infra-Stacks]] — the CDK stacks.
+
+## Contracts — interfaces that must not drift
+
+- [[Contract-WebSocket-API]]
+- [[Contract-Message-Protocol]]
+- [[Contract-Polly-TTS]]
+- [[Contract-Greeting-Manifest]]
+- [[Contract-Re-Engagement-Manifest]]
+
+## Decisions — why it is the way it is
+
+- [[Decision-LLM-Model-Selection]]
+- [[Decision-Strands-SDK]]
+- [[Decision-AgentCore-Runtime-V2]]
+- [[Decision-Polly-Voice]]
+- [[Decision-Testing-Strategy]]
+- [[Decision-Browser-TTS-Fallback]]
+- [[Decision-Dependency-Refresh]]
+- [[Decision-Spec-Kit-Upgrade]] — *deferred*
+- [[Decision-Wiki-As-Knowledge-Base]]
+
+## Features — current state of a capability
+
+- [[Feature-Max-Height-Core]] — the core experience.
+- [[Feature-Volume-Knob]] — volume control; specified, not yet built.
+
+## Guides — how to do a thing
+
+- [[Guide-Local-Setup]]
+- [[Guide-Validation-Gate]]
+- [[Guide-Deployment]]
+- [[Guide-MCP-Servers]]
+- [[Guide-Wiki-Contributing]]
+
+## Sources — distilled raw material
+
+Each page summarizes one immutable source so an agent can absorb it without
+reading the original, while keeping a citable link back.
+
+- [[Source-Constitution]]
+- [[Source-Spec-001]]
+- [[Source-Tasks-001]]
+- [[Source-Quickstart]]
+- [[Source-Spec-002]]
+- [[Source-Initial-Plan]]
+- [[Source-Personality-Bible]]
+- [[Source-Infra-Plan]]
+- [[Source-Audio-Plan]]
+- [[Source-Image-Prompts]]
+- [[Source-LLM-Wiki-Plan]]

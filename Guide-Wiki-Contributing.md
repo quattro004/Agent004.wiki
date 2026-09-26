@@ -1,0 +1,92 @@
+<!--meta
+type: guide
+status: current
+updated: 2026-09-26
+verified: 2026-09-26
+sources:
+  - docs/llm-wiki-plan.md
+related: [Wiki-Conventions, Gotchas, Home, Guide-Validation-Gate]
+-->
+
+# Guide: Contributing to This Wiki
+
+If you are editing a page on github.com, this is the page you need. You will not
+see `AGENTS.md` and you will not run our tooling.
+
+## The one thing to know first
+
+**Wiki edits are live.** A GitHub wiki has no branches, no pull requests, no
+review and no CI. Whatever you save is published immediately to everyone.
+
+## Two ways to edit
+
+### Browser (github.com)
+
+Fine for a typo or a one-paragraph correction. Note that **browser edits bypass
+`wiki:lint` entirely** — nothing checks your links, your metadata block or your
+page name. Read [[Wiki-Conventions]] before you save.
+
+### Local clone (preferred for anything larger)
+
+```sh
+pnpm run wiki:pull    # clones into ./wiki on first run, pulls thereafter
+# ...edit files in ./wiki...
+pnpm run wiki:lint
+pnpm run wiki:push
+```
+
+`./wiki` is a **separate git repository** and is gitignored by the main repo. It
+is also excluded from `prettier`, so it cannot break `pnpm run validate`. See
+[[Guide-Validation-Gate]].
+
+Its default branch is **`master`**, not `main`. Scripts must not assume
+otherwise.
+
+## Rules for every page
+
+Full detail in [[Wiki-Conventions]]. The short version:
+
+- Start the file with the `<!--meta ... -->` block. Not YAML frontmatter — the
+  wiki renders frontmatter as visible junk.
+- Name the file with an allowed prefix: `Concept-`, `Component-`, `Contract-`,
+  `Decision-`, `Feature-`, `Guide-`, `Source-`. Names are globally unique; the
+  namespace is flat, folders do not nest.
+- Add the page to [[Index]] and append a line to [[Log]].
+- Cite your sources in `sources:`; set `verified:` to the date you actually
+  checked the claims against the code.
+- Keep the page under 300 lines.
+- This wiki is **public**: never write "Max Headroom" in project copy (the name
+  is **Max Height**), and never write a credential, access key or AWS account
+  ID.
+- Hit a non-obvious trap? Write it on the page that owns it and link it from
+  [[Gotchas]], in the same change.
+
+## Reverting a bad edit
+
+The wiki is a git repository, so a bad push is recoverable — just not
+automatically, and not before people have seen it.
+
+```sh
+cd wiki
+git log --oneline
+git revert <sha>
+git push origin master
+```
+
+## The asymmetry worth remembering
+
+Main-repo changes go through a branch and a pull request. Wiki changes do not —
+they are live the moment they are pushed. So when a change spans both, the wiki
+half goes public **before** the pull request merges. If the pull request is
+later reworked or rejected, the wiki must be reverted separately.
+
+This is the price of the no-branching workflow that motivated the wiki in the
+first place. It is worth paying; it is not worth forgetting.
+
+## First-page bootstrap
+
+An empty GitHub wiki **cannot be cloned** — `git clone` fails until at least one
+page exists, and the first page can only be created through the browser UI. If
+you ever recreate this wiki from scratch, make `Home` in the browser first.
+
+See also: [[Wiki-Conventions]], [[Gotchas]], [[Home]].
