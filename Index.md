@@ -62,7 +62,7 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Decision-Testing-Strategy]]
 - [[Decision-Browser-TTS-Fallback]]
 - [[Decision-Dependency-Refresh]]
-- [[Decision-Spec-Kit-Upgrade]] — *deferred*
+- [[Decision-Spec-Kit-Upgrade]] — upgraded to `v1.0.12`; `iterate` removed
 - [[Decision-Wiki-As-Knowledge-Base]]
 
 ## Features — current state of a capability

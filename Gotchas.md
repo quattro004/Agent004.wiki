@@ -41,6 +41,9 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
 | The toolchain self-pins via `packageManager` + `devEngines.runtime` — never add Corepack steps | [[Guide-Local-Setup]] |
+| Spec Kit hashes its managed `.ps1` as **LF**; `.gitattributes` needs an `eol=lf` exception or every script falsely reports as modified | [[Decision-Spec-Kit-Upgrade]] |
+| Upgrade Spec Kit with `specify integration upgrade`, never `init --here --force` — upstream calls `--force` an escape hatch | [[Decision-Spec-Kit-Upgrade]] |
+| Spec Kit **extensions** get no per-file hashing — `extension update` deletes and reinstalls, so local patches vanish without a diff | [[Decision-Spec-Kit-Upgrade]] |
 
 ## Specs, process and infrastructure
 

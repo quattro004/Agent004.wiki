@@ -35,7 +35,7 @@ This is the foundation of [[Decision-Wiki-As-Knowledge-Base]].
 | Decision | Summary |
 | --- | --- |
 | D1 | Hybrid SDD: Spec Kit for large/new/constitutional work, wiki for current-state synthesis and lightweight changes |
-| D2 | Defer Spec Kit upgrade to a separate follow-up |
+| D2 | Defer Spec Kit upgrade to a separate follow-up — **done**, see [[Decision-Spec-Kit-Upgrade]] |
 | D3 | Keep `specs/` and `docs/` as immutable raw sources; use pinned permalinks for removed sources |
 | D4 | Migrate the volume-knob spec into the wiki rather than keeping stale active spec duplication |
 | D5 | Use a gitignored local `wiki/` clone plus pull/push scripts |

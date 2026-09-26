@@ -7,7 +7,7 @@ sources:
   - .specify/memory/constitution.md
   - AGENTS.md
   - package.json
-related: [Source-Constitution, Guide-Validation-Gate, Concept-Personality-Gate]
+related: [Source-Constitution, Guide-Validation-Gate, Concept-Personality-Gate, Decision-Spec-Kit-Upgrade]
 -->
 
 # Testing And TDD
@@ -31,6 +31,31 @@ This repo uses a mandatory RED-GREEN-REFACTOR loop for production code:
 The loop repeats for each behavior. Bug fixes start with a failing regression
 test. Features start with a test for the user-observable behavior. Refactors
 that should not change behavior are protected by existing tests.
+
+## Methodology is raised, not waited for
+
+Making TDD mandatory was not enough on its own. Nothing prompted an agent to
+*raise* methodology before starting, so work began and tests followed. Since
+[[Decision-Spec-Kit-Upgrade]], both steering files open the work with the
+question instead.
+
+Two things get answered before any code is written, in the first response, even
+when nobody asked:
+
+1. **Does this need a spec?** A new user-facing capability, a new AWS resource
+   or cost-model change, a required constitution check, or work needing research
+   first all trigger the hybrid rule in [[Wiki-Conventions]] — recommend
+   `/speckit.specify` before coding.
+2. **What is the failing test?** Name it before writing the implementation.
+
+Either can be declined, but **explicitly and with a reason** recorded in the
+pull request or issue. Silence is not consent. The agent pushes back once,
+naming the trigger and the concrete cost of skipping it — usually an invented
+hard number, or a constitution check that never ran — then respects the call and
+notes the exception.
+
+The `tdd` skill asks the spec question in its Phase 0, so it lands before the
+first failing test rather than after the implementation.
 
 The final repository gate is:
 
