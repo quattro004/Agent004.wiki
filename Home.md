@@ -4,7 +4,7 @@ status: current
 updated: 2026-09-26
 verified: 2026-09-26
 sources:
-  - docs/llm-wiki-plan.md
+  - docs/llm-wiki-plan.md@3de6dca
   - README.md
 related: [Index, Wiki-Conventions, Gotchas, Guide-Wiki-Contributing, Log]
 -->

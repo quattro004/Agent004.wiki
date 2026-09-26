@@ -4,8 +4,8 @@ status: current
 updated: 2026-09-26
 verified: 2026-09-26
 sources:
-  - docs/llm-wiki-plan.md
-related: [Wiki-Conventions, Guide-Wiki-Contributing, Gotchas, Source-LLM-Wiki-Plan]
+  - docs/llm-wiki-plan.md@3de6dca
+related: [Wiki-Conventions, Guide-Wiki-Contributing, Gotchas, Source-LLM-Wiki-Plan, Source-LLM-Wiki-Pattern]
 -->
 
 # Decision: Wiki as Knowledge Base
@@ -75,5 +75,6 @@ endpoints, or project-visible forbidden copy. The metadata and link rules in
 ## Status/verification
 
 Current as of 2026-09-26, verified against `docs/llm-wiki-plan.md`. See
-[[Source-LLM-Wiki-Plan]] for the distilled source and [[Guide-Wiki-Contributing]]
-for the operational workflow.
+[[Source-LLM-Wiki-Plan]] for the distilled source, [[Source-LLM-Wiki-Pattern]]
+for the originating idea and how this implementation diverges from it, and
+[[Guide-Wiki-Contributing]] for the operational workflow.

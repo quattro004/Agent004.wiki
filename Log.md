@@ -4,7 +4,7 @@ status: current
 updated: 2026-09-26
 verified: 2026-09-26
 sources:
-  - docs/llm-wiki-plan.md
+  - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Log]
 -->
 
@@ -31,5 +31,7 @@ resolved — see [[Wiki-Conventions]].
 | 11 | 2026-09-26 | The abandoned third-party `iterate` extension removed — it sat in the unprotected extension tier where our local PowerShell patch would have vanished silently. Three toolchain traps added to [[Gotchas]], including the `.gitattributes` CRLF-versus-LF trap that made Spec Kit's own integrity check report six false positives. |
 | 12 | 2026-09-26 | [[Concept-Testing-And-TDD]] gained "Methodology is raised, not waited for": the spec question and the failing-test question are now answered up front rather than remembered mid-way, and declining either requires a stated reason. |
 | 13 | 2026-09-26 | New convention in [[Wiki-Conventions]] — **"Publish what you remember."** An agent's private memory reaches one agent and one user, so storing one is now a trigger to ask whether the fact belongs on the wiki too. Personal preferences stay private; conventions, corrected facts and traps get published. Audited today's memories against the rule: the Spec Kit LF-hashing trap and the `integration upgrade` command were already on the wiki, and the remaining one is a personal preference. |
+| 14 | 2026-09-26 | `docs/llm-wiki-plan.md` **removed from the tree** and re-cited by pinned permalink `@3de6dca` across nine pages; [[Source-LLM-Wiki-Plan]] marked `superseded`, the same treatment [[Source-Spec-002]] received. All 31 of the plan's tasks were complete but none were ever ticked, so it read as entirely unstarted, and it still carried the four Spec Kit values [[Decision-Spec-Kit-Upgrade]] disproved. Audited the rest of `docs/`: `audio-plan` (phases 4–5) and `infra-plan` (phases 1–6) have open work and stay; `initial-plan`, the personality bible and the image prompts remain useful as reference. |
+| 15 | 2026-09-26 | **First genuinely external source ingested** — [[Source-LLM-Wiki-Pattern]], the Karpathy idea file this wiki implements. The attribution had lived only in `docs/llm-wiki-plan.md`, so retiring that plan would have left the wiki unable to explain where its own design came from. The page records what was kept, changed and dropped, and is honest about the divergence: every page here arrived by *ingest*, none was ever filed back from a *query*, and the LLM health pass still has no trigger. It also names the operating difference — external sources arrive as **task-driven research**, not as a curated reading list. |
 
 See also: [[Index]], [[Home]].

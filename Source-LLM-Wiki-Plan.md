@@ -1,16 +1,20 @@
 <!--meta
 type: source
-status: current
+status: superseded
 updated: 2026-09-26
 verified: 2026-09-26
 sources:
-  - docs/llm-wiki-plan.md
+  - docs/llm-wiki-plan.md@3de6dca
 related: [Wiki-Conventions, Guide-Wiki-Contributing, Gotchas, Decision-Wiki-As-Knowledge-Base]
 -->
 
 # Source: LLM Wiki Plan
 
-Source path: `docs/llm-wiki-plan.md`.
+Source path: `docs/llm-wiki-plan.md@3de6dca` — **removed from the tree.** Every
+one of its 31 tasks was completed, but none were ever ticked, so the file read
+as entirely unstarted; it also carried four Spec Kit values that
+[[Decision-Spec-Kit-Upgrade]] later disproved. It is cited by pinned permalink,
+the same treatment [[Source-Spec-002]] received.
 
 This is the plan that created the agent-maintained wiki. It is now historical
 provenance: the wiki itself, especially [[Wiki-Conventions]],

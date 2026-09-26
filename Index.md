@@ -4,7 +4,7 @@ status: current
 updated: 2026-09-26
 verified: 2026-09-26
 sources:
-  - docs/llm-wiki-plan.md
+  - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Gotchas, Log]
 -->
 
@@ -94,3 +94,4 @@ reading the original, while keeping a citable link back.
 - [[Source-Audio-Plan]]
 - [[Source-Image-Prompts]]
 - [[Source-LLM-Wiki-Plan]]
+- [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
