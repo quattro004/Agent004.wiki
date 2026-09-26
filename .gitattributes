@@ -1,0 +1,6 @@
+# The wiki is edited from Windows, Linux and the GitHub browser UI.
+# Without this, a Windows checkout rewrites every line of a page it touches and
+# the diff swamps the real change -- which matters most for Log.md, where the
+# whole point is a readable append-only history.
+* text=auto eol=lf
+*.md text eol=lf
