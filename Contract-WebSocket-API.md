@@ -1,15 +1,15 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/contracts/websocket-api.md
   - packages/frontend/src/types/messages.ts
   - packages/frontend/src/services/websocketManager.ts
   - packages/frontend/src/hooks/useWebSocket.ts
   - packages/infra/lib/handlers/websocket-handler.ts
-related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core, Source-Spec-001]
+related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core, Source-Spec-001, Source-AgentCore-Bidirectional-Streaming]
 -->
 
 # Contract: WebSocket API
@@ -138,6 +138,26 @@ interface ErrorPayload {
 | 4002 | rate limit exceeded |
 | 4008 | presigned URL expired |
 | 4500 | internal server error |
+
+## Native AgentCore WebSocket — an alternative, not a plan
+
+AgentCore Runtime now supports WebSocket natively, which would let the browser
+reach the runtime directly and delete the API Gateway and Lambda hop from the
+table above. **Nothing has been decided or deployed**, and adopting it would
+trip the Spec Kit hybrid rule, so it needs a spec rather than a pull request.
+
+Three parts of the contract above conflict with the platform and would have to
+change together:
+
+| Contract says | Platform does |
+| --- | --- |
+| `Subprotocol: none` | Browser OAuth carries the token in `Sec-WebSocket-Protocol`; no other subprotocol is supported |
+| Custom close codes `4000`–`4500` | Emits `1000`/`1001`/`1008`/`1009`/`1011`; our semantics would move into application frames |
+| Ping every 30 seconds | *Any* activity — including ping/pong — resets the 15-minute idle timer, so the session never scales to zero |
+
+The 32 KB maximum message size already matches. Full detail, including the
+WebRTC option and its budget implications, is on
+[[Source-AgentCore-Bidirectional-Streaming]].
 
 ## Verified implementation status
 

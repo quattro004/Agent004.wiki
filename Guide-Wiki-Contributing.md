@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Wiki-Conventions, Gotchas, Home, Guide-Validation-Gate]
@@ -34,6 +34,20 @@ pnpm run wiki:pull    # clones into ./wiki on first run, pulls thereafter
 pnpm run wiki:lint
 pnpm run wiki:push
 ```
+
+`wiki:push` stages and commits only when the working tree is dirty, then pushes
+whether or not this run committed anything. Pass your own commit message as an
+argument — `pnpm run wiki:push "Record the CRLF trap"` — otherwise it uses
+`Update wiki`. Committing by hand first is fine and often better, since the
+history then carries a real message.
+
+> **This used to be broken.** The script was a shell one-liner,
+> `git add -A && git commit -m "Update wiki" && git push`. On a clone whose work
+> was already committed, `git commit` found nothing to commit and exited
+> non-zero, so `&&` short-circuited and **the push never ran** — while the
+> failure looked like an ordinary "nothing to commit" message. The wiki appeared
+> published when it was not. It now lives in `packages/repo-tools`, where it is
+> typechecked and covered by tests. See [[Gotchas]].
 
 `./wiki` is a **separate git repository** and is gitignored by the main repo. It
 is also excluded from `prettier`, so it cannot break `pnpm run validate`. See

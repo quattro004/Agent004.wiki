@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - README.md
   - AGENTS.md
@@ -89,6 +89,17 @@ That means a root-level script in `scripts/` or an `.mjs` helper can be
 unlinted and untested while `pnpm run validate` still passes. This is why repo
 tooling belongs in a workspace package such as `packages/repo-tools` instead of
 root scripts. [[Gotchas]] links here for this trap too.
+
+**This is not hypothetical.** `wiki:push` was a root `package.json` one-liner,
+`git add -A && git commit -m "Update wiki" && git push`. The `&&` chain encodes a
+conditional — push *only if* the commit succeeded — which is logic, and logic in
+a root script is checked by nothing. On a clone whose work was already
+committed, `git commit` exited non-zero and the push silently never ran. It took
+a wiki that looked published but was not to surface it. Moving it into
+`packages/repo-tools` put it under types, lint and eight tests.
+
+The rule that follows: **a root `package.json` script may chain commands, but the
+moment it encodes a decision, it belongs in a package.**
 
 ## What this gate does not mean
 

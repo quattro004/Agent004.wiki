@@ -30,6 +30,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | YAML frontmatter is **not** stripped by the wiki; it renders as visible junk. Use the `<!--meta -->` block | [[Wiki-Conventions]] |
 | Browser-UI edits bypass `wiki:lint` entirely | [[Guide-Wiki-Contributing]] |
 | A Windows checkout rewrites a page to CRLF, so a one-line edit diffs as whole-file churn; `.gitattributes` pins the wiki to LF | [[Guide-Wiki-Contributing]] |
+| `wiki:push` used to skip the push entirely when the clone was already committed — `add && commit && push` short-circuited on a clean tree, so the wiki looked published when it was not | [[Guide-Wiki-Contributing]] |
 | 5,000-file soft limit; GitHub Pages is the documented escape hatch | [[Wiki-Conventions]] |
 
 ## Toolchain and validation
@@ -38,6 +39,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | --- | --- |
 | A local `wiki/` clone breaks `prettier --check .` unless ignored | [[Guide-Validation-Gate]] |
 | eslint ignores `scripts/` and `*.mjs` — root scripts are silently unlinted and untested | [[Guide-Validation-Gate]] |
+| Logic in a root `package.json` script is invisible to lint, types and tests — `wiki:push` hid a short-circuit bug there for weeks | [[Guide-Validation-Gate]] |
 | pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
@@ -58,6 +60,11 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `speckit.checklist` is **not** read-only — it creates or appends to `checklists/<name>.md` | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.converge` silently does nothing when already converged — no output is the success case, not a failure | [[Guide-Spec-Kit-Iteration]] |
 | Package names and service limits recorded in `specs/` go stale — verify before acting on them | [[Concept-Supply-Chain-Discipline]] |
+| AgentCore resets its 15-minute idle session timer on **any** activity including ping/pong, so our 30-second heartbeat would keep sessions alive forever and defeat scale-to-zero | [[Source-AgentCore-Bidirectional-Streaming]] |
+| AgentCore's browser OAuth path smuggles the token through `Sec-WebSocket-Protocol` — our contract says `Subprotocol: none`, and no other subprotocol is supported | [[Source-AgentCore-Bidirectional-Streaming]] |
+| Connecting the browser straight to AgentCore means the **platform** owns the close code (`1008`/`1009`/`1011`) — our custom `4000`–`4500` codes cannot be delivered | [[Contract-WebSocket-API]] |
+| AgentCore WebRTC requires VPC network mode **plus** a TURN relay — standing infrastructure a $10/month ceiling cannot absorb | [[Source-AgentCore-Bidirectional-Streaming]] |
+| The `bedrock_agentcore` SDK and every bidirectional-streaming sample is **Python**; `packages/agent` is Node, so the wrappers do not apply | [[Source-AgentCore-Bidirectional-Streaming]] |
 
 ## Product and UI
 

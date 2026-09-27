@@ -96,3 +96,4 @@ reading the original, while keeping a citable link back.
 - [[Source-Image-Prompts]]
 - [[Source-LLM-Wiki-Plan]]
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
+- [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
