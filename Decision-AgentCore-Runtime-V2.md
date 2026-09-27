@@ -1,14 +1,16 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - specs/001-max-height-ai-character/tasks.md
   - docs/infra-plan.md
-related: [Decision-Strands-SDK, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks]
+  - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html
+  - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html
+related: [Decision-Strands-SDK, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Concept-Supply-Chain-Discipline, Gotchas]
 -->
 
 # Decision: AgentCore Runtime V2
@@ -29,10 +31,13 @@ targeting **platform version V2**.
 Target **Amazon Bedrock AgentCore Runtime platform version V2** for the Max
 Height agent runtime.
 
-Deploy the runtime through the **AgentCore CLI or AWS CLI**, while CDK handles
-the rest of the infrastructure. This split is mandatory because the sources say
-CloudFormation and CDK cannot set `platformVersion`; V2 is not reachable through
-the current `@aws-cdk/aws-bedrock-agentcore-alpha` construct.
+Deploy the runtime **through CDK**, using the stable
+`aws-cdk-lib/aws-bedrockagentcore` module.
+
+> **Reversed 2026-09-27.** This page previously said runtime deployment *must*
+> go through the AgentCore CLI, because CloudFormation and CDK could not set
+> `platformVersion`. That constraint no longer exists, so the split it forced is
+> gone. See **The reversal** below. The CLI keeps local development.
 
 Concrete source values and constraints:
 
@@ -50,10 +55,59 @@ Concrete source values and constraints:
 | Container image target | less than 200 MB |
 | V2 container environment variable cap | 2.5 KB |
 | Startup deadline | healthy within 120 seconds |
+| **Session idle timeout** | **1800 s (decided)** — service default is 900 s; range 60–28800 s on microVMs |
+| Instance `maxLifetime` | 28800 s (8 h) service default, left as-is |
 
 Runtime deployment must poll `get-agent-runtime` until `READY` or a failed
 terminal state. Create/update can return while still `CREATING`, and early
 update/delete can raise a conflict.
+
+## The reversal
+
+Three facts, each verified on 2026-09-27, removed the premise behind the
+CLI-owns-the-runtime split:
+
+| Fact | Verified against |
+| --- | --- |
+| `AWS::BedrockAgentCore::Runtime` now exposes a `PlatformVersion` property | CloudFormation Template Reference for the resource |
+| Every AgentCore construct except `Policy` moved into stable `aws-cdk-lib/aws-bedrockagentcore` — including `Runtime`, `Memory`, `MemoryStrategy` | the alpha package's own README, *Migration to Stable* |
+| That stable module already ships in the pinned `aws-cdk-lib`, while `@aws-cdk/aws-bedrock-agentcore-alpha` is declared and imported nowhere | repo `node_modules` inspection |
+
+The deciding argument is **P10**, not convenience. As a CLI invocation, the
+platform version was a manual post-deploy check that nothing in CI could see. In
+CDK it becomes an assertion on the synthesized template. Removing the alpha pin
+also retires the "alpha construct churn" risk and *reduces* dependency count
+([[Concept-Supply-Chain-Discipline]]).
+
+**Sharp edge — CDK codegen lags the CloudFormation spec.** `platformVersion` is
+absent from the generated L1 in `aws-cdk-lib` 2.270.0 **and** 2.271.0 (latest at
+time of writing), so it must be set with an untyped escape hatch:
+
+```ts
+const cfnRuntime = runtime.node.defaultChild as CfnRuntime;
+cfnRuntime.addPropertyOverride('PlatformVersion', 'V2');
+```
+
+A typo there **silently deploys V1 and looks like success** — the precise failure
+V2 was chosen to avoid. A CDK assertion is mandatory, and the deployed value must
+still be confirmed with `get-agent-runtime --query platformVersion`. See
+[[Gotchas]].
+
+**Not yet proven by us.** The CFN property description is still blank upstream,
+indicating freshly generated service-model plumbing. That V2 provisions correctly
+*through CloudFormation* is untested here; the CLI path remains a working
+fallback if it does not.
+
+## Session idle timeout versus FR-010
+
+`idleRuntimeSessionTimeout` defaults to **900 s (15 min)**. Because the session
+opens at TV power-on rather than first message, and `spec.md` FR-010 allows
+**30 minutes**, the default would drop a quiet visitor mid-experience at roughly
+16 minutes.
+
+Set to **1800 s** so the platform timer matches the cap the session manager
+already enforces, leaving application code the single authority on session
+length. A number **decided**, not inherited.
 
 ## Consequences
 
@@ -68,22 +122,32 @@ when the TV powers on, not when the user sends the first message. The greeting
 durations cited by `research.md` and `docs/infra-plan.md` are 8832-14688 ms,
 comfortably longer than the expected V2 platform startup.
 
-CDK still owns surrounding infrastructure: Cognito, WebSocket API, budgets,
-Memory, Observability, S3, and CloudFront remain on [[Component-Infra-Stacks]].
-The runtime itself is the exception.
+CDK owns **all** the infrastructure, runtime included: Cognito, WebSocket API,
+budgets, Memory, Observability, S3, and CloudFront on [[Component-Infra-Stacks]],
+plus the AgentCore Runtime itself. There is no longer an exception.
+
+**Known gap (2026-09-27).** The "construct *and exercise* the Bedrock client at
+startup" requirement is only half-implemented. `warmBedrockClient()` constructs
+the agent but never exercises it, so endpoint resolution, service-model parsing
+and the connection pool are **not** captured in the snapshot and are re-paid on
+every restored instance. Tracked as T154; it is a [[Concept-Budget-Ceiling]]
+question because a real round-trip costs tokens on every container start.
 
 ## Alternatives considered
 
 | Alternative | Rejected because |
 | --- | --- |
 | Stay on V1 | Cold starts scale with image size and match the project's all-cold-start traffic pattern poorly. |
-| Wait for CDK support | Unbounded wait; the architecture already assigns runtime deployment to the CLI. |
-| CDK-only runtime deployment | Cannot express `platformVersion: V2` in the cited CDK/CloudFormation support state. |
+| ~~Wait for CDK support~~ | **Overtaken by events** — CloudFormation added `PlatformVersion` and the constructs graduated. |
+| ~~CDK-only runtime deployment~~ | **Now the chosen option**, via the stable module plus an L1 escape hatch. |
+| Keep deployment in the CLI anyway | Nothing forces it now, and it leaves the runtime outside the tested, reviewable artifact. |
+| Lower FR-010 to 15 minutes to match the idle default | Inherits a number instead of deciding one, and silently contradicts a published functional requirement. |
 
 ## Status/verification
 
-Verified against `research.md` R2c, `docs/infra-plan.md`, and deviation **C5** in
-`tasks.md` on 2026-09-26.
+Verified 2026-09-27 against `research.md` **R2d**, `docs/infra-plan.md`,
+deviations **C5/C6/C7** in `tasks.md`, the CloudFormation Template Reference, the
+AgentCore lifecycle-settings reference, and the alpha package README.
 
 Trap: some specs still mention the old `@aws/agentcore-cli` install command.
 `docs/infra-plan.md` records that package as renamed and unpublished; following

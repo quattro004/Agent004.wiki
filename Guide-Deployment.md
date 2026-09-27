@@ -1,12 +1,13 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/quickstart.md
   - docs/infra-plan.md
   - .specify/memory/constitution.md
+  - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html
 related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V2, Component-Infra-Stacks]
 -->
 
@@ -17,9 +18,10 @@ Deployment is split on purpose:
 - **CDK owns the stacks**: Cognito, WebSocket/Lambda integration, frontend
   hosting, budget controls, and the rest of the infrastructure modeled in
   `packages/infra`.
-- **AgentCore Runtime V2 is deployed outside CDK** with the `agentcore` CLI or
-  AWS CLI, because V2 requires `platformVersion: V2` and the current
-  CloudFormation/CDK path cannot set it.
+- **The AgentCore Runtime moves into CDK (2026-09-27)**: the AgentCore
+  constructs graduated into stable `aws-cdk-lib/aws-bedrockagentcore` and
+  CloudFormation gained a `PlatformVersion` property, so the CLI-owns-the-runtime
+  split is retired. The CLI keeps local development.
 
 Read [[Decision-AgentCore-Runtime-V2]] before changing this split and
 [[Component-Infra-Stacks]] before editing stack code.
@@ -72,19 +74,39 @@ names and commands.
 
 ## AgentCore Runtime V2
 
-The agent runtime targets platform version V2. The quickstart and infra plan
-both state that CDK/CloudFormation cannot currently set that platform version,
-so deploy the runtime with:
+The agent runtime targets platform version V2 and is deployed **by CDK**, with
+the rest of the infrastructure.
 
-```sh
-cd packages/agent
-agentcore deploy
+> **Changed 2026-09-27.** This section previously said CDK/CloudFormation could
+> not set the platform version, so the runtime had to be deployed with
+> `agentcore deploy`. `AWS::BedrockAgentCore::Runtime` now exposes a
+> `PlatformVersion` property and the constructs are stable. See
+> [[Decision-AgentCore-Runtime-V2]].
+
+Because CDK codegen still lags the CloudFormation spec, the platform version is
+set with an L1 escape hatch and must be pinned by a CDK assertion — an untyped
+override that fails silently deploys V1 and looks like success:
+
+```ts
+const cfnRuntime = runtime.node.defaultChild as CfnRuntime;
+cfnRuntime.addPropertyOverride('PlatformVersion', 'V2');
 ```
 
-If the CLI cannot express the required V2 flag, use the AWS CLI control-plane
-operation with `--platform-version V2` and placeholders for project-specific
-values. Do not document account IDs, ARNs containing account IDs, credentials or
-secret endpoints in the wiki.
+Set `lifecycleConfiguration.idleRuntimeSessionTimeout` to 1800 s so the platform
+timer matches the 30-minute session cap the spec defines; the service default of
+900 s would end a quiet visitor's session early.
+
+Always confirm the deployed value rather than trusting the synth:
+
+```sh
+aws bedrock-agentcore-control get-agent-runtime \
+  --agent-runtime-id <id> --query platformVersion
+```
+
+If it does not return `V2`, fall back to `agentcore deploy` or the AWS CLI
+control-plane operation with `--platform-version V2`, using placeholders for
+project-specific values. Do not document account IDs, ARNs containing account
+IDs, credentials or secret endpoints in the wiki.
 
 After create/update, poll runtime status until it reaches a terminal or ready
 state. The infra plan notes that V2 operations can return while creation is

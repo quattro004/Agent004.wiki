@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
@@ -116,6 +116,7 @@ Memory extraction is pattern-based. It can extract:
 
 ## Gotchas
 
+- `warmBedrockClient()` only **constructs** the agent — it never exercises the Bedrock client. The V2 snapshot therefore captures none of the endpoint resolution, service-model parsing or connection-pool setup that the warm-up exists to capture, and every restored instance re-pays it. The stated benefit of the readiness gate is currently unrealized. Tracked as T154; it is a [[Concept-Budget-Ceiling]] decision because a real round-trip costs tokens on every container start.
 - `createAgentCoreMemoryClient()` intentionally throws: `AgentCore Memory client not configured...`. Production memory requires a real client or dependency injection; tests can mock it.
 - Memory modules are exported, but `index.ts` does not retrieve memories, store extracted memories, or pass memory context into `buildSystemPrompt()`.
 - `checkPersonality()` and `injectStutters()` exist but are not invoked in `index.ts`; current runtime relies on the system prompt and tools rather than a post-generation gate.

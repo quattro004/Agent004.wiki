@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - packages/infra/lib/agent-stack.ts
   - packages/infra/lib/budget-stack.ts
@@ -94,6 +94,7 @@ Current resources:
 ## Gotchas
 
 - Known deviation C4 is real in current code: `agent-stack.ts` does not contain an AgentCore Memory construct.
-- `CognitoStackProps` requires an `agentRuntimeArn`, but `AgentStack` does not create or expose an AgentCore runtime ARN.
+- `CognitoStackProps` requires an `agentRuntimeArn`, but `AgentStack` does not create or expose an AgentCore runtime ARN. **This closes once the runtime moves into CDK** — see below.
+- **Planned change (2026-09-27, deviation C7).** The AgentCore Runtime is moving *into* this stack. The AgentCore constructs graduated from `@aws-cdk/aws-bedrock-agentcore-alpha` into stable `aws-cdk-lib/aws-bedrockagentcore`, and CloudFormation gained a `PlatformVersion` property, so the CLI no longer has to own the runtime. Import `Runtime`, `Memory` and `MemoryStrategy` from the **stable** module; the alpha package is declared in `packages/infra/package.json`, imported nowhere, and should be deleted rather than bumped. See [[Decision-AgentCore-Runtime-V2]].
 - `AgentStack` deploys a WebSocket Lambda handler from infra code; it is not the same runtime path as `packages/agent/src/index.ts`.
 - `AgentStack` outputs a WebSocket endpoint. Treat deployed endpoint values as public routing data, and avoid copying environment-specific endpoints into public wiki pages.

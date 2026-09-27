@@ -52,8 +52,11 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 
 | Trap | Full story on |
 | --- | --- |
-| A `[x]` in `tasks.md` is a claim, not proof (deviation C4) | [[Source-Tasks-001]] |
-| AgentCore Runtime V2 cannot be set by CDK or CloudFormation — deploy via the CLI (C5) | [[Decision-AgentCore-Runtime-V2]] |
+| A `[x]` in `tasks.md` is a claim, not proof (deviations C4 **and C6** — it happened twice) | [[Source-Tasks-001]] |
+| ~~AgentCore Runtime V2 cannot be set by CDK or CloudFormation~~ — **no longer true (C7)**; CloudFormation gained `PlatformVersion` and the constructs graduated to stable `aws-cdk-lib/aws-bedrockagentcore` | [[Decision-AgentCore-Runtime-V2]] |
+| `platformVersion` is absent from the CDK L1 in 2.270.0 **and** 2.271.0, so it needs an untyped `addPropertyOverride` — a typo there **silently deploys V1 and looks like success** | [[Decision-AgentCore-Runtime-V2]] |
+| The AgentCore session idle timeout defaults to **900 s**, but FR-010 allows 30 minutes and the session opens at TV power-on — the default would drop a quiet visitor at ~16 minutes. Set to 1800 s | [[Decision-AgentCore-Runtime-V2]] |
+| `warmBedrockClient()` only **constructs** the Bedrock client, never exercises it — so the V2 snapshot captures none of the endpoint/pool setup it was added to capture (T154) | [[Component-Agent-Runtime]] |
 | MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
 | MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
 | `speckit.plan` destructively regenerates an existing feature's artifacts | [[Guide-Spec-Kit-Iteration]] |
