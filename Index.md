@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Gotchas, Log]
@@ -77,6 +77,7 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Guide-Deployment]]
 - [[Guide-MCP-Servers]]
 - [[Guide-Wiki-Contributing]]
+- [[Guide-Spec-Kit-Iteration]] — changing spec artifacts without destroying them
 
 ## Sources — distilled raw material
 

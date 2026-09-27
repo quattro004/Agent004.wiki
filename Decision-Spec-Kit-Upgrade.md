@@ -1,14 +1,14 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
+updated: 2026-09-27
 verified: 2026-09-26
 sources:
   - AGENTS.md
   - .gitattributes
-  - docs/iterating-with-speckit-guidance.md
+  - docs/iterating-with-speckit-guidance.md@3de6dca
   - https://github.com/quattro004/Agent004/pull/23
-related: [Decision-Wiki-As-Knowledge-Base, Wiki-Conventions, Source-LLM-Wiki-Plan, Concept-Supply-Chain-Discipline, Guide-Validation-Gate, Gotchas]
+related: [Decision-Wiki-As-Knowledge-Base, Wiki-Conventions, Source-LLM-Wiki-Plan, Concept-Supply-Chain-Discipline, Guide-Validation-Gate, Guide-Spec-Kit-Iteration, Gotchas]
 -->
 
 # Decision: Spec Kit Upgrade
@@ -74,7 +74,9 @@ vanishing without a diff.
 
 The new `/speckit.converge` command assesses drift between the codebase and its
 spec, plan and tasks, which is the capability this project actually wanted from
-`iterate`. See [[Source-Tasks-001]] for the drift this repo already carries.
+`iterate`. See [[Source-Tasks-001]] for the drift this repo already carries, and
+[[Guide-Spec-Kit-Iteration]] for its append-only contract and when to reach for
+it.
 
 ### Foreign files are safe
 
@@ -128,4 +130,4 @@ Upgraded and merged 2026-09-26 in
 `specify integration status` (`OK`, 0 modified, re-checked after commit and
 checkout). See [[Guide-Validation-Gate]].
 
-See also: [[Gotchas]], [[Wiki-Conventions]], [[Log]].
+See also: [[Gotchas]], [[Wiki-Conventions]], [[Guide-Spec-Kit-Iteration]], [[Log]].

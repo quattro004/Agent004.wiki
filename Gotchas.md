@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -54,7 +54,9 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | AgentCore Runtime V2 cannot be set by CDK or CloudFormation — deploy via the CLI (C5) | [[Decision-AgentCore-Runtime-V2]] |
 | MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
 | MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
-| `speckit.plan` destructively regenerates an existing feature's artifacts | [[Source-Initial-Plan]] |
+| `speckit.plan` destructively regenerates an existing feature's artifacts | [[Guide-Spec-Kit-Iteration]] |
+| `speckit.checklist` is **not** read-only — it creates or appends to `checklists/<name>.md` | [[Guide-Spec-Kit-Iteration]] |
+| `speckit.converge` silently does nothing when already converged — no output is the success case, not a failure | [[Guide-Spec-Kit-Iteration]] |
 | Package names and service limits recorded in `specs/` go stale — verify before acting on them | [[Concept-Supply-Chain-Discipline]] |
 
 ## Product and UI

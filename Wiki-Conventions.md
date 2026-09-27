@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - .specify/memory/constitution.md
@@ -136,6 +136,11 @@ Exceeding it can make pages inaccessible. **GitHub Pages is the documented
 migration path.** This wiki holds roughly 45 pages — about 1% of the ceiling.
 
 ## The workflows
+
+Agents working in a clone have these as the **`wiki` skill**
+(`.github/skills/wiki/` in the main repo, or the `/wiki` prompt), which is a
+thin procedural checklist that defers to this page for the rules. If you are
+editing in the browser, follow them by hand.
 
 **Ingest** — read the new source (spec, doc, issue, merged PR, AWS doc) → write
 or refresh its `Source-*` page → update every affected `Concept-`, `Component-`,

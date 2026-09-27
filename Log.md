@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-27
+verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Log]
@@ -34,5 +34,7 @@ resolved — see [[Wiki-Conventions]].
 | 14 | 2026-09-26 | `docs/llm-wiki-plan.md` **removed from the tree** and re-cited by pinned permalink `@3de6dca` across nine pages; [[Source-LLM-Wiki-Plan]] marked `superseded`, the same treatment [[Source-Spec-002]] received. All 31 of the plan's tasks were complete but none were ever ticked, so it read as entirely unstarted, and it still carried the four Spec Kit values [[Decision-Spec-Kit-Upgrade]] disproved. Audited the rest of `docs/`: `audio-plan` (phases 4–5) and `infra-plan` (phases 1–6) have open work and stay; `initial-plan`, the personality bible and the image prompts remain useful as reference. |
 | 15 | 2026-09-26 | **First genuinely external source ingested** — [[Source-LLM-Wiki-Pattern]], the Karpathy idea file this wiki implements. The attribution had lived only in `docs/llm-wiki-plan.md`, so retiring that plan would have left the wiki unable to explain where its own design came from. The page records what was kept, changed and dropped, and is honest about the divergence: every page here arrived by *ingest*, none was ever filed back from a *query*, and the LLM health pass still has no trigger. It also names the operating difference — external sources arrive as **task-driven research**, not as a curated reading list. |
 | 16 | 2026-09-26 | Wiki pinned to **LF** via a `.gitattributes` in the wiki repo, and [[Log]] renormalised. Editing from Windows had been rewriting whole pages to CRLF, so a one-line append to this very file diffed as 37 added and 35 deleted lines — an append-only history nobody could read. Trap recorded on [[Guide-Wiki-Contributing]] and linked from [[Gotchas]]. Same class of bug as the Spec Kit one in [[Decision-Spec-Kit-Upgrade]], in a second place. |
+| 17 | 2026-09-27 | **`docs/iterating-with-speckit-guidance.md` retired** and re-cited by pinned permalink `@3de6dca`, the same treatment `docs/llm-wiki-plan.md` received. Its durable content — the per-command scope table and the change-type decision matrix — moved to the new [[Guide-Spec-Kit-Iteration]]; the rest already lived on [[Decision-Spec-Kit-Upgrade]], [[Gotchas]] and `AGENTS.md`. **Two claims were disproved while re-verifying against v1.0.12 and are corrected on the new page**: `speckit.checklist` is *not* read-only (it creates or appends `checklists/<name>.md`), and `speckit.clarify` touches `checklists/requirements.md` as well as `spec.md`. Also recorded `speckit.converge`'s append-only contract, including that it writes nothing at all when already converged. |
+| 18 | 2026-09-27 | The three wiki workflows exposed as an agent skill at `.github/skills/wiki/`, with a `/wiki` prompt — the same shape as the existing `tdd` skill. Ingest is seven ordered steps whose two easiest omissions are updating [[Index]] and appending to [[Log]], which is exactly what a skill checklist prevents. The skill is deliberately **thin**: it points at [[Wiki-Conventions]] rather than restating it, so the two cannot drift, and it keeps the approval gate before `wiki:push` because pushes are live and public. Placed in `.github/skills/`, never `.specify/extensions/` — the unprotected tier described on [[Decision-Spec-Kit-Upgrade]]. |
 
 See also: [[Index]], [[Home]].
