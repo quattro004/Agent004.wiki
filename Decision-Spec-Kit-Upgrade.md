@@ -98,7 +98,7 @@ manifest records no skills paths. No flag was needed.
 doing so across commit and checkout — which required the `.gitattributes` fix
 listed in [[Gotchas]].
 
-Two items were left open rather than hidden; one is now closed:
+Two items were left open rather than hidden; both are now closed:
 
 - ~~The bundled `git` extension is **orphaned**.~~ **Resolved 2026-09-28.** The
   cause was narrower than first recorded: `.specify/extension-catalogs.yml` does
@@ -113,8 +113,26 @@ Two items were left open rather than hidden; one is now closed:
   demoted the community catalog to `install_allowed: false`, which is what the
   CLI itself advises for unvetted public catalogs. Recorded in [[Gotchas]].
   Closed by [issue #24](https://github.com/quattro004/Agent004/issues/24).
-- `.specify/extensions.yml` still wires two hooks to `taskstoissues`, which
-  upstream has slated for deprecation. Tracked in
+- ~~`.specify/extensions.yml` still wires two hooks to `taskstoissues`.~~
+  **Resolved 2026-09-28 — by deciding to keep them.** The recorded risk was that
+  "those two hooks fail, and the failure will surface mid-workflow". They
+  cannot. Hooks are **pull-based**: `hooks.before_taskstoissues` is read by
+  `speckit.taskstoissues` itself, so when upstream removes that command the
+  hook simply stops being read. It becomes dead config, not a failure.
+  Unwiring them by hand is also not durable — `.specify/extensions.yml` is
+  generated from the git extension's own `extension.yml` (which declares both
+  hooks), and a throwaway `specify init --extension git` reproduced them, so
+  any `extension update` would restore them silently. The replacement,
+  upstream's bundled `github-issues` extension
+  ([github/spec-kit#4421](https://github.com/github/spec-kit/issues/4421)), has
+  not shipped: it is absent from the default catalog, and the same-named entry
+  in the community catalog is an unrelated third-party extension we have
+  deliberately made discovery-only. So there is nothing to migrate *to* yet.
+  What was missing was visibility, and that is what changed:
+  `packages/infra/test/speckit-hooks.test.ts` now asserts every hook event maps
+  to an installed command and every hook `command:` resolves — turning the
+  eventual removal into a CI failure at upgrade time, which is the one thing
+  the original issue actually asked for. Closed by
   [issue #25](https://github.com/quattro004/Agent004/issues/25).
 
 Note that `specify extension add git` would **not** have fixed this: `add` falls

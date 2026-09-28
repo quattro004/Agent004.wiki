@@ -60,6 +60,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `warmBedrockClient()` only **constructs** the Bedrock client, never exercises it — so the V2 snapshot captures none of the endpoint/pool setup it was added to capture (T154) | [[Component-Agent-Runtime]] |
 | MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
 | MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
+| `.specify/extensions.yml` is **generated** from each extension's own `extension.yml` — hand-edits look applied but any `extension update` regenerates the file and restores them. Disable hooks in the extension's own config instead | [[Decision-Spec-Kit-Upgrade]] |
+| Spec Kit hooks are **pull-based** — a `before_x`/`after_x` stanza is read by `speckit.x` itself, so a hook for a removed command goes inert rather than failing, and nothing announces it | [[Decision-Spec-Kit-Upgrade]] |
 | `.specify/extension-catalogs.yml` **replaces** Spec Kit's built-in catalog stack rather than adding to it — listing only the community catalog silently drops the default one, orphaning every bundled extension from `extension update` | [[Decision-Spec-Kit-Upgrade]] |
 | `speckit.plan` destructively regenerates an existing feature's artifacts | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.checklist` is **not** read-only — it creates or appends to `checklists/<name>.md` | [[Guide-Spec-Kit-Iteration]] |
