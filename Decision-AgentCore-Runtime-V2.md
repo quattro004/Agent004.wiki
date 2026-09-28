@@ -81,6 +81,26 @@ CDK it becomes an assertion on the synthesized template. Removing the alpha pin
 also retires the "alpha construct churn" risk and *reduces* dependency count
 ([[Concept-Supply-Chain-Discipline]]).
 
+**Alpha pin removed 2026-09-28.** `@aws-cdk/aws-bedrock-agentcore-alpha` is gone
+from `packages/infra/package.json`, taking the transitive
+`@aws-cdk/aws-bedrock-alpha` out of the lockfile with it. Nothing imported
+either. The six constructs T023b and T152 need — `Runtime`, `RuntimeEndpoint`,
+`AgentRuntimeArtifact`, `Memory`, `MemoryStrategy`, `CfnRuntime` — were
+confirmed present in stable by direct import at that time. That check was
+deliberately **not** frozen into a guard test: `tsc` fails on the `import`
+itself the moment those tasks write it, sooner and more precisely than a
+`typeof` assertion could. See [[Log]] entry 28.
+
+**Two README claims were disproved while doing it.** The *Migration to Stable*
+section is the source for the table above, and it is stale on both edges. Both
+were checked by importing the module and testing `typeof`, not by re-reading the
+README:
+
+| The alpha README says | True in `aws-cdk-lib` 2.270.0 |
+| --- | --- |
+| "The Policy submodule remains experimental" | `Policy` **is** exported from stable. The migration is total — dropping the alpha package leaves nothing behind, so the "all except `Policy`" caveat above no longer applies to us. |
+| Lists `Observability` among the graduated *constructs* | No such construct exists in either package. It is a submodule of helpers — `LogType`, `LoggingConfig`, `LoggingDestination`, `configureTracingDelivery()`, `configureLoggingDelivery()`. Do not go looking for `new Observability(...)`. Stable is a superset; it adds `RuntimeObservabilityOptions`. |
+
 **Sharp edge — CDK codegen lags the CloudFormation spec.** `platformVersion` is
 absent from the generated L1 in `aws-cdk-lib` 2.270.0 **and** 2.271.0 (latest at
 time of writing), so it must be set with an untyped escape hatch:

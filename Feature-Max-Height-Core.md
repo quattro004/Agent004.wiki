@@ -1,8 +1,8 @@
 <!--meta
 type: feature
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - specs/001-max-height-ai-character/spec.md
   - specs/001-max-height-ai-character/tasks.md
@@ -40,7 +40,7 @@ Max Height is the core interactive TV experience: a visitor powers on a CRT-styl
 
 | Gap | Evidence |
 | --- | --- |
-| AgentCore Memory resource | `tasks.md` deviation C4 says T023 was marked complete while the AgentCore Memory construct was never written. `agent-stack.ts` imports no AgentCore alpha construct and outputs no memory ID. |
+| AgentCore Memory resource | `tasks.md` deviation C4 says T023 was marked complete while the AgentCore Memory construct was never written. `agent-stack.ts` constructs no AgentCore resource and outputs no memory ID. The alpha CDK package it was supposed to use has since been removed (2026-09-28) in favour of stable `aws-cdk-lib/aws-bedrockagentcore`, but the construct itself is still missing. |
 | Production AgentCore Memory client | `packages/agent/src/memory/agentCoreMemoryClient.ts` still throws `AgentCore Memory client not configured`; tests rely on mocks. |
 | Contract-perfect WebSocket handler | `packages/infra/lib/handlers/websocket-handler.ts` validates JSON and emits placeholder frames, but does not yet stream AgentCore tokens or match every payload in [[Contract-WebSocket-API]]. |
 | WebSocket frontend reconnect resume | `useWebSocket.ts` reconnects on normal close paths, but does not send `session_resume` during reconnect even though `websocketManager.ts` has a helper for the payload. |

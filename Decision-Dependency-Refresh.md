@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -35,7 +35,7 @@ Adopted source values from R15:
 | `@strands-agents/sdk` | 1.4.0 | 1.15.0 |
 | `zod` | 4.4.3 | 4.5.2 |
 | `aws-cdk-lib` | 2.265.0 | 2.267.0 |
-| `@aws-cdk/aws-bedrock-agentcore-alpha` | 2.258.0-alpha.0 | 2.267.0-alpha.0 |
+| `@aws-cdk/aws-bedrock-agentcore-alpha` | 2.258.0-alpha.0 | 2.267.0-alpha.0 — **removed entirely 2026-09-28**, see [[Decision-AgentCore-Runtime-V2]] |
 | `aws-cdk` | 2.1136.0 | 2.1139.0 |
 | all `@aws-sdk/*` | 3.1110.0 | 3.1121.0 |
 | `@testing-library/jest-dom` | 6.10.0 | 7.0.1 |
