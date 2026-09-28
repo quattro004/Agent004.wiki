@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-27
-verified: 2026-09-26
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - AGENTS.md
   - .gitattributes
@@ -98,16 +98,36 @@ manifest records no skills paths. No flag was needed.
 doing so across commit and checkout — which required the `.gitattributes` fix
 listed in [[Gotchas]].
 
-Two items are left open rather than hidden:
+Two items were left open rather than hidden; one is now closed:
 
-- The bundled `git` extension is **orphaned**. `specify extension update` skips
-  it with *"Not found in catalog"*, because `.specify/extension-catalogs.yml`
-  lists only the community catalog while `git` became a bundled extension at
-  `v0.10.0`. It is frozen at `v1.0.0`. Tracked in
-  [issue #24](https://github.com/quattro004/Agent004/issues/24).
+- ~~The bundled `git` extension is **orphaned**.~~ **Resolved 2026-09-28.** The
+  cause was narrower than first recorded: `.specify/extension-catalogs.yml` does
+  not *extend* Spec Kit's built-in catalog stack, it **replaces** it
+  (`get_active_catalogs()`, `extensions/__init__.py`). The file was added in
+  `0ad8722` to install the community-catalog `iterate` extension, and in doing so
+  it silently dropped the **default** catalog — the only one that lists `git`
+  (absent from `catalog.community.json`; confirmed by fetching both). Re-adding
+  the default catalog at priority 5 restored the link: `.registry` now records
+  `source: {kind: catalog, catalog: default}` instead of `local`, and
+  `specify extension update` moved `git` `1.0.0 → 1.0.1`. The same change
+  demoted the community catalog to `install_allowed: false`, which is what the
+  CLI itself advises for unvetted public catalogs. Recorded in [[Gotchas]].
+  Closed by [issue #24](https://github.com/quattro004/Agent004/issues/24).
 - `.specify/extensions.yml` still wires two hooks to `taskstoissues`, which
   upstream has slated for deprecation. Tracked in
   [issue #25](https://github.com/quattro004/Agent004/issues/25).
+
+Note that `specify extension add git` would **not** have fixed this: `add` falls
+back to the bundled copy shipped inside the CLI, so it installs the current
+version once, but `extension update` skips any extension absent from a
+*configured* catalog — the freeze would have returned at `v1.0.2`.
+
+How much the extension is actually used, checked while resolving this: every one
+of its 18 auto-commit hooks is `enabled: false` in
+`.specify/extensions/git/git-config.yml`, and core ships its own
+`create-new-feature.ps1`. Only `before_specify → speckit.git.feature` is live.
+Its `[Spec Kit] …` commit messages also conflict with this repo's Conventional
+Commits rule, so auto-commit stays off.
 
 Removed CLI flags — `--ai`, `--ai-commands-dir`, `--no-git` — no longer exist.
 New surfaces worth knowing: `/speckit.converge`, presets, the workflow

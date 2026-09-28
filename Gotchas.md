@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -59,6 +59,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `warmBedrockClient()` only **constructs** the Bedrock client, never exercises it — so the V2 snapshot captures none of the endpoint/pool setup it was added to capture (T154) | [[Component-Agent-Runtime]] |
 | MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
 | MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
+| `.specify/extension-catalogs.yml` **replaces** Spec Kit's built-in catalog stack rather than adding to it — listing only the community catalog silently drops the default one, orphaning every bundled extension from `extension update` | [[Decision-Spec-Kit-Upgrade]] |
 | `speckit.plan` destructively regenerates an existing feature's artifacts | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.checklist` is **not** read-only — it creates or appends to `checklists/<name>.md` | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.converge` silently does nothing when already converged — no output is the success case, not a failure | [[Guide-Spec-Kit-Iteration]] |
