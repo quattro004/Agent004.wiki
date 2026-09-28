@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - .specify/memory/constitution.md
@@ -78,8 +78,8 @@ and a stray paragraph. Verified 2026-09-26; see [[Gotchas]].
 <!--meta
 type: concept | component | contract | decision | feature | guide | source
 status: current | draft | superseded | deferred
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - specs/001-max-height-ai-character/spec.md
   - .specify/memory/constitution.md
@@ -107,6 +107,10 @@ A source that has since left the tree is cited by **pinned git permalink** —
 - Filenames match an allowed prefix and are unique.
 - Page length is at most 300 lines; longer pages must split.
 - [[Log]] has an entry at least as new as the newest page `updated:`.
+- Tables are intact — no blank line splitting one, and every row closes with
+  `|`. GitHub ends a table at the first blank line, so both defects render as
+  damage rather than as an error; two *adjacent* tables are still fine, since a
+  fresh header and delimiter follow the blank line.
 - No credential-shaped strings (`AKIA…`, `ASIA…`, bare 12-digit account IDs).
 
 The linter lives in `packages/repo-tools`, so it is linted, typechecked and
