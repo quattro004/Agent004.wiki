@@ -1,13 +1,15 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - specs/001-max-height-ai-character/tasks.md
   - docs/infra-plan.md
+  - packages/agent/src/bedrock/warmup.ts
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html
 related: [Decision-Strands-SDK, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Concept-Supply-Chain-Discipline, Gotchas]
@@ -126,12 +128,25 @@ CDK owns **all** the infrastructure, runtime included: Cognito, WebSocket API,
 budgets, Memory, Observability, S3, and CloudFront on [[Component-Infra-Stacks]],
 plus the AgentCore Runtime itself. There is no longer an exception.
 
-**Known gap (2026-09-27).** The "construct *and exercise* the Bedrock client at
-startup" requirement is only half-implemented. `warmBedrockClient()` constructs
-the agent but never exercises it, so endpoint resolution, service-model parsing
-and the connection pool are **not** captured in the snapshot and are re-paid on
-every restored instance. Tracked as T154; it is a [[Concept-Budget-Ceiling]]
-question because a real round-trip costs tokens on every container start.
+**Warm-up closed (2026-09-28).** The "construct *and exercise* the Bedrock
+client at startup" requirement is now fully implemented. `warmBedrockClient()`
+drives one real signed `ListAsyncInvokes(maxResults: 1)` against the same
+`bedrock-runtime` host the `Converse` path uses, so credential resolution,
+endpoint-ruleset evaluation, SigV4 signing, protocol serde and the TLS
+connection pool land in the snapshot instead of being re-paid by every restored
+instance.
+
+The operation was picked on [[Concept-Budget-Ceiling]] grounds (**P2**): it runs
+no model and bills nothing, which matters because a scale-to-zero service starts
+containers often. `CountTokens` looked ideal — also free, and model-aware — but
+AWS documents Claude models offered only through cross-Region inference as
+unsupported for `CountTokens` on `bedrock-runtime`, and
+`global.anthropic.claude-haiku-4-5-*` is one of those. A small `maxTokens`
+invocation would have billed every cold start.
+
+This adds an IAM obligation to **T152**: the runtime execution role must grant
+`bedrock:ListAsyncInvokes`. Omitting it stops the container at startup, which is
+deliberate — the alternative is a degraded snapshot inherited by every instance.
 
 ## Alternatives considered
 

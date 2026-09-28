@@ -1,10 +1,11 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-28
+verified: 2026-09-28
 sources:
   - packages/agent/src/index.ts
+  - packages/agent/src/bedrock/warmup.ts
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/handlers/reEngagement.ts
   - packages/agent/src/handlers/personalityCheck.ts
@@ -21,7 +22,7 @@ sources:
   - packages/agent/src/tools/webSearchTool.ts
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Contract-Message-Protocol]
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling]
 -->
 
 # Component Agent Runtime
@@ -31,6 +32,7 @@ The agent runtime is a Node HTTP server around the Strands SDK. It creates a Max
 ## Files
 
 - `packages/agent/src/index.ts` creates the Strands agent and HTTP server.
+- `packages/agent/src/bedrock/warmup.ts` drives the startup probe that warms the Bedrock runtime client.
 - `packages/agent/src/handlers/sessionManager.ts` creates sessions and enforces caps.
 - `packages/agent/src/handlers/reEngagement.ts` schedules idle nudges.
 - `packages/agent/src/handlers/personalityCheck.ts` checks response text for voice and banned patterns.
@@ -87,7 +89,7 @@ Observability and evaluation:
 
 ## Runtime path
 
-`index.ts` starts an HTTP listener on port `8080` unless running under tests. `GET /ping` returns a health JSON response. `POST /invocations` parses JSON containing optional `message`, `displayAlias`, `sessionId`, `actorId`, and `greetingId`.
+`index.ts` runs `initialize()` before it listens (unless running under tests). Initialization constructs the agent and then drives a real `ListAsyncInvokes` round-trip through `bedrock/warmup.ts`, so the V2 snapshot captures a genuinely warmed client; until it resolves, `GET /ping` answers `503 {"status":"initializing"}` and the listener is not accepting connections. A failure — or the 120 s deadline — rejects and exits rather than retrying. Once ready, `GET /ping` returns `200 {"status":"healthy"}`. `POST /invocations` parses JSON containing optional `message`, `displayAlias`, `sessionId`, `actorId`, and `greetingId`.
 
 For each invocation it:
 
@@ -116,7 +118,9 @@ Memory extraction is pattern-based. It can extract:
 
 ## Gotchas
 
-- `warmBedrockClient()` only **constructs** the agent — it never exercises the Bedrock client. The V2 snapshot therefore captures none of the endpoint resolution, service-model parsing or connection-pool setup that the warm-up exists to capture, and every restored instance re-pays it. The stated benefit of the readiness gate is currently unrealized. Tracked as T154; it is a [[Concept-Budget-Ceiling]] decision because a real round-trip costs tokens on every container start.
+- `warmBedrockClient()` must **exercise** the Bedrock client, not merely construct it. The SDK allocates credential resolution, endpoint-ruleset evaluation, SigV4 signing, protocol serde and the TLS connection pool lazily, so none of it lands in the V2 snapshot unless something drives a request. Until T154 the warm-up only constructed the agent, and every restored instance silently re-paid that setup — nothing failed, the readiness gate simply protected a warm-up that was not warm.
+- The warm-up probe is `ListAsyncInvokes(maxResults: 1)`, not an inference call. It reaches the same `bedrock-runtime` host as `Converse` but runs no model and bills nothing, which is what makes it acceptable under [[Concept-Budget-Ceiling]] on a scale-to-zero service where container starts are frequent. **`CountTokens` is not a substitute**: it is free, but AWS documents Claude models offered only through cross-Region inference as unsupported for `CountTokens` on `bedrock-runtime`, and `global.anthropic.claude-haiku-4-5-*` is exactly such a model.
+- The probe means the runtime execution role needs **`bedrock:ListAsyncInvokes`** in addition to the inference permissions. Without it the container fails to start — by design, since a warm-up failure must not be swallowed into a degraded snapshot every later instance inherits.
 - `createAgentCoreMemoryClient()` intentionally throws: `AgentCore Memory client not configured...`. Production memory requires a real client or dependency injection; tests can mock it.
 - Memory modules are exported, but `index.ts` does not retrieve memories, store extracted memories, or pass memory context into `buildSystemPrompt()`.
 - `checkPersonality()` and `injectStutters()` exist but are not invoked in `index.ts`; current runtime relies on the system prompt and tools rather than a post-generation gate.
