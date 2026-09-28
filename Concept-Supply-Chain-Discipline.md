@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -11,7 +11,7 @@ sources:
   - .github/dependabot.yml
   - specs/001-max-height-ai-character/research.md
   - AGENTS.md
-related: [Source-Constitution, Gotchas, Guide-Validation-Gate]
+related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh]
 -->
 
 # Supply Chain Discipline
@@ -38,8 +38,49 @@ pnpm 11 reads dependency overrides only from `overrides:` in
 npm-only, and `pnpm.overrides` in `package.json` is silently ignored by pnpm 11.
 
 If an override is needed, put it in `pnpm-workspace.yaml` and explain why. The
-current workspace file documents transitive overrides for packages such as
-`zod`, `fast-uri`, `qs`, `hono`, and `js-yaml`.
+current workspace file carries exactly one, `zod`, which is a deliberate
+single-version pin from `research.md` R1 rather than an advisory fix.
+
+## An advisory override is a nudge, not a fix
+
+When `pnpm audit` goes red on a **transitive** dependency, an override is
+usually the only lever that moves it. pnpm will not re-resolve a dependency the
+lockfile already satisfies, and both `pnpm update <pkg> -r` and
+`pnpm update --depth Infinity <pkg>` no-op on a transitive package because name
+filters match direct dependencies only — the latter cheerfully reports
+"Already up to date" while leaving the vulnerable version in place.
+
+But the override's job ends the moment the lockfile carries the patched
+version. Parent ranges are usually permissive — `express-rate-limit` asks for
+`ip-address: ^10.2.0` — and pnpm resolves to the **highest** satisfying
+version, so the patch then sticks on its own.
+
+**So remove the nudge once it has landed.** Five overrides added this way
+(`fast-uri`, `qs`, `hono`, `js-yaml`, `ip-address`) were each verified inert:
+removing all five changed no resolved version and left `pnpm audit` clean.
+Inert overrides are not free — each is a floor someone must revisit by hand,
+they hide whether the upstream graph actually recovered, and they can hold a
+dependency *back* once its range moves on, which is the opposite of what they
+were added for.
+
+The standing protection is the **Audit job**, which runs `pnpm audit` on every
+pull request against the live advisory database. It catches a regression in
+review instead of pre-empting it with a pin nobody re-reads. Dependabot covers
+the ordinary case on its own: its security updates bump a transitive dependency
+in the lockfile whenever the parent's range permits the patch.
+
+The one case that justifies a **lasting** override is a parent pinning an exact
+vulnerable version. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1`
+exactly; `8.6.2` relaxed to `^10.2.0`, and the override became redundant that
+day. Record the parent and the exact pin in the comment, so the next reader can
+tell whether it still holds.
+
+## A red audit with no code change is news, not a regression
+
+`pnpm audit` queries the live advisory database, so an untouched commit can go
+from green to red because an advisory was published between two runs. Read it
+as new information about the world rather than something the last change broke,
+and check publication dates before hunting through a diff.
 
 ## minimumReleaseAge fails before resolution
 

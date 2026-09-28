@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -42,6 +42,9 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | eslint ignores `scripts/` and `*.mjs` — root scripts are silently unlinted and untested | [[Guide-Validation-Gate]] |
 | Logic in a root `package.json` script is invisible to lint, types and tests — `wiki:push` hid a short-circuit bug there for weeks | [[Guide-Validation-Gate]] |
 | pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
+| pnpm will not re-resolve a transitive dependency the lockfile already satisfies — and `pnpm update <pkg> -r` / `--depth Infinity` both **no-op** on one, reporting "Already up to date" while the vulnerable version stays put | [[Concept-Supply-Chain-Discipline]] |
+| An advisory override is a one-time **nudge**; once the lockfile holds the patched version it is inert, and leaving it behind can later hold that dependency *back* | [[Concept-Supply-Chain-Discipline]] |
+| `pnpm audit` hits the **live** advisory database, so an untouched commit can go red between two runs — news, not a regression you caused | [[Concept-Supply-Chain-Discipline]] |
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
 | The toolchain self-pins via `packageManager` + `devEngines.runtime` — never add Corepack steps | [[Guide-Local-Setup]] |
