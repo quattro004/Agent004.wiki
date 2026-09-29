@@ -8,7 +8,9 @@ sources:
   - https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-conversational-speech.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-catalog-nova-2-sonic.html
   - https://docs.aws.amazon.com/nova/latest/nova2-userguide/speech-prompt-engineering.html
-related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS]
+  - https://aws.amazon.com/nova/pricing/
+  - https://aws.amazon.com/blogs/machine-learning/how-loka-built-a-natural-low-latency-voice-agent-with-amazon-nova-2-sonic/
+related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS, Concept-Budget-Ceiling]
 -->
 
 # Source: Amazon Nova Sonic
@@ -112,20 +114,47 @@ singing — **or sound effects**. The model's voice is the voice you get.
 ## Pricing
 
 Billed per token in both directions, with **audio and text priced separately**.
-Audio tokens are the dominant cost for a voice application.
+Rates read from the AWS pricing page on 2026-09-29 (the tables render
+client-side, so they had to be read in a browser):
 
-⚠️ **We do not have AWS's published rates.** The Bedrock and Nova pricing pages
-render their speech-to-speech tables client-side, so the numbers are not
-retrievable from the page source, and the model card defers to those pages.
-Third-party aggregators quote roughly $3.00 per 1M audio input tokens and
-$12.00 per 1M audio output tokens, but that provenance is not good enough for
-[[Concept-Budget-Ceiling]], which requires published rates. **Confirm from the
-AWS console or pricing page before any cost decision rests on it**, and note
-that the audio-tokens-per-second-of-speech ratio is also unknown — without it
-no Polly comparison can be computed at all.
+**US East (N. Virginia)** — price per 1M tokens:
 
-What *is* certain is the **shape** of the cost, and the shape is the part that
-matters (below).
+| Model | Modality | Input | Output |
+| --- | --- | --- | --- |
+| Nova Sonic | Speech | $3.40 | $13.60 |
+| Nova Sonic | Text | $0.06 | $0.24 |
+| **Nova 2 Sonic** | **Speech** | **$3.00** | **$12.00** |
+| **Nova 2 Sonic** | **Text** | **$0.33** | **$2.75** |
+
+**US West (Oregon)** — Nova 2 Sonic only; speech is identical at $3.00/$12.00,
+text is fractionally cheaper at $0.319/$2.651. Regions differ, so the region
+choice is a (small) cost decision as well as a latency one.
+
+Two things stand out. Nova 2 Sonic **speech** is ~12% *cheaper* than v1. Nova 2
+Sonic **text** is dramatically *more expensive* than v1 — 5.5x on input and
+11.5x on output. That matters more than it looks, because AWS's note says text
+tokens cover "speech-to-text transcription, tool calls for task completion or
+knowledge grounding, **adding conversation history to the session**". A
+tool-using agent with memory pays text rates on all of it.
+
+### Converting tokens to seconds
+
+The pricing page gives no tokens-per-second rate, which is what a comparison
+actually needs. AWS's own Loka case study supplies it indirectly: *"Nova 2 Sonic
+costs approximately $0.27 per hour of the input audio."*
+
+At $3.00 per 1M input tokens that is 90,000 tokens per hour, or **25 audio
+tokens per second**. The arithmetic is exact, so the rate is almost certainly
+25/s by construction rather than a coincidence — but it is **derived, not
+published**, and should be re-checked against a real session's `usage` counts
+before anything depends on it.
+
+From there:
+
+| | Rate |
+| --- | --- |
+| Audio **in** (user speaking) | **$0.27** per hour |
+| Audio **out** (Max speaking) | **$1.08** per hour |
 
 ## Analysis
 
@@ -152,10 +181,38 @@ and a cost-model change.
 3. **Guardrails.** Unsupported on this model. For a public character with an IP
    posture to defend ([[Concept-IP-And-Legal-Posture]]), that protection would
    have to move somewhere else.
-4. **Cost predictability.** Polly bills characters of *our reply*. Nova Sonic
-   bills audio tokens for the *whole conversation* — we would pay to listen,
-   and pay for the silence inside an open connection. Our per-session caps are
-   expressed in text tokens; they would all need re-deriving.
+4. **Cost *shape*.** Polly bills characters of *our reply*. Nova Sonic bills
+   audio tokens across the *whole conversation* — we would pay to listen, and
+   pay for streamed silence unless the client gates it with voice-activity
+   detection. Per-session caps currently expressed in text tokens would need
+   re-deriving in seconds of audio. Note this is a statement about shape, not
+   magnitude; see the worked comparison below.
+
+### The cost comparison, worked
+
+Against the R0 worst case of 50 maximum replies of ~1,000 characters each:
+
+| Path | Worst-case cost |
+| --- | --- |
+| **Polly Neural**, dual-billed audio + visemes: 100,000 characters at $16.00/1M | **$1.60** (currently $0 — free tier) |
+| **Nova 2 Sonic** speaking the same replies: ~1,000 characters is ~195 words, about 75 seconds of delivery, so ~1.04 hours at $1.08/hour | **~$1.13** |
+
+So the speaking half of Nova Sonic is *cheaper* than Polly's double-billed
+dual call. Nova Sonic then adds audio **input** ($0.27 per hour of open
+microphone) and text tokens for transcription, tool calls and conversation
+history — but it also **removes** the separate text-model spend, because it
+replaces the model in [[Decision-LLM-Model-Selection]] rather than sitting
+alongside it.
+
+Two caveats on those numbers. The 25-tokens-per-second rate is derived rather
+than published, and the 75-seconds-per-reply figure rests on an assumed
+speaking rate. Both want checking against a real session before they decide
+anything.
+
+The conclusion that matters: **cost is not the argument against Nova Sonic.**
+The arguments are visemes, free replay, Guardrails and the loss of a text seam.
+Anyone who reaches for "it would be more expensive" should check this table
+first — as this page's first draft failed to.
 
 ### What it would not cost us
 

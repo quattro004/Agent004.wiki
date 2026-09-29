@@ -103,8 +103,9 @@ call should be deferred until 3D lip-sync exists, since nothing reads those
 marks today. See [[Source-Amazon-Polly]] and [[Decision-Polly-Voice]].
 
 Any successor that bills continuously rather than per character would change
-the shape of this risk, not just its size; [[Source-Nova-Sonic]] works through
-why.
+the *shape* of this risk — but not necessarily its size. [[Source-Nova-Sonic]]
+now carries published rates and a worked comparison, and the speech-to-speech
+option came out slightly **cheaper** than Polly's double-billed dual call.
 
 One leak that used to sit here is now closed: the runtime cancels the
 invocation when a guest disconnects, so an abandoned turn no longer bills to
