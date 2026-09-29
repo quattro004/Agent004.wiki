@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - packages/frontend/src/audio/audioChain.ts
   - packages/frontend/src/audio/eqProcessor.ts
@@ -11,7 +11,7 @@ sources:
   - packages/frontend/src/audio/stutterProcessor.ts
   - packages/frontend/src/audio/worklet.d.ts
   - packages/frontend/src/hooks/useAudio.ts
-related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation]
+related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation, Source-Nova-Sonic]
 -->
 
 # Component Audio Chain
@@ -95,6 +95,23 @@ Normal path:
 5. Poll `audioChain.getIsMouthOpen()` every 50 ms and write `setMouthOpen(isOpen)`.
 
 Fallback path uses browser speech synthesis when budget degradation is in `browser_tts` mode, when Polly returns text-only, or when Polly throws and browser TTS is available.
+
+## The chain is provider-agnostic; the mouth is not viseme-driven
+
+Two properties worth knowing before any TTS provider is reconsidered, both
+visible in the graph above:
+
+- **The chain's input is a decoded `AudioBuffer`.** Nothing in stutter, pitch,
+  EQ or static knows where the audio came from. Max's voice character is
+  therefore portable to any source of PCM, not tied to Polly.
+- **Mouth animation reads the `AnalyserNode`, not viseme marks.** The MVP mouth
+  is an energy threshold over the first 8 FFT bins. The viseme marks
+  [[Contract-Polly-TTS]] fetches and stores are unused here, and are held for
+  V1 3D lip-sync.
+
+Together these split the migration question in two: swapping TTS keeps the
+character effects and the MVP mouth, and costs the V1 lip-sync path. See
+[[Source-Nova-Sonic]].
 
 ## Gotchas
 

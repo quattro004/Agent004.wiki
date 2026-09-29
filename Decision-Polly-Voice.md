@@ -1,12 +1,13 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
-related: [Decision-Browser-TTS-Fallback, Decision-LLM-Model-Selection, Contract-Polly-TTS, Component-Audio-Chain]
+  - https://aws.amazon.com/polly/pricing/
+related: [Decision-Browser-TTS-Fallback, Decision-LLM-Model-Selection, Contract-Polly-TTS, Component-Audio-Chain, Source-Amazon-Polly, Source-Nova-Sonic]
 -->
 
 # Decision: Polly Voice
@@ -64,6 +65,24 @@ detail says a single max reply is about 1,000 synthesized characters, or
 **$0.80** for Polly. At projected average volume, R4 estimates about
 **$0.20-$0.80/month** for this voice path.
 
+### Two corrections to that estimate
+
+Checked against AWS's own pricing page on 2026-09-29 (see
+[[Source-Amazon-Polly]]), the spec's figure is wrong in both directions:
+
+- **It is understated by 2x.** Speech Marks requests are billed per character
+  at the same rate as speech. The dual-call architecture above therefore bills
+  each reply twice, so 50 max turns is **100,000 characters and $1.60**, not
+  $0.80.
+- **It is overstated to zero, for now.** The Neural free tier covers **1M
+  characters/month**, roughly ten times our worst-case volume. This voice path
+  currently costs **nothing**.
+
+The catch is that the Neural free tier runs for the **first 12 months of the
+account only** — Standard's 5M/month tier has no such limit, Neural's does. So
+the real cost profile is $0 today and roughly $1.60/month at worst case once it
+lapses. Both numbers belong in the cost model; neither alone is honest.
+
 ## Alternatives considered
 
 | Alternative | Rejected because |
@@ -71,9 +90,11 @@ detail says a single max reply is about 1,000 synthesized characters, or
 | `Stephen` | Sharper articulation, but less warmth for the intended broadcaster tone. |
 | ElevenLabs | Much more expensive and raises voice-cloning/IP concerns. |
 | Google Cloud TTS | More expensive than Polly Neural in the cited comparison. |
+| Amazon Nova Sonic | Not a like-for-like alternative — it is speech-to-speech, so it would replace speech input and the text model too. Researched 2026-09-29, not evaluated as a decision; see [[Source-Nova-Sonic]]. |
 
 ## Status/verification
 
-Verified against `research.md` R4 and `plan.md` on 2026-09-26. The exact browser
+Verified against `research.md` R4 and `plan.md` on 2026-09-26; rates and free
+tier re-verified against AWS's pricing page on 2026-09-29. The exact browser
 fallback parameters are intentionally different from Polly DSP values; see
 [[Decision-Browser-TTS-Fallback]] before comparing pitch numbers.

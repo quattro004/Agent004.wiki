@@ -1,0 +1,106 @@
+<!--meta
+type: source
+status: current
+updated: 2026-09-29
+verified: 2026-09-29
+sources:
+  - https://docs.aws.amazon.com/polly/latest/dg/what-is.html
+  - https://aws.amazon.com/polly/pricing/
+  - https://docs.aws.amazon.com/polly/latest/dg/speechmarks.html
+  - https://aws.amazon.com/polly/faqs
+  - https://docs.aws.amazon.com/polly/latest/dg/long-form-voices.html
+related: [Decision-Polly-Voice, Contract-Polly-TTS, Component-Audio-Chain, Concept-Budget-Ceiling, Source-Nova-Sonic]
+-->
+
+# Source: Amazon Polly
+
+AWS documentation for Amazon Polly, read 2026-09-29. Polly is the service
+[[Decision-Polly-Voice]] selected and [[Contract-Polly-TTS]] specifies. This
+page records what the service actually offers and charges, because the wiki
+carried the engine choice and a price but not the surrounding terms — and two
+of those terms change the project's cost picture materially.
+
+## What it is
+
+A cloud text-to-speech service. You send text (plain or SSML), you get back
+audio, and **you are billed by the character**, not by audio duration or by
+request. It is certified for HIPAA and PCI DSS workloads, which is irrelevant
+to us but indicates the service tier it sits in.
+
+Polly is TTS and only TTS. It does not listen, and it does not decide what to
+say. That is the distinction that matters when comparing it to
+[[Source-Nova-Sonic]].
+
+## Engines and rates
+
+| Engine | Price per 1M characters | Free tier |
+| --- | --- | --- |
+| Standard | $4.00 | 5M characters/month |
+| **Neural** (ours) | **$16.00** | **1M characters/month, first 12 months only** |
+| Generative | $30.00 | 100K characters/month, first 12 months |
+| Long-form | $100.00 | 500K characters/month, first 12 months |
+
+Long-form voices are `us-east-1` only. Neural supports a Newscaster speaking
+style, which we do not currently use.
+
+**Speech Marks requests are billed at the same per-character rate as speech.**
+The pricing page says "for speech **or Speech Marks** requests" for every
+engine. Our dual-call architecture therefore bills each reply twice — once for
+the MP3, once for the viseme JSON.
+
+## Two terms with real consequences
+
+### Generated speech may be cached and replayed for free
+
+The service overview states it plainly: "you can cache and replay Amazon
+Polly's generated speech at no additional cost." There is no licensing
+restriction on storing the audio you paid to synthesize.
+
+This is the property [[Contract-Greeting-Manifest]] is built on — pre-generated
+greeting MP3s cost their characters once, then play forever for nothing. It is
+also what lets the greeting audio mask the Runtime V2 cold start (see
+[[Decision-AgentCore-Runtime-V2]]) without paying for it on every visit.
+
+### The Neural free tier expires
+
+1M characters per month is generous against our volume, but it runs for the
+**first 12 months of the account only**. Standard voices keep a 5M/month free
+tier with no such limit; Neural does not.
+
+So the honest statement of our Polly cost is not one number but two: what we
+pay now, and what we pay after the free tier lapses. See
+[[Concept-Budget-Ceiling]].
+
+## Speech marks
+
+Metadata describing the synthesized speech, returned *instead of* audio as a
+newline-delimited JSON stream — one standalone object per mark. Four types:
+
+| Type | Describes |
+| --- | --- |
+| `sentence` | Sentence boundaries in the input |
+| `word` | Word boundaries |
+| `viseme` | The lip shape corresponding to the sound being spoken |
+| `ssml` | SSML elements in the input |
+
+Available on standard, neural and long-form engines. AWS names lip-sync and
+karaoke-style highlighting as the intended uses.
+
+`viseme` is the one [[Contract-Polly-TTS]] requests and stores. It is the
+project's only source of phoneme-accurate mouth timing, and it is a Polly
+feature rather than a general TTS feature — which is why it recurs as a
+constraint whenever replacing Polly comes up.
+
+## Agent takeaway
+
+Three facts to carry forward:
+
+1. Speech marks are **billed**, so every reply costs double what a
+   characters-of-text estimate suggests.
+2. Cached audio is **free to replay**, which is why pre-rendering is cheap and
+   is load-bearing for both budget and cold-start concealment.
+3. The Neural free tier **expires at 12 months**, so today's Polly bill is not
+   next year's.
+
+See also: [[Decision-Polly-Voice]], [[Contract-Polly-TTS]],
+[[Source-Nova-Sonic]], [[Concept-Budget-Ceiling]], [[Index]].

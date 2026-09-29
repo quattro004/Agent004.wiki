@@ -5,7 +5,7 @@ updated: 2026-09-29
 verified: 2026-09-29
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime]
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly]
 -->
 
 # Budget Ceiling
@@ -88,9 +88,25 @@ The corresponding unexploited saving: **Bedrock prompt caching**
 our system prompt and tool definitions are resent on every turn. See
 [[Source-Strands-Harness-SDK-Docs]].
 
+### The voice path is free, but on a timer
+
+Polly Neural is **$16.00 per 1M characters**, and Speech Marks requests are
+billed at the same rate — so our dual audio-plus-viseme call bills every reply
+twice. Worst case is about 100,000 characters/month.
+
+That sits inside the Neural free tier of **1M characters/month**, so the voice
+path costs nothing today. But that tier covers the **first 12 months of the
+account only**, after which the same usage becomes real money. This is exactly
+the case the rule above warns about — *do not treat free-tier assumptions as
+permanent facts*. See [[Source-Amazon-Polly]] and [[Decision-Polly-Voice]].
+
+Any successor that bills continuously rather than per character would change
+the shape of this risk, not just its size; [[Source-Nova-Sonic]] works through
+why.
+
 One leak that used to sit here is now closed: the runtime cancels the
 invocation when a guest disconnects, so an abandoned turn no longer bills to
 completion. See [[Component-Agent-Runtime]].
 
 See also: [[Source-Constitution]], [[Concept-Observability]],
-[[Source-AgentCore-Pricing]].
+[[Source-AgentCore-Pricing]], [[Source-Amazon-Polly]].

@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Gotchas, Log]
@@ -101,3 +101,5 @@ reading the original, while keeping a citable link back.
 - [[Source-AgentCore-Platform-2026]] — the expanded AgentCore service catalog
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]
 - [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool
+- [[Source-Amazon-Polly]] — the TTS service we use: engines, real rates, the **free-tier expiry**, speech marks
+- [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted

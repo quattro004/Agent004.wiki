@@ -80,6 +80,10 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Connecting the browser straight to AgentCore means the **platform** owns the close code (`1008`/`1009`/`1011`) — our custom `4000`–`4500` codes cannot be delivered | [[Contract-WebSocket-API]] |
 | AgentCore WebRTC requires VPC network mode **plus** a TURN relay — standing infrastructure a $10/month ceiling cannot absorb | [[Source-AgentCore-Bidirectional-Streaming]] |
 | The `bedrock_agentcore` SDK and every bidirectional-streaming sample is **Python**; `packages/agent` is Node, so the wrappers do not apply | [[Source-AgentCore-Bidirectional-Streaming]] |
+| Polly bills **Speech Marks per character at the same rate as speech**, so our dual audio-plus-viseme call charges every reply twice — the spec's $0.80 worst case is really $1.60 | [[Decision-Polly-Voice]] |
+| Polly's **Neural free tier lasts 12 months**, not forever (Standard's 5M/month has no limit; Neural's 1M/month does). The voice path costs $0 today and real money later — a cost model quoting only one of those is wrong | [[Source-Amazon-Polly]] |
+| Nova Sonic is **not** a drop-in Polly swap: it is speech-to-speech, so it also replaces speech input and the text model, it emits **no visemes**, and Bedrock supports **no Guardrails and no CountTokens** for it | [[Source-Nova-Sonic]] |
+| AWS's Bedrock and Nova **pricing tables render client-side**, so fetching the page yields headings with no numbers — do not fill the gap from a third-party aggregator on a page that drives budget decisions | [[Source-Nova-Sonic]] |
 
 ## Product and UI
 

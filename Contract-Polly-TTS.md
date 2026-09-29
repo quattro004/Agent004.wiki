@@ -1,15 +1,15 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/contracts/polly-tts.md
   - packages/frontend/src/services/pollyTts.ts
   - packages/frontend/src/services/browserTts.ts
   - packages/frontend/src/services/budgetDegradation.ts
   - packages/frontend/src/audio/audioChain.ts
-related: [Contract-Message-Protocol, Contract-Greeting-Manifest, Feature-Max-Height-Core]
+related: [Contract-Message-Protocol, Contract-Greeting-Manifest, Feature-Max-Height-Core, Source-Amazon-Polly]
 -->
 
 # Contract: Polly TTS
@@ -102,6 +102,20 @@ Viseme response is newline-delimited JSON, one object per mark:
 | $10 hard-stop | Disable interaction via budget state. |
 
 Browser fallback voice selection priority is high-quality `en-US` voice, then any `en-US`, then any `en`, then system default. Browser fallback uses `pitch = 1.2` and `rate = 1.05`; these are not the same units as the AudioWorklet pitch ratio.
+
+## Two consequences of the dual call
+
+The `Promise.all` in step 4 is two billable requests, not one. AWS bills Speech
+Marks per character at the same rate as speech, so **every reply costs twice
+its character count** — see [[Source-Amazon-Polly]] and the corrected estimate
+on [[Decision-Polly-Voice]].
+
+Step 7 is also the project's only tie to a Polly-specific feature. Viseme
+speech marks are how Polly exposes phoneme timing; the MVP's analyser-driven
+binary mouth does not need them, but the V1 3D lip-sync this contract stores
+them for does. Any future change of TTS provider has to answer where visemes
+come from, which is why [[Source-Nova-Sonic]] treats it as a migration cost
+rather than a detail.
 
 ## Verified implementation status
 

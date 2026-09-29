@@ -73,6 +73,11 @@ AWS publishes samples for the bidirectional streaming feature, including a
 selection and interruption, and a **Strands `BidiAgent`** implementation that
 wraps the same with automatic session management and tool integration.
 
+Nova Sonic itself was researched separately on 2026-09-29 and has its own page,
+[[Source-Nova-Sonic]] — including why it is not the Polly replacement it first
+appears to be, and its own 8-minute connection limit, which is a *different*
+limit from the idle timer discussed below.
+
 ## What this would mean for Max Height
 
 Analysis, not fact — flagged separately so the two never blur.
