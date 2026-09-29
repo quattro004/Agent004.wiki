@@ -10,7 +10,8 @@ sources:
   - https://docs.aws.amazon.com/nova/latest/nova2-userguide/speech-prompt-engineering.html
   - https://aws.amazon.com/nova/pricing/
   - https://aws.amazon.com/blogs/machine-learning/how-loka-built-a-natural-low-latency-voice-agent-with-amazon-nova-2-sonic/
-related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS, Concept-Budget-Ceiling]
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html
+related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle]
 -->
 
 # Source: Amazon Nova Sonic
@@ -42,11 +43,22 @@ barge-in natively.
 | Context | 300K tokens | 1M tokens |
 | Max output | — | 64K tokens |
 | Regions at launch | `us-east-1` | 4 regions (below) |
+| Lifecycle | **EOL 2026-09-14 — gone** | Active |
+
+**There is only one generation to choose from.** Nova Sonic v1 entered Legacy
+on 2026-03-13 and reached **end-of-life on 2026-09-14**. This page originally
+presented it as a live alternative; it is not, and the v1 figures below are
+kept only as history. See [[Source-Bedrock-Model-Lifecycle]].
 
 Nova 2 Sonic is available in `us-east-1`, `us-west-2`, `eu-north-1`
 (Stockholm) and `ap-northeast-1` (Tokyo), **in-region only** — there is no
-global or geo cross-region inference for it. Its end-of-life is no sooner than
-2 December 2026, with a legacy period of at least six months after that.
+global or geo cross-region inference for it. That matters for region choice:
+our Claude model runs on a **global** cross-region profile, so a hybrid would
+pin the voice half to a specific Region. `us-west-2` supports both.
+
+Its EOL is no sooner than 2 December 2026. That is a **floor, not a
+schedule** — the model is Active, and Legacy is a notice period of at least six
+months that runs *before* EOL, not after it.
 
 Two in-place updates have shipped since GA, with no API change:
 
@@ -121,8 +133,8 @@ client-side, so they had to be read in a browser):
 
 | Model | Modality | Input | Output |
 | --- | --- | --- | --- |
-| Nova Sonic | Speech | $3.40 | $13.60 |
-| Nova Sonic | Text | $0.06 | $0.24 |
+| Nova Sonic *(EOL, history only)* | Speech | $3.40 | $13.60 |
+| Nova Sonic *(EOL, history only)* | Text | $0.06 | $0.24 |
 | **Nova 2 Sonic** | **Speech** | **$3.00** | **$12.00** |
 | **Nova 2 Sonic** | **Text** | **$0.33** | **$2.75** |
 
@@ -130,12 +142,14 @@ client-side, so they had to be read in a browser):
 text is fractionally cheaper at $0.319/$2.651. Regions differ, so the region
 choice is a (small) cost decision as well as a latency one.
 
-Two things stand out. Nova 2 Sonic **speech** is ~12% *cheaper* than v1. Nova 2
-Sonic **text** is dramatically *more expensive* than v1 — 5.5x on input and
-11.5x on output. That matters more than it looks, because AWS's note says text
-tokens cover "speech-to-text transcription, tool calls for task completion or
-knowledge grounding, **adding conversation history to the session**". A
-tool-using agent with memory pays text rates on all of it.
+The generational comparison is now historical rather than a decision — v1 is
+EOL — but it explains the shape of what remains. Nova 2 Sonic **speech** is
+~12% *cheaper* than v1, while its **text** tokens are dramatically dearer:
+5.5x on input and 11.5x on output. That matters more than it looks, because
+AWS's note says text tokens cover "speech-to-text transcription, tool calls for
+task completion or knowledge grounding, **adding conversation history to the
+session**". A tool-using agent with memory pays text rates on all of it, and
+there is no cheaper generation to fall back to.
 
 ### Converting tokens to seconds
 

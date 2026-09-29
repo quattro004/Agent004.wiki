@@ -5,7 +5,7 @@ updated: 2026-09-29
 verified: 2026-09-29
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly]
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite]
 -->
 
 # Budget Ceiling
@@ -83,10 +83,14 @@ ceiling should be applied:
   GB-hour than v1**. [[Decision-AgentCore-Runtime-V2]] chose v2 for fast cold
   starts without recording a premium, because the premium was not known here.
 
-The corresponding unexploited saving: **Bedrock prompt caching**
-(`cacheConfig: { strategy: 'auto' }`) is supported by the SDK and unused, while
-our system prompt and tool definitions are resent on every turn. See
-[[Source-Strands-Harness-SDK-Docs]].
+The corresponding saving is **smaller than it looks**. Bedrock prompt caching
+(`cacheConfig: { strategy: 'auto' }`) is supported by the SDK and unused, and
+our system prompt and tool definitions are resent on every turn — but a cache
+checkpoint has a **4,096-token minimum**, and our system prompt is only about
+**2,990 tokens**. It does not qualify on its own. Whether it clears the floor
+combined with the tool definitions is unverified. Until someone checks, this is
+an *unproven* saving rather than an unexploited one. See
+[[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
 
 ### The voice path is free, but on a timer
 
@@ -106,6 +110,31 @@ Any successor that bills continuously rather than per character would change
 the *shape* of this risk — but not necessarily its size. [[Source-Nova-Sonic]]
 now carries published rates and a worked comparison, and the speech-to-speech
 option came out slightly **cheaper** than Polly's double-billed dual call.
+
+### A model you never touched can get more expensive
+
+Every risk above needs something to *happen* — more traffic, a new feature, a
+bigger prompt. This one does not.
+
+Under the Bedrock lifecycle policy that governs all our models, a model moved
+to **Legacy** enters *public extended access* after about three months, and
+AWS's own wording is that you *"should expect higher pricing, which will be set
+by the model provider."* No code change, no traffic growth and no new resource
+is required to trigger it.
+
+So the review question "what could push us over $10?" has an answer that is not
+in our control, and the clock that matters after a Legacy announcement is
+**three months**, not the six months to removal. Claude Haiku 4.5 is currently
+**Active**, so nothing is pending — but this is the cheapest possible thing to
+monitor and the most annoying to discover late. Full story on
+[[Source-Bedrock-Model-Lifecycle]].
+
+A related wrinkle when reading a bill rather than forecasting one: Claude is
+billed **through AWS Marketplace**, so it appears in Cost Explorer under the
+model provider rather than under Amazon Bedrock. The account-wide budget and
+its hard stop are unaffected, but a spend investigation filtered on "Bedrock"
+will silently omit the largest AI line item. Amazon's own Nova models do not
+have this split — see [[Source-Amazon-Nova-Lite]].
 
 One leak that used to sit here is now closed: the runtime cancels the
 invocation when a guest disconnects, so an abandoned turn no longer bills to

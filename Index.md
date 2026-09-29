@@ -103,3 +103,5 @@ reading the original, while keeping a citable link back.
 - [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool
 - [[Source-Amazon-Polly]] — the TTS service we use: engines, real rates, the **free-tier expiry**, speech marks
 - [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted
+- [[Source-Amazon-Nova-Lite]] — Amazon's own cheap text model; 3.3x cheaper than Haiku with built-in web grounding, **not yet evaluated**
+- [[Source-Bedrock-Model-Lifecycle]] — Active/Legacy/EOL, why "EOL no sooner than" is a floor, and how a Legacy model **gets more expensive**

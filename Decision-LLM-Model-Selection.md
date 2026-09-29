@@ -1,12 +1,14 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
-related: [Decision-Strands-SDK, Decision-Polly-Voice, Concept-Budget-Ceiling, Component-Agent-Runtime]
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html
+  - https://aws.amazon.com/bedrock/pricing/
+related: [Decision-Strands-SDK, Decision-Polly-Voice, Concept-Budget-Ceiling, Component-Agent-Runtime, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite]
 -->
 
 # Decision: LLM Model Selection
@@ -37,15 +39,75 @@ Concrete selection from `research.md` R0 and `plan.md`:
 | Input context | 200K tokens |
 | Max output | 64K tokens |
 | Global endpoint pricing | $1.00 / 1M input tokens, $5.00 / 1M output tokens |
-| Prompt cache reads | $0.10 / 1M tokens |
-| Prompt cache writes | $1.25 / 1M tokens |
+| Prompt cache reads | **$0.20 / 1M tokens in `us-west-2`** ($0.10 in `us-east-1`) |
+| Prompt cache writes | $1.25 / 1M (5-minute TTL), **$2.00 / 1M (1-hour TTL)** |
+| Batch pricing | $0.50 / 1M input, $2.50 / 1M output |
 | Per-reply output cap used in cost model | `BedrockModel.maxTokens: 250` |
+
+Rates re-verified against the AWS Bedrock pricing page on 2026-09-29 for both
+Regions. The headline input and output prices were correct as recorded. Three
+corrections and additions came out of that check — see below.
 
 The cost model in R0 estimates the LLM portion at about **$0.003 per turn**.
 Combined with Polly Neural TTS, the total is about **$0.011 per turn**,
 **$0.56 per full 50-turn session**, and **$0.17 per average 15-turn session**.
 Monthly infrastructure is estimated at **$1.00**, leaving about **$9.00** for
 conversation traffic under the $10 ceiling.
+
+## Three corrections from the 2026-09-29 re-check
+
+**1. Prompt cache reads cost double in our Region.** The page previously said
+$0.10 / 1M. That is the `us-east-1` rate; `us-west-2` charges **$0.20**.
+Comparing the two published tables line by line, this is the **only cell that
+differs between the two Regions for any Anthropic model** — input, output,
+batch and both cache-write rates are identical throughout. It looks enough like
+an anomaly to be worth re-checking, but it is what AWS publishes.
+
+**2. A provider's own pricing page is not a proxy for Bedrock's.** Anthropic's
+documentation lists Haiku 4.5 cache hits at $0.10 / MTok, which matches
+`us-east-1` and is wrong for Oregon. Every other figure agrees. The lesson is
+narrow but sharp: the provider page is fine for orientation and unsafe for a
+budget number. The same caution applies to lifecycle dates — see
+[[Source-Bedrock-Model-Lifecycle]].
+
+**3. Both cache rates are currently unreachable, so neither is load-bearing.**
+Explicit prompt caching requires a **minimum of 4,096 tokens per cache
+checkpoint**. `systemPrompt.ts` is 11,062 characters — roughly **2,990
+tokens**, and that counts the TypeScript around the string, so the real prompt
+is smaller still. It does not clear the floor on its own.
+
+A checkpoint may also cover `messages` and `tools` (max 4 checkpoints, TTL 5
+minutes or 1 hour), so system prompt **plus tool definitions** might clear
+4,096 together — that is **unverified**. What is verified is that the agent
+asks for no caching at all: `BedrockModel` is constructed with only `modelId`
+and `maxTokens`, and the agent source contains zero occurrences of
+`cachePoint`, `cachePrompt` or `cacheControl`.
+
+So the practical answer to "does Oregon cost us more?" is **no** — the only
+Region-dependent rate is one we do not currently pay, on a feature we do not
+enable, with a prompt that may be too small to use it.
+
+## The lifecycle was misread, in both directions
+
+The model card's **EOL no sooner than 2026-10-16** reads like a fortnight's
+notice. It is not a retirement date but a **floor**, and Claude Haiku 4.5 is
+`Active` and absent from Bedrock's Legacy table. Legacy is a notice period of
+at least six months that runs *before* EOL, so the earliest real EOL is around
+**March 2027**, and only if an announcement landed today.
+
+The opposite error is just as easy. This page's own framing — that Claude 3.5
+Haiku's scheduled legacy status "made it a bad foundation for new work" — is
+sound, but the risk it names is not really removal. It is **price**: under the
+policy governing every model we use, a Legacy model enters *public extended
+access* after roughly three months, where the provider may **raise the rate on
+a workload nobody changed**. The clock that matters is therefore 3 months, not
+6. Full story on [[Source-Bedrock-Model-Lifecycle]].
+
+One billing note that belongs with the numbers: Claude is a third-party model
+billed **through AWS Marketplace**, so charges appear in Cost Explorer under
+the provider rather than under Amazon Bedrock. Our budget is account-wide and
+catches it either way, but a spend investigation that filters on "Bedrock"
+will not see this model.
 
 ## Consequences
 
@@ -68,10 +130,18 @@ the implemented decision; it does not amend the constitution.
 | --- | --- |
 | Claude 3.5 Haiku | Scheduled legacy status made it a bad foundation for new work. |
 | Claude 3.5 Sonnet | Better quality but about 3x more expensive, budget-incompatible. |
-| Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. |
+| Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. Sonnet 4 has since entered Legacy itself (EOL 2026-10-14). |
+| **Amazon Nova 2 Lite** | **Not rejected — not yet evaluated.** Cheaper on every axis (3.3x input, 2x output) and ships built-in web grounding and a code interpreter that overlap our own tools. Open question is whether it holds the character. See [[Source-Amazon-Nova-Lite]]. |
 
 ## Status/verification
 
-Verified against `research.md` R0 and `plan.md` on 2026-09-26. If the Bedrock
-model catalog changes, re-check this page before changing [[Component-Agent-Runtime]]
-or the cost assumptions on [[Concept-Budget-Ceiling]].
+Rates and lifecycle re-verified against the AWS model card and the Bedrock
+pricing page on **2026-09-29**, in both `us-east-1` and `us-west-2`. The
+selection itself is unchanged; three cost-model details were corrected above.
+
+Re-check this page before changing [[Component-Agent-Runtime]] or the cost
+assumptions on [[Concept-Budget-Ceiling]]. The specific triggers to watch for
+are a **Legacy announcement** for Haiku 4.5 — which starts a three-month clock
+to a possible price rise, not a six-month one to removal — and any decision to
+actually enable prompt caching, which would make the Region-dependent cache
+rate real for the first time.

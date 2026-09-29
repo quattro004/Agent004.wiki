@@ -1,0 +1,142 @@
+<!--meta
+type: source
+status: current
+updated: 2026-09-29
+verified: 2026-09-29
+sources:
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html
+  - https://aws.amazon.com/blogs/machine-learning/migrate-from-amazon-nova-1-to-amazon-nova-2-on-amazon-bedrock/
+  - https://aws.amazon.com/bedrock/pricing/
+related: [Decision-LLM-Model-Selection, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle, Source-Nova-Sonic, Component-Agent-Runtime]
+-->
+
+# Source: Amazon Nova Lite
+
+Amazon's own low-cost multimodal text model family, read 2026-09-29. Researched
+as a possible alternative to Claude Haiku 4.5 in
+[[Decision-LLM-Model-Selection]]. **Nothing has been adopted** — the analysis
+section is flagged as analysis.
+
+## Two generations
+
+| | Nova Lite | Nova 2 Lite |
+| --- | --- | --- |
+| Model launch | 2024-12-05 | 2025-12-02 |
+| Context window | 300K tokens | **1M tokens** |
+| Max output | 5K tokens | **64K tokens** |
+| Knowledge cutoff | Oct 2024 | Oct 2025 |
+| Extended thinking | No | **Yes** |
+| Built-in tools | No | **Yes** |
+| Lifecycle | Active | Active |
+
+Both are **Active**. Nova Lite v1's card says *EOL no sooner than 2025-12-05*,
+a floor it passed nearly ten months ago without being retired — the clearest
+available demonstration of the point made on [[Source-Bedrock-Model-Lifecycle]]
+that these dates are floors, not schedules.
+
+One discrepancy worth knowing: the model card gives Nova Lite v1 a **5K** max
+output, while AWS's own Nova 1 → Nova 2 migration post tabulates it as **10K**.
+Nova 2 Lite is likewise **64K** on the card and **65K** in the post. Neither
+affects us — our reply cap is `maxTokens: 250` — but do not quote either number
+without re-checking.
+
+## What Nova 2 Lite adds
+
+From AWS's migration guidance, the Nova 2 generation is explicitly aimed at
+agentic workloads:
+
+- **Extended thinking** with a `reasoningConfig` parameter taking `low`,
+  `medium` or `high` effort.
+- **Native tool use**, including **MCP server support** and parallel tool
+  chaining.
+- **Built-in web grounding** for real-time information **with citations**.
+- **Built-in code interpreter** executing Python directly.
+
+Input modalities are text, image and video. Unlike Nova 2 Omni, Nova 2 Lite
+does **not** take audio — it is a text model, not a speech one. For the
+speech-to-speech option see [[Source-Nova-Sonic]].
+
+## Pricing
+
+Read from the AWS Bedrock pricing page on 2026-09-29, Global Cross-region
+Inference, Standard tier. The tables render client-side and had to be read in a
+browser.
+
+**Nova 2 Lite is priced identically in `us-east-1` and `us-west-2`** — unlike
+the Anthropic table, where one cell differs. Per 1M tokens:
+
+| Model | Input | Output |
+| --- | --- | --- |
+| **Nova 2 Lite** | **$0.30** | **$2.50** |
+| Nova 2 Omni (Preview) | $0.30 text / $1.00 audio | $2.50 text / $40.00 image |
+| Nova 2 Pro (Preview) | $1.25 | $10.00 |
+
+A footnote states **cache read input tokens cost 75% less than the on-demand
+input price**, putting Nova 2 Lite cache reads at about **$0.075 / 1M**.
+
+### Against the incumbent
+
+| Per 1M tokens | Nova 2 Lite | Claude Haiku 4.5 | Ratio |
+| --- | --- | --- | --- |
+| Input | $0.30 | $1.00 | **3.3x cheaper** |
+| Output | $2.50 | $5.00 | **2x cheaper** |
+| Cache read | ~$0.075 | $0.20 (Oregon) | ~2.7x cheaper |
+| Context | 1M | 200K | 5x larger |
+
+## Analysis
+
+*Analysis, not fact. Nothing here has been decided.*
+
+### The token saving is real but small in context
+
+Cheaper per token is not the same as cheaper per month. R0 puts the LLM at
+about **$0.003 per turn** out of roughly **$0.011** all-in, because Polly
+dominates. Applying the ratios above lands the LLM line somewhere around
+**$0.001**, so the saving is on the order of **15% of turn cost** — useful,
+not transformative, and smaller than the Polly free-tier cliff already tracked
+as issue **#47**.
+
+The recomputation needs R0's input/output token split to be exact; the range
+above brackets it rather than pretending to precision.
+
+### The built-in tools are the more interesting part
+
+Nova 2 Lite ships **web grounding with citations** and a **code interpreter**,
+and speaks MCP natively. This project currently carries `newsTool`,
+`weatherTool` and `webSearchTool` as hand-written tools against external APIs.
+Built-in grounding overlaps at least the search path outright.
+
+Removing an external API dependency is worth more than the token savings: it
+deletes a credential, a failure mode, and a rate limit. It also interacts with
+[[Source-AgentCore-Web-Search-Tool]], which is a *different* way to reach the
+same outcome and costs $7.00 per 1,000 queries — a figure that already worries
+[[Concept-Budget-Ceiling]].
+
+### Billing attribution differs, and that is a small win
+
+Claude is a third-party model billed **through AWS Marketplace**: charges
+appear under the model provider, not under Amazon Bedrock, in Cost Explorer.
+Nova is Amazon's own, so it bills under Bedrock directly. Our account-wide
+budget catches either, but diagnosing a spend spike is simpler when everything
+groups under one service.
+
+### What would have to be proved first
+
+Cost is the easy part. The risk is the **character**, which is the actual
+product. The personality gate in `packages/agent/src/evaluations/` encodes what
+"sounding like Max Height" means, and it was tuned against Claude. A model swap
+has to clear that gate, not just the budget.
+
+Two further unknowns before this could be taken seriously:
+
+- **Guardrails support** on `bedrock-runtime` for Nova 2 Lite is unverified
+  here. Claude Haiku 4.5 has it; Nova Sonic does not.
+- **Prompt-cache mechanics** — the 75% figure is published, but the minimum
+  checkpoint size that applies to Nova is not something we have read.
+
+### Where it belongs
+
+Swapping the model changes the model, the cost model, and possibly deletes two
+tools. That trips the Spec Kit triggers, so it is input to the architecture
+re-evaluation (issue **#42**) rather than a change to make inline.
