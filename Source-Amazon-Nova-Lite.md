@@ -133,10 +133,14 @@ Two further unknowns before this could be taken seriously:
 - **Guardrails support** on `bedrock-runtime` for Nova 2 Lite is unverified
   here. Claude Haiku 4.5 has it; Nova Sonic does not.
 - **Prompt-cache mechanics** — the 75% figure is published, but the minimum
-  checkpoint size that applies to Nova is not something we have read.
+  checkpoint size that applies to Nova is not something we have read. The
+  equivalent Claude question is issue **#49**.
 
 ### Where it belongs
 
 Swapping the model changes the model, the cost model, and possibly deletes two
 tools. That trips the Spec Kit triggers, so it is input to the architecture
-re-evaluation (issue **#42**) rather than a change to make inline.
+re-evaluation rather than a change to make inline. Tracked as issue **#50**,
+which scopes the evaluation and pairs it with **#42** — the personality gate's
+architecture should not be settled against Claude and then have the model
+changed underneath it.

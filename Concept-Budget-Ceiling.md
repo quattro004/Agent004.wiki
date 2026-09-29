@@ -89,8 +89,8 @@ our system prompt and tool definitions are resent on every turn — but a cache
 checkpoint has a **4,096-token minimum**, and our system prompt is only about
 **2,990 tokens**. It does not qualify on its own. Whether it clears the floor
 combined with the tool definitions is unverified. Until someone checks, this is
-an *unproven* saving rather than an unexploited one. See
-[[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
+an *unproven* saving rather than an unexploited one. Tracked as issue **#49**.
+See [[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
 
 ### The voice path is free, but on a timer
 

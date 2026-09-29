@@ -87,6 +87,12 @@ So the practical answer to "does Oregon cost us more?" is **no** — the only
 Region-dependent rate is one we do not currently pay, on a feature we do not
 enable, with a prompt that may be too small to use it.
 
+All three corrections are tracked as issue **#49**, which also carries the
+remaining job: `research.md` § R0 still holds the $0.10 figure, and the open
+question of whether system prompt plus tool definitions clear 4,096 together.
+If they do not, the caching line should be struck from the cost model rather
+than carried forward as an optimisation nobody can take.
+
 ## The lifecycle was misread, in both directions
 
 The model card's **EOL no sooner than 2026-10-16** reads like a fortnight's
@@ -131,7 +137,7 @@ the implemented decision; it does not amend the constitution.
 | Claude 3.5 Haiku | Scheduled legacy status made it a bad foundation for new work. |
 | Claude 3.5 Sonnet | Better quality but about 3x more expensive, budget-incompatible. |
 | Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. Sonnet 4 has since entered Legacy itself (EOL 2026-10-14). |
-| **Amazon Nova 2 Lite** | **Not rejected — not yet evaluated.** Cheaper on every axis (3.3x input, 2x output) and ships built-in web grounding and a code interpreter that overlap our own tools. Open question is whether it holds the character. See [[Source-Amazon-Nova-Lite]]. |
+| **Amazon Nova 2 Lite** | **Not rejected — not yet evaluated.** Cheaper on every axis (3.3x input, 2x output) and ships built-in web grounding and a code interpreter that overlap our own tools. Open question is whether it holds the character. Tracked as issue **#50**, to be evaluated jointly with #42 since both turn on the personality gate. See [[Source-Amazon-Nova-Lite]]. |
 
 ## Status/verification
 
