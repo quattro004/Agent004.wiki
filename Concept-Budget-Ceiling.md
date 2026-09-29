@@ -98,7 +98,9 @@ That sits inside the Neural free tier of **1M characters/month**, so the voice
 path costs nothing today. But that tier covers the **first 12 months of the
 account only**, after which the same usage becomes real money. This is exactly
 the case the rule above warns about — *do not treat free-tier assumptions as
-permanent facts*. See [[Source-Amazon-Polly]] and [[Decision-Polly-Voice]].
+permanent facts*. Tracked as issue **#47**, which also asks whether the viseme
+call should be deferred until 3D lip-sync exists, since nothing reads those
+marks today. See [[Source-Amazon-Polly]] and [[Decision-Polly-Voice]].
 
 Any successor that bills continuously rather than per character would change
 the shape of this risk, not just its size; [[Source-Nova-Sonic]] works through
