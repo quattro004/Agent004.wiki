@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - packages/agent/src/index.ts
   - packages/agent/src/bedrock/warmup.ts
@@ -22,7 +22,7 @@ sources:
   - packages/agent/src/tools/webSearchTool.ts
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling]
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AgentCore-Web-Search-Tool]
 -->
 
 # Component Agent Runtime
@@ -125,3 +125,9 @@ Memory extraction is pattern-based. It can extract:
 - Memory modules are exported, but `index.ts` does not retrieve memories, store extracted memories, or pass memory context into `buildSystemPrompt()`.
 - `checkPersonality()` and `injectStutters()` exist but are not invoked in `index.ts`; current runtime relies on the system prompt and tools rather than a post-generation gate.
 - The agent server streams SSE over HTTP, while the frontend transport currently expects WebSocket message frames.
+- **Nothing ever cancels an invocation.** The SDK provides `agent.cancel()` (idempotent) and a per-invocation `cancelSignal: AbortSignal`, with checkpoints during model streaming and around tool execution. `handleInvocations` calls neither, so a guest who closes the tab mid-turn keeps billing tokens until the model stops on its own — a [[Concept-Budget-Ceiling]] leak that grows with response length. Tools would also need to forward `context?.cancelSignal` to `fetch` to stop in-flight work. Tracked as issue #43.
+- `printer: false` in `createMaxHeightAgent()` is **load-bearing, not cosmetic**. The SDK's default printer streams the whole conversation to the console; left on in a server runtime it duplicates every token into CloudWatch logs, inflating log volume and putting guest conversation text somewhere it was never meant to go.
+- **Prompt caching is available and unused.** `BedrockModel` accepts `cacheConfig: { strategy: 'auto' }`, or `{ messagesTTL: false }` to cache only the system prompt and tool definitions. Our system prompt and tool schemas are resent on every turn, so this is an unexploited cost lever — see [[Source-Strands-Harness-SDK-Docs]].
+- The TypeScript SDK applies a default `requestTimeout` of **120 000 ms** to the Bedrock client because the AWS SDK's own default is `0` (disabled). It measures **stream inactivity**, not total duration, so a long-thinking model or a quiet tool call can trip it with `Stream timed out because of no activity`.
+- Native invocation limits (`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement.
+- `webSearchTool.ts` calls **Google Custom Search** with `SEARCH_API_KEY` and `SEARCH_ENGINE_ID`. AgentCore now offers a managed, MCP-native alternative whose queries never leave AWS — but at $7.00/1,000 queries it is far more expensive than the CSE free tier. See [[Source-AgentCore-Web-Search-Tool]].

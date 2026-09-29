@@ -1,13 +1,14 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - docs/infra-plan.md
-related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline]
+  - https://strandsagents.com/docs/user-guide/sdk/
+related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs]
 -->
 
 # Decision: Strands SDK
@@ -35,15 +36,37 @@ Concrete source values:
 | Package | `@strands-agents/sdk` |
 | Planned version in `plan.md` | `1.4.0` |
 | Refreshed version in `research.md` R15 | `1.15.0` |
+| **Actually pinned in `packages/agent/package.json`** | **`1.19.0`** |
 | Runtime language | TypeScript on Node.js 24 LTS |
 | Streaming API shape | `agent.stream()` async generator |
 | Tool definition pattern | `tool()` factory with Zod schemas |
 | Zod policy | Force a single Zod 4 line via `pnpm-workspace.yaml` overrides |
 
-Use the SDK for agent core behavior and tool binding. Do not rely on Strands
-hooks to modify text mid-stream: R1 says hooks are observational, not
-interceptive. Stutter injection and personality cleanup therefore run as
-post-processing on complete response text.
+Use the SDK for agent core behavior and tool binding.
+
+> **Correction, 2026-09-29.** This decision previously read: "Do not rely on
+> Strands hooks to modify text mid-stream: R1 says hooks are observational, not
+> interceptive." **That is no longer true of the SDK we pin.**
+>
+> `BeforeToolCallEvent` can substitute the tool (`event.selectedTool`) or rename
+> it; `AfterToolCallEvent` can replace the result (`event.result`); and
+> `BeforeToolCallEvent.cancelTool` / `BeforeToolsEvent.cancel` can stop a tool
+> or a whole batch before it runs. Hooks are **interceptive**. See
+> [[Source-Strands-Harness-SDK-Docs]].
+>
+> The factual claim is corrected here immediately, per the source-of-truth rule.
+> The **design conclusion drawn from it is not** — stutter injection and
+> personality cleanup still run as post-processing on complete response text,
+> because that is what the code does today and because post-processing may
+> remain the better choice on testability grounds regardless. Whether to move it
+> into the loop is being re-evaluated deliberately rather than assumed; the
+> justification that used to support it has simply gone. Tracked as issue #42.
+
+Also now available and unused: native per-invocation limits
+(`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) and cooperative cancellation
+(`agent.cancel()`, `cancelSignal`). Neither replaces our per-session budget
+accounting — the limits reset every invocation — but the cancellation gap is a
+real cost leak. See [[Component-Agent-Runtime]].
 
 Agent deployment is separate from SDK selection. Runtime deployment follows
 [[Decision-AgentCore-Runtime-V2]]: the AgentCore CLI owns the runtime, while CDK

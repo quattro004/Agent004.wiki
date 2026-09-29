@@ -1,11 +1,11 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene]
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime]
 -->
 
 # Budget Ceiling
@@ -65,4 +65,32 @@ would be exceeded, the feature is out of scope until the design changes.
 Cost estimates do not need false precision, but they do need enough detail for
 another contributor to verify the assumption later.
 
-See also: [[Source-Constitution]], [[Concept-Observability]].
+## Published rates to check against
+
+Until 2026-09-29 this page carried no numbers, so a design could not actually be
+checked against the ceiling — only argued about. The AgentCore rate card now
+lives on [[Source-AgentCore-Pricing]]. Three figures from it change how the
+ceiling should be applied:
+
+- **Web search costs $7.00 per 1,000 queries.** One thousand searches is 70% of
+  the entire monthly budget. Any design putting search on a hot path needs a
+  per-session cap decided up front, not added later.
+- **Memory is the component most likely to breach $10.** AWS's own worked
+  example — 100,000 short-term events, 10,000 stored records, 20,000 retrievals
+  — comes to **$42.50/month**. The Memory construct is still unbuilt (deviation
+  **C4**), so its sizing is a decision we still get to make deliberately.
+- **Runtime v2 is not free.** It costs about **42% more CPU-hour and 79% more
+  GB-hour than v1**. [[Decision-AgentCore-Runtime-V2]] chose v2 for fast cold
+  starts without recording a premium, because the premium was not known here.
+
+The corresponding unexploited saving: **Bedrock prompt caching**
+(`cacheConfig: { strategy: 'auto' }`) is supported by the SDK and unused, while
+our system prompt and tool definitions are resent on every turn. See
+[[Source-Strands-Harness-SDK-Docs]].
+
+The standing leak worth fixing first costs nothing to fix: the runtime never
+cancels an invocation when a guest disconnects, so an abandoned turn bills to
+completion. See [[Component-Agent-Runtime]].
+
+See also: [[Source-Constitution]], [[Concept-Observability]],
+[[Source-AgentCore-Pricing]].

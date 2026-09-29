@@ -30,6 +30,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | YAML frontmatter is **not** stripped by the wiki; it renders as visible junk. Use the `<!--meta -->` block | [[Wiki-Conventions]] |
 | Browser-UI edits bypass `wiki:lint` entirely | [[Guide-Wiki-Contributing]] |
 | A blank line inside a Markdown table **ends** the table on GitHub — every row after it renders as literal pipe-prefixed prose — and a row missing its closing `|` silently swallows its last cell. Neither is an error, so both survived unnoticed on [[Log]] | [[Wiki-Conventions]] |
+| A **lone CR** breaks a table the same way, and is invisible. Worse, `.gitattributes eol=lf` does **not** protect you: git normalization only rewrites `CRLF`→`LF`, so a bare `CR` is treated as *content* and survives commit, checkout and review. The `table` rule was itself blind to it until 2026-09-29 | [[Wiki-Conventions]] |
 | A Windows checkout rewrites a page to CRLF, so a one-line edit diffs as whole-file churn; `.gitattributes` pins the wiki to LF | [[Guide-Wiki-Contributing]] |
 | `wiki:push` used to skip the push entirely when the clone was already committed — `add && commit && push` short-circuited on a clean tree, so the wiki looked published when it was not | [[Guide-Wiki-Contributing]] |
 | 5,000-file soft limit; GitHub Pages is the documented escape hatch | [[Wiki-Conventions]] |
@@ -100,5 +101,12 @@ obvious assumption is wrong.
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
 | `createAgentCoreMemoryClient()` deliberately **throws** — production memory is not configured | [[Component-Agent-Runtime]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
+| Nothing ever calls `agent.cancel()`, so a guest who closes the tab mid-turn keeps billing tokens to completion | [[Component-Agent-Runtime]] |
+| `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |
+| Strands hooks **are** interceptive now. [[Decision-Strands-SDK]] said otherwise, and that stale claim was the sole justification for post-processing | [[Source-Strands-Harness-SDK-Docs]] |
+| Native `maxTurns` / `maxTotalTokens` limits reset **every invocation**, so they cannot implement per-session budget caps | [[Source-Strands-Harness-SDK-Docs]] |
+| "Harness" names **three** different things: Strands harness, Strands Harness SDK, and AgentCore Harness | [[Source-AgentCore-Platform-2026]] |
+| The Strands TypeScript quickstart tells you to install its MCP server with `uvx` — a stdio server, which our MCP policy forbids | [[Guide-MCP-Servers]] |
+| AgentCore Runtime **v2 costs more than v1** (+42% CPU, +79% memory); the choice was made without pricing it | [[Source-AgentCore-Pricing]] |
 
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].

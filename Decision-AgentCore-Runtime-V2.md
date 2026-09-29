@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-09-29
+verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -12,7 +12,7 @@ sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-lifecycle-settings.html
-related: [Decision-Strands-SDK, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Concept-Supply-Chain-Discipline, Gotchas]
+related: [Decision-Strands-SDK, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Concept-Supply-Chain-Discipline, Gotchas, Source-AgentCore-Pricing, Source-AgentCore-Platform-2026]
 -->
 
 # Decision: AgentCore Runtime V2
@@ -172,11 +172,32 @@ deliberate — the alternative is a degraded snapshot inherited by every instanc
 
 | Alternative | Rejected because |
 | --- | --- |
-| Stay on V1 | Cold starts scale with image size and match the project's all-cold-start traffic pattern poorly. |
+| Stay on V1 | Cold starts scale with image size and match the project's all-cold-start traffic pattern poorly. **See the cost note below — this rejection was made without knowing V2's price premium.** |
 | ~~Wait for CDK support~~ | **Overtaken by events** — CloudFormation added `PlatformVersion` and the constructs graduated. |
 | ~~CDK-only runtime deployment~~ | **Now the chosen option**, via the stable module plus an L1 escape hatch. |
 | Keep deployment in the CLI anyway | Nothing forces it now, and it leaves the runtime outside the tested, reviewable artifact. |
 | Lower FR-010 to 15 minutes to match the idle default | Inherits a number instead of deciding one, and silently contradicts a published functional requirement. |
+
+## V2 costs more than V1, and we did not know that
+
+Added 2026-09-29. Published rates ([[Source-AgentCore-Pricing]]):
+
+| | V1 | V2 |
+| --- | --- | --- |
+| CPU | $0.0895 / vCPU-hour | $0.1276 / vCPU-hour |
+| Memory | $0.00945 / GB-hour | $0.0169 / GB-hour |
+
+That is roughly **+42% CPU and +79% memory**. A committed-baseline V2 rate
+($0.0997 / $0.0132) is announced for October 2026, which narrows but does not
+close the gap.
+
+This does not reverse the decision. A scale-to-zero service whose traffic is
+almost entirely cold starts is the workload snapshot-backed starts exist for,
+and V2 also bills per second with idle memory reclaimed after 120 seconds, so
+faster starts partly pay for the higher rate. The point is that the trade was
+never actually priced — the comparison above simply was not on the wiki when
+"stay on V1" was rejected. It is now, and it belongs in the
+[[Concept-Budget-Ceiling]] arithmetic for any future re-evaluation.
 
 ## Status/verification
 
