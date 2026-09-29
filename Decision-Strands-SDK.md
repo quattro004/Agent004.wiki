@@ -62,11 +62,12 @@ Use the SDK for agent core behavior and tool binding.
 > into the loop is being re-evaluated deliberately rather than assumed; the
 > justification that used to support it has simply gone. Tracked as issue #42.
 
-Also now available and unused: native per-invocation limits
-(`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) and cooperative cancellation
-(`agent.cancel()`, `cancelSignal`). Neither replaces our per-session budget
-accounting — the limits reset every invocation — but the cancellation gap is a
-real cost leak. See [[Component-Agent-Runtime]].
+Also now available: native per-invocation limits
+(`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) — still unused — and
+cooperative cancellation (`agent.cancel()`, `cancelSignal`), which the runtime
+now uses on client disconnect. Neither replaces our per-session budget
+accounting, because the limits reset every invocation. See
+[[Component-Agent-Runtime]].
 
 Agent deployment is separate from SDK selection. Runtime deployment follows
 [[Decision-AgentCore-Runtime-V2]]: the AgentCore CLI owns the runtime, while CDK

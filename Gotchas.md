@@ -101,7 +101,8 @@ obvious assumption is wrong.
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
 | `createAgentCoreMemoryClient()` deliberately **throws** — production memory is not configured | [[Component-Agent-Runtime]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
-| Nothing ever calls `agent.cancel()`, so a guest who closes the tab mid-turn keeps billing tokens to completion | [[Component-Agent-Runtime]] |
+| Wire disconnect-cancellation to `res.on('close')`, **never** `req.on('close')` — the request stream emits `close` once drained, aborting every healthy turn | [[Component-Agent-Runtime]] |
+| Strands cancellation is **cooperative**: a tool that never reads `context.cancelSignal` keeps its outbound `fetch` alive after the model stops | [[Source-Strands-Harness-SDK-Docs]] |
 | `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |
 | Strands hooks **are** interceptive now. [[Decision-Strands-SDK]] said otherwise, and that stale claim was the sole justification for post-processing | [[Source-Strands-Harness-SDK-Docs]] |
 | Native `maxTurns` / `maxTotalTokens` limits reset **every invocation**, so they cannot implement per-session budget caps | [[Source-Strands-Harness-SDK-Docs]] |

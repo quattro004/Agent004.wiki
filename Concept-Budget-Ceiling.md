@@ -88,8 +88,8 @@ The corresponding unexploited saving: **Bedrock prompt caching**
 our system prompt and tool definitions are resent on every turn. See
 [[Source-Strands-Harness-SDK-Docs]].
 
-The standing leak worth fixing first costs nothing to fix: the runtime never
-cancels an invocation when a guest disconnects, so an abandoned turn bills to
+One leak that used to sit here is now closed: the runtime cancels the
+invocation when a guest disconnects, so an abandoned turn no longer bills to
 completion. See [[Component-Agent-Runtime]].
 
 See also: [[Source-Constitution]], [[Concept-Observability]],
