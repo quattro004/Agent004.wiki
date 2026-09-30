@@ -71,6 +71,33 @@ review instead of pre-empting it with a pin nobody re-reads. Dependabot covers
 the ordinary case on its own: its security updates bump a transitive dependency
 in the lockfile whenever the parent's range permits the patch.
 
+### Dependabot PRs do not prove security updates are on
+
+Dependabot has two halves, configured in different places, and they fail
+independently:
+
+| Half | Configured by | Produces |
+| --- | --- | --- |
+| **Version** updates | `.github/dependabot.yml`, committed to the repo | The weekly "Bump the dependencies group with N updates" PRs |
+| **Security** updates | A repo **setting**, which requires Dependabot **alerts** enabled first | A PR targeting one advisory, as soon as a fix exists |
+
+This repo ran the first without the second until **2026-09-30**. Nine
+Dependabot PRs had merged by then — every one a version update — so the
+protection looked healthy from the PR list while the half that reacts to
+advisories had never run once. Both were enabled on 2026-09-30 after the
+`brace-expansion` burst exposed the gap.
+
+The reading to avoid: "we get Dependabot PRs, so we are covered." Check the
+setting directly.
+
+```sh
+gh api /repos/quattro004/Agent004/vulnerability-alerts          # 204 = on, 404 = off
+gh api /repos/quattro004/Agent004 --jq '.security_and_analysis.dependabot_security_updates'
+```
+
+Both are free on a public repository, so there is no cost reason to leave them
+off.
+
 The one case that justifies a **lasting** override is a parent pinning an exact
 vulnerable version. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1`
 exactly; `8.6.2` relaxed to `^10.2.0`, and the override became redundant that

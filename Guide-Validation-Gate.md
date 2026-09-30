@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - README.md
   - AGENTS.md
@@ -14,7 +14,7 @@ sources:
   - vitest.workspace.ts
   - .prettierignore
   - .gitignore
-related: [Guide-Local-Setup, Guide-Wiki-Contributing, Gotchas, Concept-Testing-And-TDD]
+related: [Guide-Local-Setup, Guide-Wiki-Contributing, Gotchas, Concept-Testing-And-TDD, Concept-Supply-Chain-Discipline]
 -->
 
 # Guide: Validation Gate
@@ -58,6 +58,39 @@ All five must pass before work is considered done. See
 
 CI runs the same quality stages as separate steps, plus a separate dependency
 audit job. A locally green `validate` does not replace CI's audit.
+
+## The gate is enforced on `main`, not merely recommended
+
+Until 2026-09-30 the "Main Branch Protection" ruleset carried only `deletion`
+and `non_fast_forward`. Anyone could push straight to `main`, and a red `CI` or
+`Audit` could not stop a merge — which is exactly how the advisory failure in
+[[Log]] entry 37 came to be discovered *on* `main` rather than on a pull
+request. The ruleset now also requires:
+
+| Rule | Setting |
+| --- | --- |
+| Pull request | Required, **0** approving reviews (solo maintainer) |
+| Required status checks | `CI` and `Audit` |
+| Strict / up-to-date branch | **Off** — a PR need not be rebased on every `main` commit |
+| Bypass | Repository admin, `always` |
+
+The check names come from the `name:` fields of the two jobs in
+`.github/workflows/ci.yml`. **Renaming a job silently disables its gate**: the
+ruleset matches on the string, and a required check that never reports is
+treated as not required rather than as failing. Rename the job and the ruleset
+context together.
+
+### The sharp edge of requiring `Audit`
+
+`pnpm audit` queries the **live** advisory database, so a newly published
+advisory turns *every* open pull request red at once, including ones touching
+nothing related — see [[Concept-Supply-Chain-Discipline]]. Requiring `Audit`
+therefore converts that from a noisy signal into a full stop on merging.
+
+That is the intended behavior, and the admin bypass is the pressure valve. It
+exists for the case where the fix is genuinely blocked upstream, not as a way
+around a red build: the normal response is to fix the advisory, which on
+2026-09-30 took a lockfile refresh and one commit.
 
 ## Trap: the local wiki clone is intentionally ignored
 

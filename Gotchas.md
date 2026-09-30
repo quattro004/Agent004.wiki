@@ -48,8 +48,10 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A **convergence** override (`"pkg@": <exact version>`) takes one exact version per key, so it cannot move two major lines of the same package at once — use a selector override per line | [[Concept-Supply-Chain-Discipline]] |
 | `pnpm audit` hits the **live** advisory database, so an untouched commit can go red between two runs — news, not a regression you caused | [[Concept-Supply-Chain-Discipline]] |
 | The *fix* usually predates the advisory by weeks — check the patched version's npm publish date before treating a red audit as new exposure | [[Concept-Supply-Chain-Discipline]] |
+| Dependabot **version** updates come from `dependabot.yml` but **security** updates are a repo *setting* needing alerts on — so a healthy PR list proves nothing; this repo ran nine version-update PRs with security updates off | [[Concept-Supply-Chain-Discipline]] |
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
+| `main` requires the `CI` and `Audit` checks by *name* — renaming a job in `ci.yml` silently disables its gate, because a check that never reports is treated as not required rather than as failing | [[Guide-Validation-Gate]] |
 | The toolchain self-pins via `packageManager` + `devEngines.runtime` — never add Corepack steps | [[Guide-Local-Setup]] |
 | Spec Kit hashes its managed `.ps1` as **LF**; `.gitattributes` needs an `eol=lf` exception or every script falsely reports as modified | [[Decision-Spec-Kit-Upgrade]] |
 | Upgrade Spec Kit with `specify integration upgrade`, never `init --here --force` — upstream calls `--force` an escape hatch | [[Decision-Spec-Kit-Upgrade]] |
