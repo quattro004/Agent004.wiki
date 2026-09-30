@@ -1,10 +1,13 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - .specify/memory/constitution.md
+  - packages/agent/src/index.ts
+  - packages/agent/src/handlers/sessionManager.ts
+  - packages/agent/src/memory/memoryAdapter.ts
 related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite]
 -->
 
@@ -91,6 +94,41 @@ checkpoint has a **4,096-token minimum**, and our system prompt is only about
 combined with the tool definitions is unverified. Until someone checks, this is
 an *unproven* saving rather than an unexploited one. Tracked as issue **#49**.
 See [[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
+
+### The per-session cap is currently advisory, not enforced
+
+The constitution requires a per-session token cap, and `checkSessionCaps`
+implements one — 20k tokens, 50 turns, 30 minutes, returning `429` with
+`session_cap_exceeded`. That machinery works. What it bounds is a **cooperative
+client**.
+
+`sessionId` is read straight from the request body of `POST /invocations`, with
+no authentication and no binding to the caller. So the budget is **reset on
+demand**: omit the field and the handler mints a fresh session record with a
+fresh allowance, every turn. Supplying a *known* `sessionId` likewise joins that
+session's record. There is no rate limiting and no authorization on the route —
+the only endpoints are `/ping` and `/invocations`.
+
+The same pattern is latent one layer down, and worse there. `actorId` is also
+client-supplied, and `memoryAdapter.ts` uses it directly as the memory namespace
+(`/max-height/${actorId}/`). It is **not reachable today** — `src/index.ts` does
+not import the memory adapter and the wipe/list handlers are on no route, which
+follows from the Memory construct being unbuilt (deviation **C4**). But wiring
+memory into the invocation path without settling this would turn it into
+cross-tenant read and wipe.
+
+This is recorded rather than patched because every plausible fix — server-issued
+signed session tokens, capping by caller identity, or edge rate limiting — is a
+behavioral change against a constitutional limit, and the last of those is a new
+AWS resource and therefore a cost-model change. That is Spec Kit territory, and
+it is scoped as issue **#55** for the re-architecture run. The related
+`Math.random()` weakness in the *generated* id was a genuine one-line fix and
+went in separately as #54.
+
+**The practical reading for the $10 ceiling:** the per-session cap is a guard
+against accidental runaway usage, not against a deliberate one. Until #55 lands,
+the AWS Budgets alarms at $5/$8 and the $10 hard stop are the only limits that
+an uncooperative caller cannot step around.
 
 ### The voice path is free, but on a timer
 

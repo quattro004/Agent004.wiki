@@ -116,6 +116,7 @@ obvious assumption is wrong.
 | Speech input is fully written but **not wired into `App.tsx`** — only `TextInput` renders | [[Component-Speech-Input]] |
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
 | `createAgentCoreMemoryClient()` deliberately **throws** — production memory is not configured | [[Component-Agent-Runtime]] |
+| The per-session token/turn cap bounds a **cooperative** client only: `sessionId` is read from the request body, so omitting it mints a fresh budget every turn (issue #55) | [[Concept-Budget-Ceiling]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
 | Wire disconnect-cancellation to `res.on('close')`, **never** `req.on('close')` — the request stream emits `close` once drained, aborting every healthy turn | [[Component-Agent-Runtime]] |
 | Strands cancellation is **cooperative**: a tool that never reads `context.cancelSignal` keeps its outbound `fetch` alive after the model stops | [[Source-Strands-Harness-SDK-Docs]] |
