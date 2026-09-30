@@ -1,16 +1,18 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
+  - pnpm-lock.yaml
   - .github/workflows/ci.yml
   - packages/infra/test/workflow-pins.test.ts
   - .github/dependabot.yml
   - specs/001-max-height-ai-character/research.md
   - AGENTS.md
+  - https://pnpm.io/settings/dependency-resolution
 related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh]
 -->
 
@@ -75,12 +77,51 @@ exactly; `8.6.2` relaxed to `^10.2.0`, and the override became redundant that
 day. Record the parent and the exact pin in the comment, so the next reader can
 tell whether it still holds.
 
+### Two major lines at once need selector overrides
+
+pnpm 11.13 added the **convergence** override — `"pkg@": <exact version>` —
+which rewrites a dependency edge only when the version satisfies the range that
+edge declares, and warns when the pin goes stale. That makes it the better tool
+for the ordinary single-line case.
+
+It cannot express the two-line case. The value must be **one exact version per
+key**, and a package name is a single key, so there is no way to say "2.1.7 for
+the 2.x consumers, 5.0.12 for the 5.x ones". `brace-expansion` needed exactly
+that on 2026-09-30: `minimatch@9.0.9` declares `^2.0.2` and `minimatch@10.2.6`
+declares `^5.0.8`, and 2.1.7 does not satisfy `^5.0.8`. A range value is
+rejected outright with `ERR_PNPM_INVALID_CONVERGENCE_OVERRIDE`.
+
+Use one selector override per line instead, then remove both once they land:
+
+```yaml
+overrides:
+  'brace-expansion@^2.0.2': ^2.1.7
+  'brace-expansion@^5.0.8': ^5.0.12
+```
+
+Both were verified inert the same day and removed before the PR was opened, so
+the change reaching `main` was lockfile-only.
+
 ## A red audit with no code change is news, not a regression
 
 `pnpm audit` queries the live advisory database, so an untouched commit can go
 from green to red because an advisory was published between two runs. Read it
 as new information about the world rather than something the last change broke,
 and check publication dates before hunting through a diff.
+
+On **2026-09-30** the gap was 41 minutes. The `docs/external-fact-verification`
+PR run was green at 23:03 UTC; three `brace-expansion` advisories and one for
+`fast-uri` were published between 23:44 and 23:54; the identical tree failed on
+merge to `main` at 14:16 the next morning. No code and no lockfile entry
+changed in between.
+
+**Check when the fix was published, not just the advisory.** All four patched
+releases — `brace-expansion` 2.1.7 and 5.0.12, `fast-uri` 3.1.8 — had been on
+npm since 2026-09-14/15, a fortnight before disclosure. That is the common
+shape: the maintainer ships the fix quietly and the advisory catches up later.
+It means the repo was carrying the vulnerable version the whole time, so the
+red build reports exposure you already had rather than exposure you just
+acquired — and a routine dependency refresh would have pre-empted it.
 
 ## minimumReleaseAge fails before resolution
 
