@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -51,7 +51,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Dependabot **version** updates come from `dependabot.yml` but **security** updates are a repo *setting* needing alerts on — so a healthy PR list proves nothing; this repo ran nine version-update PRs with security updates off | [[Concept-Supply-Chain-Discipline]] |
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
-| `main` requires the `CI` and `Audit` checks by *name* — renaming a job in `ci.yml` silently disables its gate, because a check that never reports is treated as not required rather than as failing | [[Guide-Validation-Gate]] |
+| `main` requires `CI` and `Audit` by name — renaming a job without updating the required context leaves the old check pending and **blocks** merging; a conditionally skipped *job* can instead report success | [[Guide-Validation-Gate]] |
 | The toolchain self-pins via `packageManager` + `devEngines.runtime` — never add Corepack steps | [[Guide-Local-Setup]] |
 | Spec Kit hashes its managed `.ps1` as **LF**; `.gitattributes` needs an `eol=lf` exception or every script falsely reports as modified | [[Decision-Spec-Kit-Upgrade]] |
 | Upgrade Spec Kit with `specify integration upgrade`, never `init --here --force` — upstream calls `--force` an escape hatch | [[Decision-Spec-Kit-Upgrade]] |
@@ -85,7 +85,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | AgentCore WebRTC requires VPC network mode **plus** a TURN relay — standing infrastructure a $10/month ceiling cannot absorb | [[Source-AgentCore-Bidirectional-Streaming]] |
 | The `bedrock_agentcore` SDK and every bidirectional-streaming sample is **Python**; `packages/agent` is Node, so the wrappers do not apply | [[Source-AgentCore-Bidirectional-Streaming]] |
 | Polly bills **Speech Marks per character at the same rate as speech**, so our dual audio-plus-viseme call charges every reply twice — the spec's $0.80 worst case is really $1.60 | [[Decision-Polly-Voice]] |
-| Polly's **Neural free tier lasts 12 months**, not forever (Standard's 5M/month has no limit; Neural's 1M/month does). The voice path costs $0 today and real money later — a cost model quoting only one of those is wrong | [[Source-Amazon-Polly]] |
+| Polly's **Neural free tier lasts 12 months**, not forever (Standard's 5M/month has no limit; Neural's 1M/month does). A $0 voice bill requires account eligibility **and** remaining allowance; neither was checked here | [[Source-Amazon-Polly]] |
 | Nova Sonic is **not** a drop-in Polly swap: it is speech-to-speech, so it also replaces speech input and the text model, it emits **no visemes**, and Bedrock supports **no Guardrails and no CountTokens** for it | [[Source-Nova-Sonic]] |
 | AWS's Bedrock and Nova **pricing tables render client-side**, so fetching the page yields headings with no numbers — read them in a browser rather than filling the gap from a third-party aggregator. The Nova Sonic rates are now recorded | [[Source-Nova-Sonic]] |
 | Nova 2 Sonic **speech** is ~12% cheaper than v1, but its **text** tokens are 5.5x (input) and 11.5x (output) dearer — and text rates cover transcription, tool calls **and conversation history**, so a tool-using agent with memory pays them constantly | [[Source-Nova-Sonic]] |
@@ -94,7 +94,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A **Legacy** model does not just get removed — it gets **more expensive**. After ~3 months in Legacy it enters *public extended access*, where the provider may raise the rate on a workload nobody changed. The clock that matters is **3 months, not 6** | [[Source-Bedrock-Model-Lifecycle]] |
 | Bedrock has **two** lifecycle policies split at **2026-09-07**, and the one titled simply "Model lifecycle" is the wrong one for every model we use. Only the *legacy* policy mentions the price rise above | [[Source-Bedrock-Model-Lifecycle]] |
 | A provider's own pricing page is **not** a proxy for Bedrock's. Anthropic publishes Haiku 4.5 cache reads at $0.10/1M; Bedrock charges **$0.20 in `us-west-2`** — the single cell that differs between Regions across the whole Anthropic table | [[Decision-LLM-Model-Selection]] |
-| Prompt caching needs **4,096 tokens minimum per checkpoint**, and our system prompt is only ~2,990 — so the cache rates quoted in the cost model are currently **unreachable**, not merely unexploited | [[Decision-LLM-Model-Selection]] |
+| Prompt caching needs **4,096 tokens minimum per checkpoint**, and our system prompt alone is only ~2,990; combined prompt/tools size is unverified, so the saving is **unproven**, not automatically reachable | [[Decision-LLM-Model-Selection]] |
 | Claude bills **through AWS Marketplace**, so it appears in Cost Explorer under the provider, **not** under Amazon Bedrock. Account-wide budgets still catch it; a spend investigation filtered on "Bedrock" does not | [[Concept-Budget-Ceiling]] |
 
 ## Product and UI
@@ -121,7 +121,8 @@ obvious assumption is wrong.
 | Wire disconnect-cancellation to `res.on('close')`, **never** `req.on('close')` — the request stream emits `close` once drained, aborting every healthy turn | [[Component-Agent-Runtime]] |
 | Strands cancellation is **cooperative**: a tool that never reads `context.cancelSignal` keeps its outbound `fetch` alive after the model stops | [[Source-Strands-Harness-SDK-Docs]] |
 | `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |
-| Strands hooks **are** interceptive now. [[Decision-Strands-SDK]] said otherwise, and that stale claim was the sole justification for post-processing | [[Source-Strands-Harness-SDK-Docs]] |
+| Strands hooks **are** interceptive now. [[Decision-Strands-SDK]] once used the opposite claim to justify post-processing, but the live invocation handler actually calls neither personality nor stutter helper | [[Source-Strands-Harness-SDK-Docs]] |
+| The constitution's P1 requires **all** TTS on AWS; an already-written browser `SpeechSynthesis` fallback cannot be authorized by a spec or wiki decision alone | [[Decision-Browser-TTS-Fallback]] |
 | Native `maxTurns` / `maxTotalTokens` limits reset **every invocation**, so they cannot implement per-session budget caps | [[Source-Strands-Harness-SDK-Docs]] |
 | "Harness" names **three** different things: Strands harness, Strands Harness SDK, and AgentCore Harness | [[Source-AgentCore-Platform-2026]] |
 | The Strands TypeScript quickstart tells you to install its MCP server with `uvx` — a stdio server, which our MCP policy forbids | [[Guide-MCP-Servers]] |

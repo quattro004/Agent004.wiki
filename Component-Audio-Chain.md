@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - packages/frontend/src/audio/audioChain.ts
   - packages/frontend/src/audio/eqProcessor.ts
@@ -95,6 +95,11 @@ Normal path:
 5. Poll `audioChain.getIsMouthOpen()` every 50 ms and write `setMouthOpen(isOpen)`.
 
 Fallback path uses browser speech synthesis when budget degradation is in `browser_tts` mode, when Polly returns text-only, or when Polly throws and browser TTS is available.
+
+**Constitutional status:** this describes existing fallback code, not an
+approved P1 exception. P1 requires all TTS on AWS; browser speech remains an
+unresolved conflict for the next spec. See [[Decision-Browser-TTS-Fallback]]
+and [[Concept-Cloud-Only-Inference]].
 
 ## The chain is provider-agnostic; the mouth is not viseme-driven
 

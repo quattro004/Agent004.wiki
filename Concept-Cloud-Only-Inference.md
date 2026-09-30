@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - .specify/memory/constitution.md
 related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Graceful-Degradation]
@@ -25,8 +25,9 @@ path:
 - The frontend must not load, cache, ship, or execute model weights.
 - The frontend must not add browser-side LLM packages, local model runtimes, or
   WebGPU inference fallbacks.
-- Text-to-speech belongs on the AWS-backed path, with browser TTS only as a
-  degradation choice if a spec explicitly allows it.
+- The constitution requires **all TTS** to run server-side on AWS. A spec
+  or wiki decision alone cannot authorize browser TTS; changing that rule
+  requires a constitution amendment.
 - Any new AI behavior must be observable and budgeted in the cloud path before
   it ships.
 
@@ -52,8 +53,9 @@ Before approving a change that touches AI behavior, check:
 - No browser dependency downloads or executes model weights.
 - No WebGPU path is introduced as an inference optimization.
 - No local LLM fallback is hidden behind capability detection.
-- TTS requests still flow through the server-side AWS path unless an approved
-  fallback page or spec says otherwise.
+- TTS requests still flow through the server-side AWS path; a proposed browser
+  fallback in [[Decision-Browser-TTS-Fallback]] conflicts with P1 pending
+  a constitution amendment.
 - Usage can be associated with cloud-side traces and cost controls.
 
 Allowed browser-side work includes rendering, audio playback, microphone

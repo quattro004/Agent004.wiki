@@ -1,11 +1,12 @@
 <!--meta
 type: decision
-status: current
-updated: 2026-09-26
-verified: 2026-09-26
+status: draft
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
+  - .specify/memory/constitution.md
 related: [Decision-Polly-Voice, Concept-Graceful-Degradation, Component-Audio-Chain, Contract-Polly-TTS]
 -->
 
@@ -21,10 +22,17 @@ entirely. `research.md` R9 changes that into degraded voice instead of silence.
 This page covers only the fallback. The primary voice decision lives on
 [[Decision-Polly-Voice]].
 
-## Decision
+## Proposed fallback — constitutional conflict unresolved
 
-Use the browser's native **`SpeechSynthesis` API** as a zero-cost degraded voice
-fallback when the budget soft-degrade path disables Polly.
+`research.md` R9 proposed the behavior below and browser-speech fallback code
+exists, but constitution **P1 explicitly requires all TTS on AWS**. The
+source's claim that an additive fallback needs no amendment does not override
+P1. This is **not an approved exception**: the forthcoming re-architecture
+spec must either seek a constitutional amendment or revise the fallback.
+No choice is made by this wiki reconciliation.
+
+The proposed fallback uses the browser's native **`SpeechSynthesis` API** as
+zero-cost degraded voice when the budget soft-degrade path disables Polly.
 
 Concrete source values:
 
@@ -59,9 +67,9 @@ The quality is intentionally worse and less consistent:
 | No viseme data | Lip-sync preparation is unavailable. |
 | Platform quality varies | Some voices sound robotic. |
 
-The fallback does not replace Polly and does not change the cloud-only AI
-decision: the browser is only speaking already-produced text, not running a local
-LLM.
+Although the browser only speaks already-produced text rather than running a
+local LLM, P1 explicitly covers **TTS as well as LLM inference**. Not running
+an LLM does not make browser speech constitutionally compliant.
 
 ## Alternatives considered
 
@@ -73,7 +81,8 @@ LLM.
 
 ## Status/verification
 
-Verified against `research.md` R9 and `plan.md` on 2026-09-26. Do not compare
+Proposal verified against `research.md` R9 and `plan.md` on 2026-09-26;
+conflict checked against constitution P1 on 2026-09-30. Do not compare
 `SpeechSynthesis.pitch = 1.2` directly to the Polly AudioWorklet `pitchFactor`;
 `research.md` says they are different units. See [[Component-Audio-Chain]] and
 [[Contract-Polly-TTS]] for implementation-facing details.

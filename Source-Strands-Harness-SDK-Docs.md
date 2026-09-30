@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - https://strandsagents.com/docs/user-guide/sdk/
   - https://strandsagents.com/docs/user-guide/sdk/agents/hooks/
@@ -14,6 +14,7 @@ sources:
   - https://strandsagents.com/docs/user-guide/sdk/tools/executors/
   - https://strandsagents.com/docs/user-guide/sdk/model-providers/
   - https://strandsagents.com/docs/user-guide/sdk/model-providers/amazon-bedrock/
+  - packages/agent/src/index.ts
 related: [Decision-Strands-SDK, Component-Agent-Runtime, Concept-Budget-Ceiling, Gotchas, Index]
 -->
 
@@ -47,9 +48,10 @@ Beware: **"harness" now names three different things** — the two above plus
 
 This is the correction that matters most.
 
-[[Decision-Strands-SDK]] states that hooks are "observational, not interceptive",
-and that claim is the **entire justification** for performing stutter injection
-as post-processing rather than inside the loop. The current docs contradict it:
+[[Decision-Strands-SDK]] **previously** stated that hooks were "observational,
+not interceptive" and used that as a rationale for post-processing. The SDK
+docs contradict that claim, and the live invocation handler does not perform
+personality cleanup or stutter injection at all (#42):
 
 - `BeforeToolCallEvent` — the handler may **substitute the tool** by assigning
   `event.selectedTool`, and may rewrite `event.toolUse.name`.
@@ -65,9 +67,8 @@ Hooks also gained ordering and packaging:
 - `agent.addHook()` registers after construction.
 - **Plugins** bundle hooks, tools and state into one installable unit.
 
-Whether this changes our design is a **separate decision**, not a foregone
-conclusion — the post-processing approach may still be the right one on other
-grounds. It is being re-evaluated deliberately rather than drifted into.
+Whether hooks should be used for personality processing is a **separate
+decision**, not a foregone conclusion — see [[Decision-Strands-SDK]] and #42.
 
 ## Native invocation limits
 
@@ -103,9 +104,12 @@ cancel short-circuits tools that have not started; in **concurrent** mode
 everything has already launched, so each tool must observe `cancelSignal`
 itself.
 
-**We never call either.** A guest who closes the tab mid-turn keeps burning
-tokens until the model finishes on its own — a direct
-[[Concept-Budget-Ceiling]] leak. Recorded on [[Component-Agent-Runtime]].
+**Implementation update (2026-09-29, #43 / PR #46):** the runtime uses the
+per-invocation `cancelSignal` path, not `agent.cancel()`. An `AbortController`
+observes premature `res.close`; `agent.invoke` receives its signal and the
+tool callbacks pass it through to `fetch`. This closes the previously
+documented disconnect leak for the HTTP invocation path. See
+[[Component-Agent-Runtime]]. No live streaming is implied (#45).
 
 ## Three kinds of state
 
@@ -156,8 +160,9 @@ two are alternatives for the same job and the overlap is unresolved — see
   `cacheConfig: { strategy: 'auto' }`, or `{ messagesTTL: false }` to cache only
   the system prompt and tool definitions. Of the listed providers only Bedrock,
   Anthropic, LiteLLM, llama.cpp and Vercel support it at all. This is an
-  unexploited [[Concept-Budget-Ceiling]] lever: our system prompt and tool
-  definitions are resent on every turn.
+  *unproven* [[Concept-Budget-Ceiling]] lever: no cache is configured, the
+  system prompt alone is below Bedrock's 4,096-token checkpoint minimum, and
+  the combined prompt/tool size has not been verified. See #49.
 - The TypeScript SDK applies a default **`requestTimeout` of 120 000 ms**
   because the underlying AWS SDK defaults to `0` (disabled), which lets a stuck
   connection hang forever. The timeout measures **stream inactivity**, so a

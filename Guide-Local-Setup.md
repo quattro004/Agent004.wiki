@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - README.md
   - AGENTS.md
@@ -30,7 +30,10 @@ quality gate. Deployment-only tooling is covered in [[Guide-Deployment]].
 
 For install/build/test, you need a system Node new enough to run pnpm under the
 repo's engine check, and a pnpm 11 install capable of self-switching. AWS CLI,
-CDK CLI, AgentCore CLI and Docker are only needed for deployment work.
+CDK CLI and Docker are only needed for deployment work; AgentCore CLI is
+optional for local agent development or the documented deploy contingency.
+The CDK-owned V2 runtime is an unbuilt target with a constitutional conflict,
+not a current deploy path; see [[Guide-Deployment]].
 
 **Do not add Corepack steps.** The toolchain is self-pinning:
 

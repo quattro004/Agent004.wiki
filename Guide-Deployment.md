@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
   - docs/infra-plan.md
@@ -13,15 +13,21 @@ related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V
 
 # Guide: Deployment
 
-Deployment is split on purpose:
+**This is a target-state runbook, not a report of a successful deploy.** No
+deployed-account state was inspected for issue #57, and the runtime and Memory
+resources are absent from the checked CDK code.
+
+The intended ownership is:
 
 - **CDK owns the stacks**: Cognito, WebSocket/Lambda integration, frontend
   hosting, budget controls, and the rest of the infrastructure modeled in
   `packages/infra`.
-- **The AgentCore Runtime moves into CDK (2026-09-27)**: the AgentCore
+- **The AgentCore Runtime would move into CDK (decision 2026-09-27)**: the AgentCore
   constructs graduated into stable `aws-cdk-lib/aws-bedrockagentcore` and
   CloudFormation gained a `PlatformVersion` property, so the CLI-owns-the-runtime
-  split is retired. The CLI keeps local development.
+  split is no longer technically required. T152 is unbuilt, and the constitution
+  still mandates CLI agent deployment; an amendment decision is required
+  before this can become the operational runbook. The CLI keeps local development.
 
 Read [[Decision-AgentCore-Runtime-V2]] before changing this split and
 [[Component-Infra-Stacks]] before editing stack code.
@@ -50,7 +56,8 @@ runtime.
 
 ## CDK-managed infrastructure
 
-From the infra package:
+From the infra package, **once the missing runtime/Memory work and constitution
+decision have been addressed**:
 
 ```sh
 cd packages/infra
@@ -74,8 +81,10 @@ names and commands.
 
 ## AgentCore Runtime V2
 
-The agent runtime targets platform version V2 and is deployed **by CDK**, with
-the rest of the infrastructure.
+The agent runtime targets platform version V2 **via CDK**, but is **not yet
+constructed in the CDK stack**. Neither a CDK runtime deploy nor a V2 platform
+version was verified in AWS. The commands below are verification steps for
+T152 once the resource is implemented, not proof it already exists.
 
 > **Changed 2026-09-27.** This section previously said CDK/CloudFormation could
 > not set the platform version, so the runtime had to be deployed with
@@ -83,8 +92,8 @@ the rest of the infrastructure.
 > `PlatformVersion` property and the constructs are stable. See
 > [[Decision-AgentCore-Runtime-V2]].
 
-Because CDK codegen still lags the CloudFormation spec, the platform version is
-set with an L1 escape hatch and must be pinned by a CDK assertion — an untyped
+Because CDK codegen still lags the CloudFormation spec, the planned platform
+version needs an L1 escape hatch pinned by a CDK assertion — an untyped
 override that fails silently deploys V1 and looks like success:
 
 ```ts
@@ -92,7 +101,7 @@ const cfnRuntime = runtime.node.defaultChild as CfnRuntime;
 cfnRuntime.addPropertyOverride('PlatformVersion', 'V2');
 ```
 
-Set `lifecycleConfiguration.idleRuntimeSessionTimeout` to 1800 s so the platform
+T152 must set `lifecycleConfiguration.idleRuntimeSessionTimeout` to 1800 s so the platform
 timer matches the 30-minute session cap the spec defines; the service default of
 900 s would end a quiet visitor's session early.
 
@@ -103,10 +112,11 @@ aws bedrock-agentcore-control get-agent-runtime \
   --agent-runtime-id <id> --query platformVersion
 ```
 
-If it does not return `V2`, fall back to `agentcore deploy` or the AWS CLI
-control-plane operation with `--platform-version V2`, using placeholders for
-project-specific values. Do not document account IDs, ARNs containing account
-IDs, credentials or secret endpoints in the wiki.
+If it does not return `V2` after a future deployment, the task records a CLI
+or AWS CLI fallback and requires recording the CloudFormation failure. That
+contingency does not resolve the constitutional ownership question. Do not
+document account IDs, ARNs containing account IDs, credentials or secret
+endpoints in the wiki.
 
 After create/update, poll runtime status until it reaches a terminal or ready
 state. The infra plan notes that V2 operations can return while creation is

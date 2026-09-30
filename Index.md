@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Gotchas, Log]
@@ -57,10 +57,10 @@ Every page on this wiki. Read this first; drill in from here.
 
 - [[Decision-LLM-Model-Selection]]
 - [[Decision-Strands-SDK]]
-- [[Decision-AgentCore-Runtime-V2]] — V2; runtime deployment **moved to CDK** 2026-09-27
+- [[Decision-AgentCore-Runtime-V2]] — V2 CDK **target**, not yet constructed or constitutionally reconciled
 - [[Decision-Polly-Voice]]
 - [[Decision-Testing-Strategy]]
-- [[Decision-Browser-TTS-Fallback]]
+- [[Decision-Browser-TTS-Fallback]] — proposed browser speech; P1 conflict unresolved
 - [[Decision-Dependency-Refresh]]
 - [[Decision-Spec-Kit-Upgrade]] — upgraded to `v1.0.12`; `iterate` removed
 - [[Decision-Wiki-As-Knowledge-Base]]

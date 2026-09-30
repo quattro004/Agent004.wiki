@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -55,12 +55,12 @@ Use the SDK for agent core behavior and tool binding.
 > [[Source-Strands-Harness-SDK-Docs]].
 >
 > The factual claim is corrected here immediately, per the source-of-truth rule.
-> The **design conclusion drawn from it is not** — stutter injection and
-> personality cleanup still run as post-processing on complete response text,
-> because that is what the code does today and because post-processing may
-> remain the better choice on testability grounds regardless. Whether to move it
-> into the loop is being re-evaluated deliberately rather than assumed; the
-> justification that used to support it has simply gone. Tracked as issue #42.
+> The **design conclusion drawn from it is not** — whether to add personality
+> cleanup or stutter injection inside the agent loop is still a decision for
+> #42. `checkPersonality()` and `injectStutters()` exist, but
+> `src/index.ts` calls neither; there is no post-processing in the live
+> invocation path. Do not mistake the historical rationale for implemented
+> behavior.
 
 Also now available: native per-invocation limits
 (`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) — still unused — and
@@ -69,9 +69,11 @@ now uses on client disconnect. Neither replaces our per-session budget
 accounting, because the limits reset every invocation. See
 [[Component-Agent-Runtime]].
 
-Agent deployment is separate from SDK selection. Runtime deployment follows
-[[Decision-AgentCore-Runtime-V2]]: the AgentCore CLI owns the runtime, while CDK
-owns surrounding infrastructure.
+Agent deployment is separate from SDK selection. The CDK-owned V2 runtime is
+the accepted target in [[Decision-AgentCore-Runtime-V2]], not yet a CDK
+construct or a verified deployment. The constitution's technology table still
+names AgentCore CLI deployment, so that conflict needs an amendment decision
+before the target can be treated as constitutionally approved.
 
 ## Consequences
 
@@ -97,7 +99,8 @@ and deployment polling remain separate operational concerns.
 
 ## Status/verification
 
-Verified against `research.md`, `plan.md`, and `docs/infra-plan.md` on
-2026-09-26. The source set contains stale AgentCore CLI package naming in some
-places; follow [[Decision-AgentCore-Runtime-V2]] before installing deployment
-tooling.
+The original SDK choice was verified against `research.md`, `plan.md`, and
+`docs/infra-plan.md` on 2026-09-26. The invocation and infrastructure gaps
+above were checked against `packages/agent/src/index.ts` and
+`packages/infra/lib/agent-stack.ts` on 2026-09-30. Follow
+[[Decision-AgentCore-Runtime-V2]] before installing deployment tooling.

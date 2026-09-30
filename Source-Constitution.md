@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - .specify/memory/constitution.md
 related: [Concept-Cloud-Only-Inference, Concept-Budget-Ceiling, Concept-Testing-And-TDD]
@@ -81,6 +81,14 @@ The constitution makes these stack choices load-bearing:
 Changing this table requires a constitution amendment, with at least a MINOR
 version bump. Model version changes inside the same LLM tier can live in the
 feature plan without amending the constitution.
+
+**Unresolved conflicts for the next spec (checked 2026-09-30):** the wiki's
+[[Decision-AgentCore-Runtime-V2]] chooses CDK for runtime deployment, while
+this table still mandates AgentCore CLI for agent deployment. The proposed
+[[Decision-Browser-TTS-Fallback]] uses browser speech, while P1 above mandates
+all TTS on AWS. Neither a wiki page nor a completed feature spec can grant an
+exception or amend the constitution. Record these as constitution-check inputs,
+not silently adopted technology changes.
 
 ## Quality gates
 

@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
   - package.json
@@ -57,9 +57,13 @@ docs/         design documents and personality source
 1. Configure short-lived AWS credentials in the shell; do not write long-lived access keys to disk.
 2. Create required SSM `SecureString` parameters for weather and news provider keys before deploying the agent stack.
 3. Bootstrap CDK once.
-4. Deploy the AgentCore runtime separately with AgentCore CLI because V2 `platformVersion` is not set by CDK/CloudFormation.
-5. Deploy CDK stacks: Cognito, Agent, Frontend, Budget.
+4. **Target, not an executable step today:** `quickstart.md` §Deployment was revised 2026-09-27 to put the V2 runtime in CDK using a `PlatformVersion` override and post-deploy verification. T152 and the runtime construct remain open; the constitution still assigns agent deployment to the CLI. Resolve that conflict and build/test the resource before following this step.
+5. Deploy CDK stacks: Cognito, Agent, Frontend, Budget, once their dependencies and prerequisites are satisfied. No deployed account state was verified here.
 6. Copy WebSocket and Cognito outputs into frontend environment config, build frontend, and sync `dist/` to the deployed bucket.
+
+The quickstart preserves an AgentCore CLI fallback if CloudFormation V2
+provisioning fails. That is a contingency, not evidence either path has been
+deployed. See [[Guide-Deployment]] and [[Decision-AgentCore-Runtime-V2]].
 
 ## MCP notes
 

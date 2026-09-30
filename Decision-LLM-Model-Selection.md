@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -48,11 +48,21 @@ Rates re-verified against the AWS Bedrock pricing page on 2026-09-29 for both
 Regions. The headline input and output prices were correct as recorded. Three
 corrections and additions came out of that check — see below.
 
-The cost model in R0 estimates the LLM portion at about **$0.003 per turn**.
-Combined with Polly Neural TTS, the total is about **$0.011 per turn**,
-**$0.56 per full 50-turn session**, and **$0.17 per average 15-turn session**.
-Monthly infrastructure is estimated at **$1.00**, leaving about **$9.00** for
-conversation traffic under the $10 ceiling.
+R0 estimates the LLM portion at about **$0.003 per turn**. Its original
+**$0.011/turn**, **$0.56/50-turn session**, **$0.17/15-turn session** and
+**16 full or 53 average sessions/month** included only *one* Polly charge per
+reply. [[Decision-Polly-Voice]] documents two billed calls. Holding R0's
+assumed 500-character average reply and LLM estimate constant, the **illustrative
+pre-free-tier** average is $0.003 + 2 × $0.008 = **$0.019/turn**, or **$0.285
+for 15 turns**. For 50 *maximum-length* 1,000-character replies, two Polly
+calls cost **$1.60 per session**; adding 50 × ~$0.003 LLM gives **~$1.75**
+under the same simplified LLM assumption. These are *per-session scenarios*,
+not measured traffic, a monthly worst case, or a revised monthly budget.
+R0's **$1/month infrastructure** and **$9/month conversation allowance** are
+also estimates, not deployed-account measurements. Neural's first-12-months
+free tier could lower actual Polly charges if the account is eligible and has
+remaining allowance; its status was not checked. #47 and #49 own the
+cost-model follow-up, not an invented monthly traffic forecast here.
 
 ## Three corrections from the 2026-09-29 re-check
 
@@ -121,9 +131,10 @@ The project can keep the MVP cloud-only, streaming, and type-safe without moving
 to a more expensive model tier. Haiku 4.5 is the lowest-cost successor that still
 meets the personality and tool-use requirements for [[Feature-Max-Height-Core]].
 
-The decision makes budget controls load-bearing: the design assumes about **16
-full sessions/month** or **53 average sessions/month** before the conversation
-budget is consumed. Polly can dominate spend, so [[Decision-Polly-Voice]] remains
+The decision makes budget controls load-bearing. The old **16 full / 53
+average sessions per month** estimates should not guide capacity or spend:
+they use single-call Polly pricing and unverified workload/free-tier
+assumptions. Polly can dominate spend, so [[Decision-Polly-Voice]] remains
 part of the same cost decision, not a separate cosmetic choice.
 
 The source explicitly says a constitution amendment was required to move the

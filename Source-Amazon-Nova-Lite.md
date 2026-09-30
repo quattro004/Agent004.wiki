@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html
@@ -91,11 +91,14 @@ input price**, putting Nova 2 Lite cache reads at about **$0.075 / 1M**.
 ### The token saving is real but small in context
 
 Cheaper per token is not the same as cheaper per month. R0 puts the LLM at
-about **$0.003 per turn** out of roughly **$0.011** all-in, because Polly
-dominates. Applying the ratios above lands the LLM line somewhere around
-**$0.001**, so the saving is on the order of **15% of turn cost** — useful,
-not transformative, and smaller than the Polly free-tier cliff already tracked
-as issue **#47**.
+about **$0.003 per turn**, but its **$0.011 all-in** denominator counted
+only one of the two billed Polly calls. Under R0's 500-character average
+reply, the corrected illustrative pre-free-tier total is **~$0.019/turn**;
+if the account qualifies for unused Neural free tier, the Polly line can
+instead be zero. Applying the ratios above might reduce the LLM line to
+around **$0.001**, but the percentage of real monthly spend is **unknown**
+without traffic, input/output split, free-tier usage, and other AWS costs.
+See [[Decision-LLM-Model-Selection]] and #47; #50 owns evaluation, not adoption.
 
 The recomputation needs R0's input/output token split to be exact; the range
 above brackets it rather than pretending to precision.

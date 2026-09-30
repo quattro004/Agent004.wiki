@@ -86,7 +86,7 @@ ceiling should be applied:
   GB-hour than v1**. [[Decision-AgentCore-Runtime-V2]] chose v2 for fast cold
   starts without recording a premium, because the premium was not known here.
 
-The corresponding saving is **smaller than it looks**. Bedrock prompt caching
+The corresponding saving is **unproven**. Bedrock prompt caching
 (`cacheConfig: { strategy: 'auto' }`) is supported by the SDK and unused, and
 our system prompt and tool definitions are resent on every turn — but a cache
 checkpoint has a **4,096-token minimum**, and our system prompt is only about
@@ -134,15 +134,21 @@ an uncooperative caller cannot step around.
 
 Polly Neural is **$16.00 per 1M characters**, and Speech Marks requests are
 billed at the same rate — so our dual audio-plus-viseme call bills every reply
-twice. Worst case is about 100,000 characters/month.
+twice. **One** session of 50 maximum ~1,000-character replies is **100,000
+billed characters, $1.60 before free tier**; this says nothing about how many
+sessions occur in a month. R0's ~$0.011 per turn / $0.56 per 50-turn session
+and 16/53 sessions per month counted only one Polly call; the assumptions and
+corrected illustrative *per-session* arithmetic are on
+[[Decision-LLM-Model-Selection]]. Monthly cost is unresolved without a traffic
+assumption, free-tier eligibility/usage and other AWS costs.
 
-That sits inside the Neural free tier of **1M characters/month**, so the voice
-path costs nothing today. But that tier covers the **first 12 months of the
-account only**, after which the same usage becomes real money. This is exactly
-the case the rule above warns about — *do not treat free-tier assumptions as
-permanent facts*. Tracked as issue **#47**, which also asks whether the viseme
-call should be deferred until 3D lip-sync exists, since nothing reads those
-marks today. See [[Source-Amazon-Polly]] and [[Decision-Polly-Voice]].
+The Neural tier covers **1M characters/month for the account's first 12
+months only**. If the account is eligible and has enough unused allowance,
+that example session would cost $0 for voice; neither condition was audited.
+This is exactly the case the rule above warns about — *do not treat free-tier
+assumptions as permanent facts*. Tracked as issue **#47**, which also asks
+whether the unused viseme call should be deferred. See [[Source-Amazon-Polly]]
+and [[Decision-Polly-Voice]].
 
 Any successor that bills continuously rather than per character would change
 the *shape* of this risk — but not necessarily its size. [[Source-Nova-Sonic]]

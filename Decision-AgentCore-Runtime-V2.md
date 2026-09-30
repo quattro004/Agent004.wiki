@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -33,8 +33,14 @@ targeting **platform version V2**.
 Target **Amazon Bedrock AgentCore Runtime platform version V2** for the Max
 Height agent runtime.
 
-Deploy the runtime **through CDK**, using the stable
-`aws-cdk-lib/aws-bedrockagentcore` module.
+**Accepted target, not implemented or constitutionally approved:** provision
+the runtime through CDK using stable `aws-cdk-lib/aws-bedrockagentcore`. T152
+remains open and `packages/infra/lib/agent-stack.ts` constructs no runtime.
+No deployed resource or platform version was checked in AWS. The constitution's
+technology table still mandates **AgentCore CLI for agent deployment** and
+requires an amendment for technology changes. The upcoming re-architecture
+spec must resolve that conflict; this wiki decision does not override the
+constitution.
 
 > **Reversed 2026-09-27.** This page previously said runtime deployment *must*
 > go through the AgentCore CLI, because CloudFormation and CDK could not set
@@ -72,7 +78,7 @@ CLI-owns-the-runtime split:
 | Fact | Verified against |
 | --- | --- |
 | `AWS::BedrockAgentCore::Runtime` now exposes a `PlatformVersion` property | CloudFormation Template Reference for the resource |
-| Every AgentCore construct except `Policy` moved into stable `aws-cdk-lib/aws-bedrockagentcore` — including `Runtime`, `Memory`, `MemoryStrategy` | the alpha package's own README, *Migration to Stable* |
+| AgentCore constructs moved into stable `aws-cdk-lib/aws-bedrockagentcore` — including `Runtime`, `Memory`, `MemoryStrategy`, **and `Policy`** | Direct import verification corrected the alpha README's false "`Policy` remains experimental" caveat (see below) |
 | That stable module already ships in the pinned `aws-cdk-lib`, while `@aws-cdk/aws-bedrock-agentcore-alpha` is declared and imported nowhere | repo `node_modules` inspection |
 
 The deciding argument is **P10**, not convenience. As a CLI invocation, the
@@ -144,9 +150,11 @@ when the TV powers on, not when the user sends the first message. The greeting
 durations cited by `research.md` and `docs/infra-plan.md` are 8832-14688 ms,
 comfortably longer than the expected V2 platform startup.
 
-CDK owns **all** the infrastructure, runtime included: Cognito, WebSocket API,
-budgets, Memory, Observability, S3, and CloudFront on [[Component-Infra-Stacks]],
-plus the AgentCore Runtime itself. There is no longer an exception.
+Under the accepted **target**, CDK would own the runtime along with the other
+infrastructure. In the **current code**, [[Component-Infra-Stacks]] contains
+the Cognito, WebSocket/Lambda, budget, and frontend stacks, but neither
+AgentCore Runtime nor Memory is constructed. No target resource should be
+described as deployed on the strength of this decision.
 
 **Warm-up closed (2026-09-28).** The "construct *and exercise* the Bedrock
 client at startup" requirement is now fully implemented. `warmBedrockClient()`
@@ -201,9 +209,11 @@ never actually priced — the comparison above simply was not on the wiki when
 
 ## Status/verification
 
-Verified 2026-09-27 against `research.md` **R2d**, `docs/infra-plan.md`,
-deviations **C5/C6/C7** in `tasks.md`, the CloudFormation Template Reference, the
-AgentCore lifecycle-settings reference, and the alpha package README.
+The design evidence was checked 2026-09-27 against `research.md` **R2d**,
+`docs/infra-plan.md`, deviations **C5/C6/C7** in `tasks.md`, the CloudFormation
+Template Reference, the AgentCore lifecycle-settings reference, and the alpha
+package README. Implementation status was checked 2026-09-30 against
+`agent-stack.ts`, `index.ts`, `warmup.ts`, and T152; deployment was not checked.
 
 Trap: some specs still mention the old `@aws/agentcore-cli` install command.
 `docs/infra-plan.md` records that package as renamed and unpublished; following

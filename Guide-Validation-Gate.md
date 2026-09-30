@@ -75,10 +75,13 @@ request. The ruleset now also requires:
 | Bypass | Repository admin, `always` |
 
 The check names come from the `name:` fields of the two jobs in
-`.github/workflows/ci.yml`. **Renaming a job silently disables its gate**: the
-ruleset matches on the string, and a required check that never reports is
-treated as not required rather than as failing. Rename the job and the ruleset
-context together.
+`.github/workflows/ci.yml`. **Renaming a job without updating its required
+context blocks merging:** the old required check never reports, stays pending,
+and does not satisfy the gate. Rename the job and the ruleset context
+together. A *conditionally skipped job* is different: GitHub reports its
+check as success, which can satisfy a required context. A workflow skipped by
+path, branch, or commit-message filtering instead leaves its required check
+pending. See [GitHub's required-check troubleshooting guide](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks).
 
 ### The sharp edge of requiring `Audit`
 
@@ -117,6 +120,7 @@ this trap.
 
 - `packages/frontend`
 - `packages/agent`
+- `packages/repo-tools`
 
 That means a root-level script in `scripts/` or an `.mjs` helper can be
 unlinted and untested while `pnpm run validate` still passes. This is why repo

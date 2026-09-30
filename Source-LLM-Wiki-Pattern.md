@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
 related: [Decision-Wiki-As-Knowledge-Base, Wiki-Conventions, Guide-Wiki-Contributing, Source-LLM-Wiki-Plan, Index]
@@ -62,7 +62,7 @@ chronological **log**.
 Obsidian and its ecosystem — Web Clipper, graph view, Dataview, Marp — because
 the wiki is served by GitHub, not a local vault. Image handling, because our
 sources are text. A search engine such as `qmd`, because the pattern itself says
-the index file suffices at this scale, and 56 pages is well inside it.
+the index file suffices at this scale, and 67 pages is well inside it.
 
 ## Where we diverge most
 
@@ -88,10 +88,12 @@ the wiki rather than in a merged PR body.
 The mechanics are covered, and in places exceeded — nothing in the pattern
 verifies a page against code, and nothing in it is enforced by tests.
 
-The habit is the weaker half. Every page so far arrived by **ingest**; not one
-was filed back from a **query**, and the LLM health pass has no cadence or
-trigger. A documented workflow that nothing prompts does not run — the same
-failure that made methodology invisible until it was moved to the front of the
+The habit remains the weaker half. The "no query answer filed back" assessment
+was true when this page was first written, but [[Log]] entries 34-36 show
+Polly, Sonic, and Haiku answers filed into the wiki after questions. Query
+ingest **does happen**; the separate LLM health pass still has no cadence or
+trigger. A documented workflow without a prompt is easy to skip — the same
+failure that made methodology invisible until it moved to the front of the
 work, recorded in [[Concept-Testing-And-TDD]].
 
 See also: [[Decision-Wiki-As-Knowledge-Base]], [[Wiki-Conventions]], [[Log]].

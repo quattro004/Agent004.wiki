@@ -1,8 +1,8 @@
 <!--meta
 type: feature
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/spec.md
   - specs/001-max-height-ai-character/tasks.md
@@ -32,8 +32,8 @@ Max Height is the core interactive TV experience: a visitor powers on a CRT-styl
 | Text input path | `App.tsx` sends `user_message` frames through `useWebSocket` when the session state is `ACTIVE` or `GREETING`. |
 | WebSocket typing | `packages/frontend/src/types/messages.ts` defines the contract-shaped client and server message unions used by the frontend. |
 | Re-engagement assets | `packages/frontend/public/greetings/re-engagements/re-engagement-manifest.json` contains 12 entries across the six re-engagement archetypes, and `reEngagementSelector.ts` enforces no-repeat-within-session plus archetype rotation. |
-| Agent runtime skeleton | `packages/agent/src/index.ts` exposes `/ping` and `/invocations`, constructs a Strands agent with Bedrock, and registers news, weather, and web-search tools. |
-| Session caps | `packages/agent/src/handlers/sessionManager.ts` enforces 50 turns, 20,000 tokens, and 30 minutes before invoking the model. |
+| Agent runtime skeleton | `packages/agent/src/index.ts` exposes `/ping` and `/invocations`, constructs a Strands agent with Bedrock, and registers news, weather, and web-search tools. Readiness waits for a real Bedrock warm-up (#33); client disconnect cancels model/tool work (#43, PR #46). This is container code, not evidence of a deployed AgentCore Runtime. |
+| Session caps | `packages/agent/src/handlers/sessionManager.ts` checks 50 turns, 20,000 tokens, and 30 minutes before invoking the model. Because `/invocations` accepts an unauthenticated, client-supplied `sessionId` (or mints a fresh one if omitted), these limits only bind a **cooperative client**; #55 owns enforcement. See [[Concept-Budget-Ceiling]]. |
 | Infra shell | `packages/infra/lib/agent-stack.ts` provisions the WebSocket API, Lambda handler alias, SSM parameter imports, route wiring, throttling, and stack outputs. |
 
 ## What is specified but not fully implemented
@@ -45,11 +45,12 @@ Max Height is the core interactive TV experience: a visitor powers on a CRT-styl
 | Contract-perfect WebSocket handler | `packages/infra/lib/handlers/websocket-handler.ts` validates JSON and emits placeholder frames, but does not yet stream AgentCore tokens or match every payload in [[Contract-WebSocket-API]]. |
 | WebSocket frontend reconnect resume | `useWebSocket.ts` reconnects on normal close paths, but does not send `session_resume` during reconnect even though `websocketManager.ts` has a helper for the payload. |
 | Greeting videos | The manifest carries `videoPath` placeholders, but the MVP visual is avatar images; no `packages/frontend/public/greetings/video/` files were verified. |
-| V2 AgentCore runtime | `tasks.md` deviation C5 says runtime provisioning is unresolved and moved into T148-T153; `quickstart.md` says V2 must be deployed by CLI, not CDK. |
+| V2 AgentCore runtime | CDK-owned V2 is the **accepted target** (C7), but `agent-stack.ts` has no runtime construct, T152 remains open, and no V2 deployment was verified. The constitution still names CLI deployment; this requires an amendment decision, not a wiki exception. |
+| Live turn streaming and personality cleanup | `/invocations` buffers `agent.invoke()` and then writes a complete-text SSE frame, not incremental model tokens (#45). `checkPersonality()` and `injectStutters()` are not called there; #42 owns the design decision. |
 | First-laugh gate | T119 remains unchecked; the manual N=5 delight metric has not been documented as passed. |
 
 ## Current capability boundary
 
-The current repo supports a local, mostly frontend-realized core experience with static greetings, avatar/theme presentation, audio-chain hooks, typed frontend messaging, and an agent HTTP skeleton. It should not be described as fully deployed, fully memory-enabled, or contract-complete until C4/C5 and the WebSocket handler gaps are closed.
+The current repo supports a local, mostly frontend-realized core experience with static greetings, avatar/theme presentation, audio-chain hooks, typed frontend messaging, and an agent HTTP skeleton. It should not be described as fully deployed, fully memory-enabled, streaming live turns, or contract-complete until C4/C5 and the WebSocket handler gaps are closed. Model alternatives such as [[Source-Amazon-Nova-Lite]] (#50) and voice alternatives such as [[Source-Nova-Sonic]] (#48) are research candidates, not parts of the built path.
 
 Use [[Contract-Message-Protocol]] and [[Contract-WebSocket-API]] when implementing the transport and turn flow; use [[Contract-Greeting-Manifest]] and [[Contract-Re-Engagement-Manifest]] when changing static content pools.

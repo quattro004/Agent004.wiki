@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - packages/agent/src/index.ts
   - packages/agent/src/bedrock/warmup.ts
@@ -100,9 +100,16 @@ For each invocation it:
 5. Invokes the model with the message or `Hello`.
 6. Extracts text blocks from the result.
 7. Updates turn/token counts.
-8. Streams Server-Sent Events shaped as `data: { type: 'text' | 'done' | 'error', ... }`.
+8. Writes Server-Sent Events shaped as `data: { type: 'text' | 'done' | 'error', ... }`.
 
 The agent factory uses a Bedrock model ID and `maxTokens: 250`, plus tools named `get_news`, `get_weather`, and `web_search`.
+
+Despite the SSE content type, `agent.invoke()` completes **before** any text
+frame is written; one complete-text frame and then `done` are sent. There are
+no incremental model tokens and the first-token span ends after the full
+invocation. #45 owns the streaming change, not this documentation update.
+`checkPersonality()` and `injectStutters()` are not called on the response;
+#42 owns the processing decision.
 
 ## Memory behavior
 
@@ -128,7 +135,8 @@ Memory extraction is pattern-based. It can extract:
 - **Client disconnect cancels the invocation** (since #43 / PR #46). `handleInvocations` runs each turn under an `AbortController` wired to `res.on('close')`, guarded by `res.writableFinished` so a normal completion — which also emits `close` — is not mistaken for a disconnect. The signal reaches `agent.invoke({ cancelSignal })` and every tool callback forwards `context.cancelSignal` to its fetcher, which passes it to `fetch` as `init.signal`. That last hop is required, not belt-and-braces: Strands cancellation is **cooperative**, so a tool that never observes the signal holds its outbound HTTP request open even after the model stops. On an aborted turn no error SSE is written (nobody is listening) and `session.cold_start` is tagged `cancelled=true`.
 - An aborted turn leaves its `reply.first_token` span open, because the abort path skips `endSpan`. This is inert: `activeSpans` is keyed by name so the next turn overwrites the entry, and nothing in production reads `getActiveSpans()`. It stops being inert if the endpoint ever streams for real — see issue #45.
 - `printer: false` in `createMaxHeightAgent()` is **load-bearing, not cosmetic**. The SDK's default printer streams the whole conversation to the console; left on in a server runtime it duplicates every token into CloudWatch logs, inflating log volume and putting guest conversation text somewhere it was never meant to go.
-- **Prompt caching is available and unused.** `BedrockModel` accepts `cacheConfig: { strategy: 'auto' }`, or `{ messagesTTL: false }` to cache only the system prompt and tool definitions. Our system prompt and tool schemas are resent on every turn, so this is an unexploited cost lever — see [[Source-Strands-Harness-SDK-Docs]].
+- **Prompt caching is available but its saving is unproven.** `BedrockModel` accepts `cacheConfig: { strategy: 'auto' }`, or `{ messagesTTL: false }` to cache only the system prompt and tool definitions, but neither is configured. A cache checkpoint needs 4,096 tokens, more than the ~2,990-token system prompt alone; prompt plus tool definitions has not been measured. #49 owns that check. See [[Concept-Budget-Ceiling]] and [[Source-Strands-Harness-SDK-Docs]].
 - The TypeScript SDK applies a default `requestTimeout` of **120 000 ms** to the Bedrock client because the AWS SDK's own default is `0` (disabled). It measures **stream inactivity**, not total duration, so a long-thinking model or a quiet tool call can trip it with `Stream timed out because of no activity`.
 - Native invocation limits (`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement.
+- Even the 50-turn/20k-token/30-minute application limits only bind a cooperative client: `/invocations` trusts a caller-supplied `sessionId`, and omitting it creates a fresh budget each turn. The endpoint is not authenticated. #55 owns a binding cap; see [[Concept-Budget-Ceiling]].
 - `webSearchTool.ts` calls **Google Custom Search** with `SEARCH_API_KEY` and `SEARCH_ENGINE_ID`. AgentCore now offers a managed, MCP-native alternative whose queries never leave AWS — but at $7.00/1,000 queries it is far more expensive than the CSE free tier. See [[Source-AgentCore-Web-Search-Tool]].

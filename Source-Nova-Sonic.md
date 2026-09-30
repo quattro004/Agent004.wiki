@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
+updated: 2026-09-30
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/blogs/aws/introducing-amazon-nova-sonic-human-like-voice-conversations-for-generative-ai-applications/
@@ -208,7 +208,7 @@ Against the R0 worst case of 50 maximum replies of ~1,000 characters each:
 
 | Path | Worst-case cost |
 | --- | --- |
-| **Polly Neural**, dual-billed audio + visemes: 100,000 characters at $16.00/1M | **$1.60** (currently $0 — free tier) |
+| **Polly Neural**, dual-billed audio + visemes: 100,000 characters at $16.00/1M | **$1.60 before free tier** ($0 if the account is eligible and has unused allowance; not verified here) |
 | **Nova 2 Sonic** speaking the same replies: ~1,000 characters is ~195 words, about 75 seconds of delivery, so ~1.04 hours at $1.08/hour | **~$1.13** |
 
 So the speaking half of Nova Sonic is *cheaper* than Polly's double-billed

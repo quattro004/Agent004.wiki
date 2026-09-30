@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - docs/infra-plan.md
 related: [Guide-Deployment, Decision-AgentCore-Runtime-V2, Component-Infra-Stacks, Source-Initial-Plan]
@@ -54,9 +54,11 @@ Missing or incomplete:
   fit.
 - Keep the target region aligned with required service availability and existing
   voice dependencies.
-- Use the AgentCore CLI or AWS CLI for the runtime because CDK/CloudFormation
-  cannot set V2 `platformVersion`.
-- Let CDK own the rest of the infrastructure.
+- **Historical proposal, superseded:** use the AgentCore CLI or AWS CLI for
+  the runtime because CDK/CloudFormation could not set V2 `platformVersion`.
+  `docs/infra-plan.md` was revised to choose stable CDK plus a raw
+  CloudFormation property override; [[Decision-AgentCore-Runtime-V2]] records
+  the accepted target. The constitution still names CLI agent deployment.
 - Start the session on TV power-on so greeting playback hides runtime startup.
 - Update stale AgentCore package/CLI assumptions before deployment.
 
@@ -88,4 +90,6 @@ docs.
 
 If changing deployment, start from [[Guide-Deployment]] for current procedure,
 then use this source for the rationale and missing-work history. Do not assume
-the task list is proof of implementation.
+the task list is proof of implementation. T148/T149/T154 readiness and warm-up
+are complete in code; T152 runtime provisioning and post-deploy V2 verification
+are not. No live AWS deployment was audited for this reconciliation.

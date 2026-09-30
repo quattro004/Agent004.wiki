@@ -1,8 +1,8 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/contracts/message-protocol.md
   - specs/001-max-height-ai-character/contracts/websocket-api.md
@@ -37,12 +37,12 @@ This is the logical turn protocol layered on [[Contract-WebSocket-API]]. A front
 | interruption | Stop current audio immediately, clear/leave partial text per UX, send `interrupt`, then send new `user_message` with incremented turn index. |
 | `session_state_change` | Transition frontend state unconditionally to `payload.newState`. |
 
-## Agent responsibilities
+## Specified agent responsibilities (not verified as implemented)
 
 | Frame | Required agent behavior |
 | --- | --- |
 | `session_start` | Create/load session, bind `actorId`, load memory namespace `/max-height/{actorId}/`, initialize personality prompt, send `connection_ack` with `agentCoreSessionId`. |
-| `user_message` | Enforce 50 turns, 20,000 tokens, and 30 minutes; run Strands pipeline; call tools for news/weather/web search when needed; stream tokens; post-process personality/stutters; send `agent_turn_complete`. |
+| `user_message` | Enforce 50 turns, 20,000 tokens, and 30 minutes; run Strands pipeline; call tools for news/weather/web search when needed; stream tokens; post-process personality/stutters; send `agent_turn_complete`. This is the **contract**, not the live HTTP behavior (#42, #45, #55). |
 | `interrupt` | Cancel current generation if possible and remember interruption context for the next response. |
 | caps/rate/budget | Send in-character final/error text, then `session_state_change` to `ENDED`, `RATE_LIMITED`, or `BUDGET_CAPPED`. |
 
@@ -65,4 +65,4 @@ Optional enhancements: `recognition.processLocally = true` where supported; cont
 
 ## Verified implementation status
 
-`packages/frontend/src/App.tsx` currently sends text `user_message` frames through `useWebSocket`; `useWebSocket.ts` consumes `connection_ack`, `agent_token`, `agent_turn_complete`, `session_state_change`, and `error` frames according to the typed contract. The agent HTTP runtime in `packages/agent/src/index.ts` enforces session caps and returns server-sent events from `/invocations`, not the full WebSocket frame protocol. The WebSocket Lambda handler is therefore the integration point that must still bridge this contract to the agent. See [[Contract-WebSocket-API]] and [[Feature-Max-Height-Core]].
+`packages/frontend/src/App.tsx` currently sends text `user_message` frames through `useWebSocket`; `useWebSocket.ts` consumes `connection_ack`, `agent_token`, `agent_turn_complete`, `session_state_change`, and `error` frames according to the typed contract. The agent HTTP runtime in `packages/agent/src/index.ts` checks session caps and returns *complete-text* server-sent events from `/invocations`, not incremental tokens or the full WebSocket frame protocol. It calls neither personality-check nor stutter-injection helpers, and a fresh caller-chosen `sessionId` evades the cap. The WebSocket Lambda handler is the integration point that must still bridge this contract to the agent. See [[Contract-WebSocket-API]], [[Component-Agent-Runtime]] and [[Feature-Max-Height-Core]].

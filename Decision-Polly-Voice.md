@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -58,30 +58,35 @@ Polly Neural has partial SSML support. R4 says `<break>`, `<say-as>`, and
 does **not** accept `pitch`, and `<emphasis>` is unavailable. Unsupported SSML
 in a Neural request is rejected, so pitch is applied during playback instead.
 
-Cost remains inside the $10/month ceiling only because response length,
-per-session caps, and budget degradation all work together. R0's worst-case
-detail says a single max reply is about 1,000 synthesized characters, or
-**$0.016** for Polly audio; 50 max turns would be **50,000 characters** and
-**$0.80** for Polly. At projected average volume, R4 estimates about
-**$0.20-$0.80/month** for this voice path.
+R0's **per-reply** assumption is up to ~1,000 characters: **$0.016** for
+*one* Polly request. Its old 50-turn **$0.80** calculation counted audio only.
+R4's **$0.20-$0.80/month** projection *does* count two calls at ~200
+characters per response, but does not specify monthly turn count and is not
+consistent with R0's 500-character average. Neither is a verified monthly
+forecast.
+The 50-turn session caps are not bound to an authenticated caller (#55), so
+they cannot themselves guarantee the $10/month ceiling. See
+[[Concept-Budget-Ceiling]] and #47.
 
 ### Two corrections to that estimate
 
 Checked against AWS's own pricing page on 2026-09-29 (see
 [[Source-Amazon-Polly]]), the spec's figure is wrong in both directions:
 
-- **It is understated by 2x.** Speech Marks requests are billed per character
-  at the same rate as speech. The dual-call architecture above therefore bills
-  each reply twice, so 50 max turns is **100,000 characters and $1.60**, not
-  $0.80.
-- **It is overstated to zero, for now.** The Neural free tier covers **1M
-  characters/month**, roughly ten times our worst-case volume. This voice path
-  currently costs **nothing**.
+- **Two requests per reply.** Speech Marks requests are billed per character
+  at the same rate as speech. One 50-turn session of max-length replies is
+  **100,000 billed characters and $1.60** before any free-tier allowance,
+  not $0.80. This is a *per-session* scenario, not "worst case per month".
+- **Free-tier eligibility is account-specific.** Neural covers up to **1M
+  characters/month for the account's first 12 months**. An eligible account
+  with remaining allowance would pay $0 for that example session. Neither
+  account age nor consumption was verified here.
 
-The catch is that the Neural free tier runs for the **first 12 months of the
-account only** — Standard's 5M/month tier has no such limit, Neural's does. So
-the real cost profile is $0 today and roughly $1.60/month at worst case once it
-lapses. Both numbers belong in the cost model; neither alone is honest.
+Standard's 5M/month free tier has no such time limit; Neural's does. Actual
+**monthly** cost depends on the number and length of sessions, total usage
+across the account, and tier eligibility; $1.60 is **not** a monthly upper
+bound. #47 owns the voice-path cost and unused-viseme follow-up, while #48
+evaluates a different speech architecture rather than changing this path.
 
 ## Alternatives considered
 

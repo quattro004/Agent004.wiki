@@ -1,11 +1,13 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - README.md
+  - packages/infra/lib/agent-stack.ts
+  - packages/agent/src/index.ts
 related: [Index, Wiki-Conventions, Gotchas, Guide-Wiki-Contributing, Log]
 -->
 
@@ -40,15 +42,27 @@ never write "Max Headroom" in project copy — the project is called
 
 ## The shape of the project
 
+This diagram separates **code-defined pieces** (solid) from **intended
+integration not built** (dashed). It does not assert that any AWS resource is
+deployed:
+
 ```mermaid
 graph TD
-  Browser[Browser · React + Vite] -->|WebSocket| API[API Gateway]
-  API --> Agent[Strands agent on AgentCore Runtime]
-  Agent --> Bedrock[Amazon Bedrock]
-  Agent --> Memory[AgentCore Memory]
-  Browser --> Polly[Amazon Polly · TTS]
-  Browser --> AudioChain[Audio chain · stutter, EQ, pitch, static]
+  Browser[React + Vite frontend] -->|WebSocket client| API[CDK WebSocket API]
+  API --> Lambda[CDK Lambda placeholder handler]
+  Agent[Node Strands HTTP agent] --> Bedrock[Bedrock model]
+  Browser --> AudioChain[Audio chain]
+  Browser -->|TTS client code| Polly[Amazon Polly]
+  Lambda -. intended turn bridge .-> Agent
+  Agent -. intended hosting .-> Runtime[AgentCore Runtime V2 not constructed]
+  Agent -. intended memory .-> Memory[AgentCore Memory not constructed]
 ```
+
+The Lambda does not bridge live model turns, the agent emits complete-text SSE
+rather than incremental tokens, and neither AgentCore resource is present in
+the CDK stack. See [[Feature-Max-Height-Core]], [[Component-Agent-Runtime]]
+and [[Component-Infra-Stacks]]; the CDK V2 decision remains conditional on a
+constitution amendment.
 
 - [[Feature-Max-Height-Core]] — the experience as built.
 - [[Component-Frontend-App]] — the browser app.

@@ -1,11 +1,12 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
-verified: 2026-09-29
+updated: 2026-09-30
+verified: 2026-09-30
 sources:
   - https://aws.amazon.com/blogs/machine-learning/
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
+  - packages/infra/lib/agent-stack.ts
 related: [Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Web-Search-Tool, Index]
 -->
 
@@ -21,7 +22,7 @@ one.
 
 | Service | What it does | Our status |
 | --- | --- | --- |
-| **Runtime** | Serverless agent hosting on a microVM | **In use** (v2) |
+| **Runtime** | Serverless agent hosting on a microVM | V2 **accepted target**, not built in CDK or verified deployed (T152) |
 | **Harness** | Managed agent loop, now GA | Not used |
 | **Memory** | Short- and long-term agent memory | Declared, **not built** (C4) |
 | **Gateway** | Turns APIs and tools into MCP endpoints | Not used |
@@ -60,6 +61,11 @@ SDK.** Three different things now share the word. See
 Most of these are not things we should adopt. A friends-and-family project on a
 $10/month ceiling should be suspicious of a thirteen-service platform, and every
 line item has a rate attached — see [[Source-AgentCore-Pricing]].
+
+The catalog describes AWS capabilities; it is not an inventory of deployed
+services. `packages/infra/lib/agent-stack.ts` constructs neither Runtime nor
+Memory. The Node agent has a V2-ready warm-up path, but that does not prove a
+V2 resource exists in AWS. No deployed-account audit was performed.
 
 The genuinely relevant observations are narrower:
 

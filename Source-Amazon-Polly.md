@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
+updated: 2026-09-30
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/polly/latest/dg/what-is.html
@@ -63,13 +63,14 @@ also what lets the greeting audio mask the Runtime V2 cold start (see
 
 ### The Neural free tier expires
 
-1M characters per month is generous against our volume, but it runs for the
+1M characters per month covers several of R0's illustrative sessions, but it runs for the
 **first 12 months of the account only**. Standard voices keep a 5M/month free
 tier with no such limit; Neural does not.
 
-So the honest statement of our Polly cost is not one number but two: what we
-pay now, and what we pay after the free tier lapses. See
-[[Concept-Budget-Ceiling]].
+So the honest statement of Polly cost needs both eligible and ineligible
+scenarios; the account's age and remaining allowance were not checked as
+part of issue #57. Neither a single 50-turn session nor the free-tier ceiling
+establishes a monthly forecast. See [[Concept-Budget-Ceiling]].
 
 ## Speech marks
 
