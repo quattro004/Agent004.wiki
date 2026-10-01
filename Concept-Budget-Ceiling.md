@@ -1,14 +1,14 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/memory/memoryAdapter.ts
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite]
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
 -->
 
 # Budget Ceiling
@@ -60,6 +60,12 @@ Budget risk is not limited to obvious infrastructure. Reviewers should look for:
 - TTS generation that can be repeated without a session cap.
 - Hosted assets or logs whose storage grows without a lifecycle policy.
 - Any test, demo, or script that can accidentally call paid cloud services.
+- **Framework defaults that add model calls.** A library default is a cost
+  decision nobody wrote down. The Strands harness, for instance, turns on
+  reasoning, a background subagent, a summarizing model behind `web_fetch` and
+  background memory extraction unless each is disabled
+  ([[Source-Strands-Harness-Docs]]); SDK hooks can `retry` a model call or
+  `resume` an invocation ([[Source-Strands-Harness-SDK-Docs]]).
 
 If a feature is useful but pushes the projected monthly total above **$8**, the
 mitigation plan must be written before implementation proceeds. If the hard cap

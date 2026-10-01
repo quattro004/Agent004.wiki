@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Gotchas, Log]
@@ -97,7 +97,8 @@ reading the original, while keeping a citable link back.
 - [[Source-LLM-Wiki-Plan]]
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
 - [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
-- [[Source-Strands-Harness-SDK-Docs]] — current `@strands-agents/sdk` docs; corrects the stale "hooks are observational" claim
+- [[Source-Strands-Harness-SDK-Docs]] — current `@strands-agents/sdk` docs, checked against the 1.19.0 typings; corrects the stale "hooks are observational" claim and the `limits` option names
+- [[Source-Strands-Harness-Docs]] — the pre-assembled `@strands-agents/harness` (0.1.x): every default and its bearing on the constitution; **not used**, open for the architecture review
 - [[Source-AgentCore-Platform-2026]] — the expanded AgentCore service catalog
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]
 - [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool

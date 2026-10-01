@@ -1,13 +1,13 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - https://aws.amazon.com/blogs/machine-learning/
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
   - packages/infra/lib/agent-stack.ts
-related: [Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Web-Search-Tool, Index]
+related: [Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Web-Search-Tool, Source-Strands-Harness-Docs, Index]
 -->
 
 # Source: AgentCore platform, 2026
@@ -38,7 +38,8 @@ one.
 
 **AgentCore Harness is not the Strands harness and not the Strands Harness
 SDK.** Three different things now share the word. See
-[[Source-Strands-Harness-SDK-Docs]] and [[Gotchas]].
+[[Source-Strands-Harness-Docs]], [[Source-Strands-Harness-SDK-Docs]] and
+[[Gotchas]].
 
 ## Things that did not exist in our design conversation
 
@@ -71,7 +72,12 @@ The genuinely relevant observations are narrower:
 
 1. **Memory is still unbuilt (C4)**, and there are now two credible ways to do
    it — AgentCore Memory, or Strands' own `SessionManager` with an S3 storage
-   backend. The overlap is unresolved and should be decided explicitly.
+   backend. The overlap is unresolved and should be decided explicitly. A
+   bridge also exists: Strands documents an `AgentCoreMemorySessionManager`
+   for Python, and the TypeScript `bedrock-agentcore` 0.4.5 package exports a
+   `memory/strands` integration whose API is unread. Whichever is chosen
+   inherits Strands' **single-writer** session semantics — see
+   [[Source-Strands-Harness-Docs]].
 2. **Harness going GA** means the managed agent loop is now a real alternative
    to running the Strands loop ourselves. We have reasons to keep control of the
    loop; they should be restated rather than assumed.

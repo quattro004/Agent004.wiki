@@ -1,14 +1,15 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - docs/infra-plan.md
   - https://strandsagents.com/docs/user-guide/sdk/
-related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs]
+  - https://strandsagents.com/docs/user-guide/harness/
+related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs]
 -->
 
 # Decision: Strands SDK
@@ -50,7 +51,7 @@ Use the SDK for agent core behavior and tool binding.
 >
 > `BeforeToolCallEvent` can substitute the tool (`event.selectedTool`) or rename
 > it; `AfterToolCallEvent` can replace the result (`event.result`); and
-> `BeforeToolCallEvent.cancelTool` / `BeforeToolsEvent.cancel` can stop a tool
+> `BeforeToolCallEvent.cancel` / `BeforeToolsEvent.cancel` can stop a tool
 > or a whole batch before it runs. Hooks are **interceptive**. See
 > [[Source-Strands-Harness-SDK-Docs]].
 >
@@ -63,11 +64,13 @@ Use the SDK for agent core behavior and tool binding.
 > behavior.
 
 Also now available: native per-invocation limits
-(`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) — still unused — and
+(`limits: { turns, outputTokens, totalTokens }`) — still unused — and
 cooperative cancellation (`agent.cancel()`, `cancelSignal`), which the runtime
 now uses on client disconnect. Neither replaces our per-session budget
 accounting, because the limits reset every invocation. See
-[[Component-Agent-Runtime]].
+[[Component-Agent-Runtime]]. (Corrected 2026-10-01: this paragraph named them
+`maxTurns` / `maxTotalTokens` / `maxOutputTokens`, and the note above said
+`cancelTool`; neither name exists in the pinned 1.19.0.)
 
 Agent deployment is separate from SDK selection. The CDK-owned V2 runtime is
 the accepted target in [[Decision-AgentCore-Runtime-V2]], not yet a CDK
@@ -97,10 +100,29 @@ and deployment polling remain separate operational concerns.
 | Direct Anthropic or Bedrock SDK | More control, but manual orchestration and no agent framework. |
 | Python Strands SDK | More mature ecosystem, but breaks the TypeScript monorepo architecture. |
 
+## Open for the architecture review: the Strands harness
+
+Strands now ships a third option this decision never weighed, because it did
+not exist: **`@strands-agents/harness`**, first published 2026-09-21 and at
+0.1.1. `createHarness()` assembles SDK parts with benchmarked defaults and
+returns a **plain SDK `Agent`**, so it is a layer over this decision rather
+than a replacement for it.
+
+Its defaults are a general-purpose task agent's — Opus 5 with reasoning, a host
+shell, file write, a background subagent, background memory extraction — and
+they collide with P2, P3 and P6. Turned off, what remains is the agent
+`createMaxHeightAgent()` already builds, plus a 0.x dependency whose patch
+releases may add default-on tools. See [[Source-Strands-Harness-Docs]].
+
+**This page does not decide adoption.** It records that the option exists and
+was not considered, so the architecture review weighs it on the evidence.
+
 ## Status/verification
 
 The original SDK choice was verified against `research.md`, `plan.md`, and
 `docs/infra-plan.md` on 2026-09-26. The invocation and infrastructure gaps
 above were checked against `packages/agent/src/index.ts` and
-`packages/infra/lib/agent-stack.ts` on 2026-09-30. Follow
+`packages/infra/lib/agent-stack.ts` on 2026-09-30. The SDK API names were
+re-checked against the 1.19.0 type declarations, and the harness docs read in
+full, on 2026-10-01. Follow
 [[Decision-AgentCore-Runtime-V2]] before installing deployment tooling.

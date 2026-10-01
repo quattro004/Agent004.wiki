@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -123,8 +123,12 @@ obvious assumption is wrong.
 | `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |
 | Strands hooks **are** interceptive now. [[Decision-Strands-SDK]] once used the opposite claim to justify post-processing, but the live invocation handler actually calls neither personality nor stutter helper | [[Source-Strands-Harness-SDK-Docs]] |
 | The constitution's P1 requires **all** TTS on AWS; an already-written browser `SpeechSynthesis` fallback cannot be authorized by a spec or wiki decision alone | [[Decision-Browser-TTS-Fallback]] |
-| Native `maxTurns` / `maxTotalTokens` limits reset **every invocation**, so they cannot implement per-session budget caps | [[Source-Strands-Harness-SDK-Docs]] |
-| "Harness" names **three** different things: Strands harness, Strands Harness SDK, and AgentCore Harness | [[Source-AgentCore-Platform-2026]] |
+| Native Strands `limits` (`turns`, `outputTokens`, `totalTokens` — not `maxTurns`, which does not exist) reset **every invocation**, so they cannot implement per-session budget caps | [[Source-Strands-Harness-SDK-Docs]] |
+| "Harness" names **three** different things: Strands harness, Strands Harness SDK, and AgentCore Harness | [[Source-AgentCore-Platform-2026]], [[Source-Strands-Harness-Docs]] |
+| The Strands **harness** defaults to a task agent: Opus 5 with reasoning, a host shell, file write and edit, a background subagent and background memory extraction — all on unless turned off | [[Source-Strands-Harness-Docs]] |
+| A Strands harness **patch** can add a default-on built-in tool or plugin, so a version pin does not freeze capability — only explicit `builtinTools` / `builtinPlugins` lists do | [[Source-Strands-Harness-Docs]] |
+| Strands session managers are **single-writer**: two agents on one session id overwrite each other's turns silently, with no error from either call | [[Source-Strands-Harness-Docs]] |
+| Strands prompt caching with `strategy: 'auto'` **silently skips** an application inference profile ARN; it needs `strategy: 'anthropic'` | [[Source-Strands-Harness-SDK-Docs]] |
 | The Strands TypeScript quickstart tells you to install its MCP server with `uvx` — a stdio server, which our MCP policy forbids | [[Guide-MCP-Servers]] |
 | AgentCore Runtime **v2 costs more than v1** (+42% CPU, +79% memory); the choice was made without pricing it | [[Source-AgentCore-Pricing]] |
 

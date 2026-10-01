@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - packages/agent/src/index.ts
   - packages/agent/src/bedrock/warmup.ts
@@ -137,6 +137,6 @@ Memory extraction is pattern-based. It can extract:
 - `printer: false` in `createMaxHeightAgent()` is **load-bearing, not cosmetic**. The SDK's default printer streams the whole conversation to the console; left on in a server runtime it duplicates every token into CloudWatch logs, inflating log volume and putting guest conversation text somewhere it was never meant to go.
 - **Prompt caching is available but its saving is unproven.** `BedrockModel` accepts `cacheConfig: { strategy: 'auto' }`, or `{ messagesTTL: false }` to cache only the system prompt and tool definitions, but neither is configured. A cache checkpoint needs 4,096 tokens, more than the ~2,990-token system prompt alone; prompt plus tool definitions has not been measured. #49 owns that check. See [[Concept-Budget-Ceiling]] and [[Source-Strands-Harness-SDK-Docs]].
 - The TypeScript SDK applies a default `requestTimeout` of **120 000 ms** to the Bedrock client because the AWS SDK's own default is `0` (disabled). It measures **stream inactivity**, not total duration, so a long-thinking model or a quiet tool call can trip it with `Stream timed out because of no activity`.
-- Native invocation limits (`maxTurns`, `maxTotalTokens`, `maxOutputTokens`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement.
+- Native invocation limits (`limits: { turns, outputTokens, totalTokens }` on `agent.invoke`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement. (Until 2026-10-01 this page named them `maxTurns` / `maxTotalTokens` / `maxOutputTokens`, which do not exist in 1.19.0.)
 - Even the 50-turn/20k-token/30-minute application limits only bind a cooperative client: `/invocations` trusts a caller-supplied `sessionId`, and omitting it creates a fresh budget each turn. The endpoint is not authenticated. #55 owns a binding cap; see [[Concept-Budget-Ceiling]].
 - `webSearchTool.ts` calls **Google Custom Search** with `SEARCH_API_KEY` and `SEARCH_ENGINE_ID`. AgentCore now offers a managed, MCP-native alternative whose queries never leave AWS — but at $7.00/1,000 queries it is far more expensive than the CSE free tier. See [[Source-AgentCore-Web-Search-Tool]].

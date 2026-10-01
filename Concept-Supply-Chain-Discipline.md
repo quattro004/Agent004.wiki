@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-01
+verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -13,7 +13,7 @@ sources:
   - specs/001-max-height-ai-character/research.md
   - AGENTS.md
   - https://pnpm.io/settings/dependency-resolution
-related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh]
+related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh, Source-Strands-Harness-Docs]
 -->
 
 # Supply Chain Discipline
@@ -183,5 +183,20 @@ reality and update the source artifact in the same change when it has drifted.
 For day-to-day work, treat dependency changes as security-sensitive changes:
 review the package, keep the lockfile committed, run the audit path, and use
 [[Guide-Validation-Gate]] before calling the work done.
+
+## A pin freezes the version, not always the capability
+
+Exact pins assume a version bump changes code we review. That fails for a
+pre-1.0 package whose own policy lets a **patch** add behavior that is **on by
+default**. The Strands harness is the worked example: its versioning page counts
+"adding new built-in tools or plugins" as non-breaking, and every built-in
+defaults on ([[Source-Strands-Harness-Docs]]). Its docs also advise
+`@strands-agents/harness@~0.1.0`, which this principle forbids.
+
+An exact pin holds until the next bump, and our grouped Dependabot version
+updates make that bump routinely. For such a package, the review of a bump is a
+**capability** review, not a changelog skim. The durable defence is
+configuration that does not depend on the version — for the harness, explicit
+`builtinTools` and `builtinPlugins` lists.
 
 See also: [[Gotchas]], [[Source-Constitution]].
