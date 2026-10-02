@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-01
-verified: 2026-10-01
+updated: 2026-10-02
+verified: 2026-10-02
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -118,6 +118,7 @@ obvious assumption is wrong.
 | `createAgentCoreMemoryClient()` deliberately **throws** — production memory is not configured | [[Component-Agent-Runtime]] |
 | The per-session token/turn cap bounds a **cooperative** client only: `sessionId` is read from the request body, so omitting it mints a fresh budget every turn (issue #55) | [[Concept-Budget-Ceiling]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
+| The $10 hard stop deletes a policy name that does not exist — CDK appends a hash (`CognitoUnauthRoleDefaultPolicy4E16848D`) — and its "already detached" path reports success, so the cap would **silently never fire** (issue #61) | [[Component-Infra-Stacks]] |
 | Wire disconnect-cancellation to `res.on('close')`, **never** `req.on('close')` — the request stream emits `close` once drained, aborting every healthy turn | [[Component-Agent-Runtime]] |
 | Strands cancellation is **cooperative**: a tool that never reads `context.cancelSignal` keeps its outbound `fetch` alive after the model stops | [[Source-Strands-Harness-SDK-Docs]] |
 | `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |

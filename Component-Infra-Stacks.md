@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-10-02
+verified: 2026-10-02
 sources:
   - packages/infra/lib/agent-stack.ts
   - packages/infra/lib/budget-stack.ts
@@ -67,7 +67,9 @@ Current resources:
 - AWS Budgets monthly cost budget named for Max Height, with actual-cost notifications at 50%, 80%, and 100% of a 10 USD monthly amount.
 - Output for the alert topic ARN.
 
-The 100% budget notification drives the hard-stop Lambda by removing the unauthenticated role policy supplied by `CognitoStack`.
+The 100% budget notification is meant to drive the hard-stop Lambda, which removes the unauthenticated role policy supplied by `CognitoStack`. **As written it would silently do nothing** (issue #61). The Lambda deletes the literal name `CognitoUnauthRoleDefaultPolicy`, but CDK's `Role.addToPolicy` generates the inline policy's name with a hash suffix. A synth on 2026-10-02 produced `CognitoUnauthRoleDefaultPolicy4E16848D`. The delete would therefore hit `NoSuchEntityException`, which the handler logs as "Policy already detached" and treats as success. `budget-stack.test.ts` passes the same literal to a mock role, so the test agrees with the bug. Nothing has been deployed, so it is latent, but it would ship alongside #56 on the first deploy.
+
+Even with the correct name, the hard stop only removes the guest role's `InvokeAgentRuntime`. The frontend reaches the agent through the WebSocket API's Lambda, whose own role the hard stop never touches. The mechanism is an open question for the architecture review.
 
 ## `CognitoStack`
 
@@ -94,6 +96,7 @@ Current resources:
 ## Gotchas
 
 - Known deviation C4 is real in current code: `agent-stack.ts` does not contain an AgentCore Memory construct.
+- **Never hardcode a CDK-generated policy name.** `Role.addToPolicy` names the inline policy `<RoleId>DefaultPolicy<hash>`, not `<RoleId>DefaultPolicy`. The hard stop does exactly that, and its idempotent `NoSuchEntityException` path turns the miss into a false success (see `BudgetStack` above, issue #61).
 - `CognitoStackProps` requires an `agentRuntimeArn`, but `AgentStack` does not create or expose an AgentCore runtime ARN. **This closes once the runtime moves into CDK** — see below.
 - **Planned change (2026-09-27, deviation C7).** The AgentCore Runtime is moving *into* this stack. The AgentCore constructs graduated from `@aws-cdk/aws-bedrock-agentcore-alpha` into stable `aws-cdk-lib/aws-bedrockagentcore`, and CloudFormation gained a `PlatformVersion` property, so the CLI no longer has to own the runtime. Import `Runtime`, `Memory` and `MemoryStrategy` from the **stable** module. The alpha pin was **removed on 2026-09-28** (issue #34); all six constructs T023b and T152 need were confirmed present in stable then, and the `import` is what proves it from here on. See [[Decision-AgentCore-Runtime-V2]].
 - `AgentStack` deploys a WebSocket Lambda handler from infra code; it is not the same runtime path as `packages/agent/src/index.ts`.
