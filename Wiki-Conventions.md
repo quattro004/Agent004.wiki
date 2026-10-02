@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-28
-verified: 2026-09-28
+updated: 2026-10-02
+verified: 2026-10-02
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - .specify/memory/constitution.md
@@ -164,12 +164,14 @@ it on the page that owns it and link it from [[Gotchas]] in the same change.**
 This is the human-facing counterpart to the `AGENTS.md` rule about keeping
 steering files current — same discipline, wider audience.
 
-**Publish what you remember** — agents also keep private memories. Those reach
-one agent and one user; they reach no contributor and no human reader. So
-storing a memory is a trigger to ask whether the same fact belongs here. A
-personal working preference does not. A repo convention, a corrected fact, or a
-trap does — on the page that owns it, plus [[Gotchas]] if it is a trap. The test
-is simple: *would the next contributor lose an hour without this?*
+**Memory or wiki?** — agents also keep Copilot memories. A **user** memory
+follows one builder; a **repository** memory is shared with every contributor
+whose agent has Copilot Memory enabled, but it expires after 28 days unless
+reused and no human reads it. So a memory is a cache, not a record: durability
+decides where a fact lives. Builder-specific facts stay in user memory. Rules
+for working in the repo go in `AGENTS.md` or a skill. Project knowledge goes on
+the page that owns it, and a trap also gets a [[Gotchas]] row. `AGENTS.md`
+states rules and links here for the story rather than restating it.
 
 ## Session start ritual
 
