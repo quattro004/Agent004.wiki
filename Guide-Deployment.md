@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-30
+updated: 2026-10-03
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
@@ -61,10 +61,14 @@ decision have been addressed**:
 
 ```sh
 cd packages/infra
-npx cdk synth
-npx cdk diff
-npx cdk deploy --all
+npx cdk synth -c budgetAlertEmail=<owner email>
+npx cdk diff -c budgetAlertEmail=<owner email>
+npx cdk deploy --all -c budgetAlertEmail=<owner email>
 ```
+
+`BudgetStack` refuses to synthesize without the owner's alert email, and the
+error names the key. Pass it on the command line every time. Never commit it to
+`cdk.json` or a context file, because the repo is public.
 
 The quickstart describes these stacks:
 
@@ -73,7 +77,7 @@ The quickstart describes these stacks:
 | CognitoStack | Guest identity pool and scoped IAM roles |
 | AgentStack | WebSocket API, Lambda integration, SSM parameter imports, and memory-related infrastructure as implemented |
 | FrontendStack | S3 bucket and CloudFront distribution |
-| BudgetStack | Budget alarms and hard-stop controls |
+| BudgetStack | Owner email at $5/$8/$10; hard stop at $10 via SNS → Lambda |
 
 Keep deployment output and generated identifiers out of public wiki pages if
 they include account-specific values. This page intentionally uses only generic

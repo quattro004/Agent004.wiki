@@ -121,6 +121,9 @@ obvious assumption is wrong.
 | The per-session token/turn cap bounds a **cooperative** client only: `sessionId` is read from the request body, so omitting it mints a fresh budget every turn (issue #55) | [[Concept-Budget-Ceiling]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
 | The $10 hard stop deletes a policy name that does not exist — CDK appends a hash (`CognitoUnauthRoleDefaultPolicy4E16848D`) — and its "already detached" path reports success, so the cap would **silently never fire** (issue #61) | [[Component-Infra-Stacks]] |
+| AWS Budgets **cannot publish to an SNS topic** unless the topic policy grants `budgets.amazonaws.com` `sns:Publish`, and CDK's `sns.Topic` adds none. Without it no budget notification arrives, the hard stop included (fixed with #56) | [[Component-Infra-Stacks]] |
+| **One SNS topic cannot route by budget threshold.** The Budgets message format is undocumented, and a filter policy has nothing reliable to match on. Give warnings and the hard stop separate subscribers, never a shared topic (#56) | [[Component-Infra-Stacks]] |
+| **Never publish anything else to `BudgetHardStopTopic`.** Every message revokes guest access, so an ops alarm wired there would shut the site on an error spike (T111, deviation C8) | [[Component-Infra-Stacks]] |
 | Wire disconnect-cancellation to `res.on('close')`, **never** `req.on('close')` — the request stream emits `close` once drained, aborting every healthy turn | [[Component-Agent-Runtime]] |
 | Strands cancellation is **cooperative**: a tool that never reads `context.cancelSignal` keeps its outbound `fetch` alive after the model stops | [[Source-Strands-Harness-SDK-Docs]] |
 | `printer: false` is load-bearing, not cosmetic — the SDK's default printer would stream every guest token into CloudWatch | [[Component-Agent-Runtime]] |

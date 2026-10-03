@@ -8,7 +8,8 @@ sources:
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/memory/memoryAdapter.ts
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
+  - packages/infra/lib/budget-stack.ts
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Component-Infra-Stacks, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
 -->
 
 # Budget Ceiling
@@ -24,6 +25,14 @@ enforcement:
   guest role.
 - A per-session token cap must be enforced.
 - No feature ships without a documented cost model.
+
+In `BudgetStack`, the $5, $8 and $10 notifications each email the owner, and
+only the $10 one publishes to the hard-stop topic. Until 2026-10-03 every
+threshold went to that topic and nobody was emailed, so a $5 warning would have
+revoked guest access (issue #56). The $8 **soft-degrade** (FR-016) has a
+frontend consumer but nothing produces it yet. This is verified against
+synthesized templates only, because nothing has been deployed. See
+[[Component-Infra-Stacks]].
 
 The quality gate adds another concrete threshold: every feature must include a
 cost estimate before implementation begins, and any feature that pushes the
