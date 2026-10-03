@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-01
-verified: 2026-10-01
+updated: 2026-10-03
+verified: 2026-10-03
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -13,6 +13,8 @@ sources:
   - specs/001-max-height-ai-character/research.md
   - AGENTS.md
   - https://pnpm.io/settings/dependency-resolution
+  - https://pnpm.io/settings/peer-dependencies
+  - https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
 related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh, Source-Strands-Harness-Docs]
 -->
 
@@ -149,6 +151,53 @@ shape: the maintainer ships the fix quietly and the advisory catches up later.
 It means the repo was carrying the vulnerable version the whole time, so the
 red build reports exposure you already had rather than exposure you just
 acquired — and a routine dependency refresh would have pre-empted it.
+
+## An unpatched advisory may sit on a package you never needed
+
+On **2026-10-03** the Audit check went red on every open PR for `braces` ≤3.0.3
+(GHSA-vfj7-8cjw-p6xm, high). The advisory has **no patched release**, so no
+override can nudge anything, and the question becomes whether we need the
+package at all.
+
+The only path to it was `@strands-agents/sdk` → `@tobilu/qmd` → `fast-glob` →
+`micromatch` → `braces`.
+- `@tobilu/qmd` is an **optional** peer of the SDK. The SDK loads it only through
+  a dynamic `import()` inside `QmdSearchStrategy`, which the agent never uses.
+- pnpm's `autoInstallPeers` installs only non-optional peers. Under the repo's
+  pnpm 11.24.0, a fresh `pnpm add @strands-agents/sdk@1.19.0 --lockfile-only` in
+  an empty directory resolves no qmd at all.
+
+It was a **stale lockfile entry**, present since the 2026-09-06 Dependabot bump
+and kept alive because pnpm reuses whatever the lockfile already satisfies. It
+carried 129 packages, among them `node-llama-cpp` (local LLM inference),
+`better-sqlite3` and five tree-sitter grammars. The seven `allowBuilds` denials
+added the next day existed only to stop their native builds.
+
+These attempts did **not** work:
+- **A `-` removal override** (`'@strands-agents/sdk>@tobilu/qmd': '-'`). The
+  pnpm docs say it removes a peer, but here it only rewrote the peer range to
+  `'*'`, and the package stayed.
+- **`pnpm update @strands-agents/sdk`.** It re-resolved and kept qmd.
+- **Removing and re-adding the SDK.** It dropped qmd, but it re-resolved the
+  SDK's whole subtree, pulling in `@modelcontextprotocol/sdk` 1.32.0, which had
+  been published the day before.
+- **A plain `pnpm install` on a partly edited lockfile.** It re-resolved broadly,
+  the Node runtime included.
+
+What **did** work:
+1. Strip the qmd peer from the SDK's snapshot.
+2. Prune every entry no longer reachable from an importer. The script asserted
+   that the result is an exact subset: every surviving entry byte-identical and
+   reachability unchanged.
+3. Prove the lockfile in a clean `git worktree`:
+   - `pnpm install --frozen-lockfile` passes, which is what CI runs;
+   - a plain install leaves the lockfile unchanged;
+   - `pnpm audit` is clean;
+   - `pnpm run validate` passes.
+
+This is the one kind of hand-edit we accept: removing unreachable entries. Never
+hand-edit a version into the lockfile (see the `minimumReleaseAge` section
+below).
 
 ## minimumReleaseAge fails before resolution
 

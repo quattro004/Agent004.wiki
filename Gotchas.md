@@ -44,6 +44,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Logic in a root `package.json` script is invisible to lint, types and tests — `wiki:push` hid a short-circuit bug there for weeks | [[Guide-Validation-Gate]] |
 | pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
 | pnpm will not re-resolve a transitive dependency the lockfile already satisfies — and `pnpm update <pkg> -r` / `--depth Infinity` both **no-op** on one, reporting "Already up to date" while the vulnerable version stays put | [[Concept-Supply-Chain-Discipline]] |
+| A lockfile can keep an **optional peer** that a fresh install would never add (`@tobilu/qmd`, and with it unpatched `braces`). A `-` override only loosens the range to `'*'`, and remove/re-add re-resolves the parent's whole subtree | [[Concept-Supply-Chain-Discipline]] |
 | An advisory override is a one-time **nudge**; once the lockfile holds the patched version it is inert, and leaving it behind can later hold that dependency *back* | [[Concept-Supply-Chain-Discipline]] |
 | A **convergence** override (`"pkg@": <exact version>`) takes one exact version per key, so it cannot move two major lines of the same package at once — use a selector override per line | [[Concept-Supply-Chain-Discipline]] |
 | `pnpm audit` hits the **live** advisory database, so an untouched commit can go red between two runs — news, not a regression you caused | [[Concept-Supply-Chain-Discipline]] |
