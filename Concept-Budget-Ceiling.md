@@ -1,14 +1,14 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-01
+updated: 2026-10-03
 verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/memory/memoryAdapter.ts
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
 -->
 
 # Budget Ceiling
@@ -100,6 +100,14 @@ checkpoint has a **4,096-token minimum**, and our system prompt is only about
 combined with the tool definitions is unverified. Until someone checks, this is
 an *unproven* saving rather than an unexploited one. Tracked as issue **#49**.
 See [[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
+
+Rate cards price one service at a time. [[Source-AWS-Pricing-Calculator]]
+prices a whole stack, and is how the as-built architecture will be checked
+against a month of measured spend. The public calculator excludes Free Tier, so
+it prices **gross**. That is the right basis for a credit-funded account, whose
+real cost is invisible net of credits. It is an estimate, not a quote: any
+service left out of it, such as log storage or data transfer, is simply missing
+from the total.
 
 ### The per-session cap is currently advisory, not enforced
 
