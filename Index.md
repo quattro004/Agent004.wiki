@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-01
+updated: 2026-10-04
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -96,6 +96,7 @@ reading the original, while keeping a citable link back.
 - [[Source-Image-Prompts]]
 - [[Source-LLM-Wiki-Plan]]
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
+- [[Source-AGENTS-md]] — the open `AGENTS.md` format: build commands belong in it; Copilot CLI reads it only at the git root and cwd
 - [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
 - [[Source-Strands-Harness-SDK-Docs]] — current `@strands-agents/sdk` docs, checked against the 1.19.0 typings; corrects the stale "hooks are observational" claim and the `limits` option names
 - [[Source-Strands-Harness-Docs]] — the pre-assembled `@strands-agents/harness` (0.1.x): every default and its bearing on the constitution; **not used**, open for the architecture review

@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
-verified: 2026-09-27
+updated: 2026-10-04
+verified: 2026-10-04
 sources:
   - docs/iterating-with-speckit-guidance.md@3de6dca
   - .github/agents/speckit.clarify.agent.md
@@ -30,6 +30,9 @@ accumulated edits.
 Knowing each command's blast radius is the whole game.
 
 ## Command scope — verified against v1.0.12
+
+Still current at v1.1.0: that upgrade changed no `.github/agents/*.agent.md`
+definition (see [[Decision-Spec-Kit-Upgrade]]).
 
 | Command | Reads | Writes | Safe to re-run? |
 | --- | --- | --- | --- |

@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
+updated: 2026-10-04
 verified: 2026-09-30
 sources:
   - https://gist.github.com/karpathy/442a6bf555914893e9891c11519de94f
@@ -43,7 +43,7 @@ chronological **log**.
 | Ingest / query / lint | The workflows section of [[Wiki-Conventions]] |
 | Content-oriented index | [[Index]] |
 | Chronological append-only log | [[Log]] |
-| Schema in the agent steering file | `AGENTS.md` and `.github/copilot-instructions.md` |
+| Schema in the agent steering file | `AGENTS.md` and `.github/copilot-instructions.md`. The format itself is described on [[Source-AGENTS-md]] |
 | "Just a git repo of markdown" | The wiki repo, plus a gitignored local clone |
 
 ## What we changed, and why

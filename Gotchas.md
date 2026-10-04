@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-02
-verified: 2026-10-02
+updated: 2026-10-04
+verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -57,6 +57,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Spec Kit hashes its managed `.ps1` as **LF**; `.gitattributes` needs an `eol=lf` exception or every script falsely reports as modified | [[Decision-Spec-Kit-Upgrade]] |
 | Upgrade Spec Kit with `specify integration upgrade`, never `init --here --force` — upstream calls `--force` an escape hatch | [[Decision-Spec-Kit-Upgrade]] |
 | Spec Kit **extensions** get no per-file hashing — `extension update` deletes and reinstalls, so local patches vanish without a diff | [[Decision-Spec-Kit-Upgrade]] |
+| On Windows, `specify self upgrade` cannot replace its own running `Scripts\` ("Access is denied"). Never delete that directory by hand — that breaks the launcher (`uv trampoline failed to canonicalize script path`). Run `uv tool install --force` from the shell | [[Decision-Spec-Kit-Upgrade]] |
+| A Spec Kit upgrade on Windows can leave `.github/agents/speckit.git.*` as CRLF — shown as modified with an empty `git diff`. `git checkout --` them; never commit or reformat | [[Decision-Spec-Kit-Upgrade]] |
 
 ## Specs, process and infrastructure
 

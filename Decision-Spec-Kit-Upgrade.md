@@ -2,7 +2,7 @@
 type: decision
 status: current
 updated: 2026-10-04
-verified: 2026-09-28
+verified: 2026-10-04
 sources:
   - AGENTS.md
   - .gitattributes
@@ -10,6 +10,8 @@ sources:
   - https://github.com/quattro004/Agent004/pull/23
   - https://github.com/github/spec-kit/releases/tag/v1.0.13
   - https://github.com/github/spec-kit/blob/v1.1.0/extensions/github/README.md
+  - https://github.com/github/spec-kit/releases/tag/v1.1.0
+  - .specify/integrations/speckit.manifest.json
 related: [Decision-Wiki-As-Knowledge-Base, Wiki-Conventions, Source-LLM-Wiki-Plan, Concept-Supply-Chain-Discipline, Guide-Validation-Gate, Guide-Spec-Kit-Iteration, Gotchas]
 -->
 
@@ -41,7 +43,9 @@ specify extension update
 ```
 
 `specify self upgrade` does not exist on the old baseline — it was added in
-`v0.7.5` — so the CLI itself had to be reinstalled by hand.
+`v0.7.5` — so the CLI itself had to be reinstalled by hand. On Windows, keep
+reinstalling by hand even now that it exists; see
+[Never `specify self upgrade` on Windows](#never-specify-self-upgrade-on-windows).
 
 ### Corrections to the deferred record
 
@@ -174,5 +178,47 @@ Upgraded and merged 2026-09-26 in
 `pnpm run validate` (green — 45 test files, 424 tests) and by
 `specify integration status` (`OK`, 0 modified, re-checked after commit and
 checkout). See [[Guide-Validation-Gate]].
+
+### v1.1.0 — 2026-10-04
+
+Upgraded `1.0.12 → 1.1.0` along the same manifest-aware path.
+`specify integration status` reported `OK` with 0 modified files both before
+and after, and `pnpm run validate` stayed green. The `git` extension was
+already current at `1.0.1`.
+
+What changed in the repo: version metadata in `.specify/*.json`, and two
+integration-managed scripts. `create-new-feature.ps1` now keeps Unicode letters
+in generated branch names and truncates by UTF-8 bytes. `common.ps1` honors a
+`SPECKIT_PYTHON_EXECUTABLE` override. **No `.github/agents/*.agent.md`
+definition changed**, so the command-scope table in
+[[Guide-Spec-Kit-Iteration]] still holds.
+
+### Never `specify self upgrade` on Windows
+
+Running `specify self upgrade` on 2026-10-04 failed with
+`failed to remove directory …\uv\tools\specify-cli\Scripts: Access is denied
+(os error 5)`. The command runs `uv tool install --force` from **inside** the
+running `specify.exe`, and Windows will not let a process delete the
+executable it is running from.
+
+Deleting that `Scripts\` directory by hand made it worse: the uv launcher in
+`~\.local\bin` then pointed at a virtual environment that no longer existed, and
+every `specify` call failed with `uv trampoline failed to canonicalize script
+path`. The fix for both is to run the reinstall from the shell rather than from
+`specify`:
+
+```sh
+uv tool install specify-cli --force --from git+https://github.com/github/spec-kit.git@<tag>
+```
+
+### The upgrade rewrites some agent files as CRLF
+
+On Windows the v1.1.0 upgrade rewrote the git extension's
+`.github/agents/speckit.git.*.agent.md` files with **CRLF** line endings. Git
+stores them as LF (`* text=auto eol=lf`), so they show as modified while
+`git diff` shows nothing. Restore them with `git checkout -- .github/agents/`;
+`integration status` stays `OK` afterwards. Do not commit them, and do not let
+Prettier "fix" them — `.github/agents/` is deliberately in `.prettierignore`
+because Spec Kit owns it.
 
 See also: [[Gotchas]], [[Wiki-Conventions]], [[Guide-Spec-Kit-Iteration]], [[Log]].
