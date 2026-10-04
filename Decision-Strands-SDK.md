@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-01
+updated: 2026-10-04
 verified: 2026-10-01
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -9,7 +9,8 @@ sources:
   - docs/infra-plan.md
   - https://strandsagents.com/docs/user-guide/sdk/
   - https://strandsagents.com/docs/user-guide/harness/
-related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs]
+  - https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/strands-agents.html
+related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents]
 -->
 
 # Decision: Strands SDK
@@ -25,6 +26,11 @@ tokens, and testable post-processing for the persona described by
 TypeScript SDK instead of switching the agent to Python or manually assembling a
 Bedrock orchestration layer. That keeps shared types and tooling aligned across
 the repo.
+
+AWS's broader framework overview and its linked TypeScript quickstart are
+summarized in [[Source-AWS-Prescriptive-Guidance-Strands-Agents]]. They describe
+available options, not a change to this SDK decision or evidence that Max Height
+uses every listed capability.
 
 ## Decision
 

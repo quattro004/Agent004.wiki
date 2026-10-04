@@ -1,11 +1,12 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
+updated: 2026-10-04
 verified: 2026-09-26
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Budget-Ceiling, Concept-IP-And-Legal-Posture]
+  - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
+related: [Source-Constitution, Concept-Budget-Ceiling, Concept-IP-And-Legal-Posture, Component-Agent-Runtime, Source-AWS-Prescriptive-Guidance-Strands-Agents]
 -->
 
 # Credential Hygiene
@@ -49,6 +50,10 @@ For code and docs:
 - Do not add examples that normalize storing AWS credentials on disk.
 - Do not broaden IAM permissions for convenience without documenting why.
 - Do not hide credential failures behind silent fallbacks.
+- Treat each Strands tool as code running with the host process's permissions.
+  Audit its filesystem, network, and shell behavior before attaching it to an
+  agent. See [[Component-Agent-Runtime]] and
+  [[Source-Strands-Harness-SDK-Docs]].
 
 ## Practical handling rules
 

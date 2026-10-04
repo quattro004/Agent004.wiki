@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-01
+updated: 2026-10-04
 verified: 2026-10-01
 sources:
   - packages/agent/src/index.ts
@@ -20,9 +20,10 @@ sources:
   - packages/agent/src/tools/newsTool.ts
   - packages/agent/src/tools/weatherTool.ts
   - packages/agent/src/tools/webSearchTool.ts
+  - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AgentCore-Web-Search-Tool]
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AgentCore-Web-Search-Tool]
 -->
 
 # Component Agent Runtime
@@ -140,3 +141,4 @@ Memory extraction is pattern-based. It can extract:
 - Native invocation limits (`limits: { turns, outputTokens, totalTokens }` on `agent.invoke`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement. (Until 2026-10-01 this page named them `maxTurns` / `maxTotalTokens` / `maxOutputTokens`, which do not exist in 1.19.0.)
 - Even the 50-turn/20k-token/30-minute application limits only bind a cooperative client: `/invocations` trusts a caller-supplied `sessionId`, and omitting it creates a fresh budget each turn. The endpoint is not authenticated. #55 owns a binding cap; see [[Concept-Budget-Ceiling]].
 - `webSearchTool.ts` calls **Google Custom Search** with `SEARCH_API_KEY` and `SEARCH_ENGINE_ID`. AgentCore now offers a managed, MCP-native alternative whose queries never leave AWS — but at $7.00/1,000 queries it is far more expensive than the CSE free tier. See [[Source-AgentCore-Web-Search-Tool]].
+- **Tool callbacks execute with the runtime process's permissions.** This runtime uses custom news, weather, and web-search callbacks that make outbound HTTP requests and read API-key variables from the environment; it does not register the quickstart's file editor or shell tools. Audit a new tool's filesystem, network, and shell behavior and keep credentials and IAM scope tight. See [[Concept-Credential-Hygiene]] and [[Source-AWS-Prescriptive-Guidance-Strands-Agents]].

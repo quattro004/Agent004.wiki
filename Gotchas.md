@@ -138,7 +138,8 @@ obvious assumption is wrong.
 | A Strands harness **patch** can add a default-on built-in tool or plugin, so a version pin does not freeze capability — only explicit `builtinTools` / `builtinPlugins` lists do | [[Source-Strands-Harness-Docs]] |
 | Strands session managers are **single-writer**: two agents on one session id overwrite each other's turns silently, with no error from either call | [[Source-Strands-Harness-Docs]] |
 | Strands prompt caching with `strategy: 'auto'` **silently skips** an application inference profile ARN; it needs `strategy: 'anthropic'` | [[Source-Strands-Harness-SDK-Docs]] |
-| The Strands TypeScript quickstart tells you to install its MCP server with `uvx` — a stdio server, which our MCP policy forbids | [[Guide-MCP-Servers]] |
+| The AWS Prescriptive Guidance page links an old TypeScript quickstart path that returned 404 on 2026-10-04; the current SDK page is under `/sdk/quickstart/typescript/index.md` | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]] |
+| The Strands TypeScript quickstart's optional coding-assistant MCP server uses `uvx`/stdio; this is not a runtime dependency and differs from the repo's current HTTP-only MCP config rule | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]], [[Guide-MCP-Servers]] |
 | AgentCore Runtime **v2 costs more than v1** (+42% CPU, +79% memory); the choice was made without pricing it | [[Source-AgentCore-Pricing]] |
 
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].
