@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-01
-verified: 2026-10-01
+updated: 2026-10-04
+verified: 2026-10-04
 sources:
   - https://strandsagents.com/docs/user-guide/sdk/
   - https://strandsagents.com/docs/user-guide/sdk/agents/hooks/
@@ -273,15 +273,13 @@ The hook catalog also exposes streaming events — `ModelStreamUpdateEvent`,
 `ContentBlockEvent`, `ModelMessageEvent`, `ToolStreamUpdateEvent` — that an
 SSE handler would map to client events if live streaming lands (#45).
 
-## Setup guidance we must not follow
+## Optional MCP setup
 
-The TypeScript quickstart recommends installing the Strands documentation MCP
-server via `uvx strands-agents-mcp-server` — a **stdio** server shelled out
-through `uv`.
-
-Our MCP policy forbids exactly this: every entry must be a plain HTTP endpoint,
-so that no contributor needs a new package manager to onboard. See
-[[Guide-MCP-Servers]] and constitution P11. Recorded in [[Gotchas]].
+The TypeScript quickstart's `uvx strands-agents-mcp-server` is an optional
+coding-assistant MCP server using stdio, not a Strands runtime dependency. Keep
+it out of repo-shared configs, which remain HTTP-only. Personal/session use is
+allowed after the dependency, permission, credential, data-sharing, and cost
+review in [[Guide-MCP-Servers]] and constitution P11. Recorded in [[Gotchas]].
 
 The quickstart's quickest credential path is a Bedrock API key in
 `AWS_BEARER_TOKEN_BEDROCK`. That is a long-lived bearer secret, so it needs a

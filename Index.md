@@ -100,6 +100,7 @@ reading the original, while keeping a citable link back.
 - [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
 - [[Source-Strands-Harness-SDK-Docs]] — current `@strands-agents/sdk` docs, checked against the 1.19.0 typings; corrects the stale "hooks are observational" claim and the `limits` option names
 - [[Source-AWS-Prescriptive-Guidance-Strands-Agents]] — AWS's framework overview, current TypeScript quickstart, and qualifications on provider, multi-agent, and tool claims
+- [[Source-AWS-Open-Protocols-Strands-Agents-SDK]] — AWS's protocol map for MCP, A2A, AG-UI, and x402, with Python-example and pinned TypeScript SDK qualifications; **no adoption**
 - [[Source-Strands-Harness-Docs]] — the pre-assembled `@strands-agents/harness` (0.1.x): every default and its bearing on the constitution; **not used**, open for the architecture review
 - [[Source-AgentCore-Platform-2026]] — the expanded AgentCore service catalog
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]

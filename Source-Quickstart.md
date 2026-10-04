@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-04
+verified: 2026-10-04
 sources:
   - specs/001-max-height-ai-character/quickstart.md
   - package.json
@@ -67,7 +67,7 @@ deployed. See [[Guide-Deployment]] and [[Decision-AgentCore-Runtime-V2]].
 
 ## MCP notes
 
-`.mcp.json` is for AI coding assistants only and is not needed to build, test, or deploy. VS Code reads `.vscode/mcp.json`; both files must stay in parity, with different top-level keys. Entries must be plain HTTP endpoints, not local package-manager-launched stdio servers. This is enforced by `packages/infra/test/mcp-config.test.ts`. See [[Guide-MCP-Servers]] and [[Concept-Credential-Hygiene]].
+`.mcp.json` is for AI coding assistants only and is not needed to build, test, or deploy. VS Code reads `.vscode/mcp.json`; both checked-in files must stay in parity, with different top-level keys. Entries in these repo-shared configs must be plain HTTP endpoints, not local package-manager-launched stdio servers. This is enforced by `packages/infra/test/mcp-config.test.ts`; it does not prohibit separate personal or session-scoped stdio configs. See [[Guide-MCP-Servers]] and [[Concept-Credential-Hygiene]].
 
 ## Troubleshooting highlights
 

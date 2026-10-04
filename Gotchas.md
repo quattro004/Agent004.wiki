@@ -74,7 +74,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A guard test (asserting on config, deps or toolchain rather than behavior) needs **all four** conditions in `AGENTS.md` § *When a guard test earns its keep* — two have now been written and deleted in review. The one most often missed: if `tsc`, ESLint, the build or the package manager already catches the mistake, the guard is redundant | [[Log]] entries 25 and 28 |
 | A graduated CDK module's own README is not a reliable inventory — the AgentCore alpha README still calls `Policy` experimental after it shipped in stable, and lists `Observability` as a construct when it is a submodule of helper functions. Check with `typeof` on a real import | [[Decision-AgentCore-Runtime-V2]] |
 | MCP config lives in **two** files that must stay in parity, with different top-level keys | [[Guide-MCP-Servers]] |
-| MCP entries must be plain HTTP endpoints — no `stdio` servers shelling out to `uvx`/`npx` | [[Guide-MCP-Servers]] |
+| Repo-shared MCP entries must be plain HTTP; personal/session `stdio` servers are outside that rule | [[Guide-MCP-Servers]] |
 | `.specify/extensions.yml` is **generated** from each extension's own `extension.yml` — hand-edits look applied but any `extension update` regenerates the file and restores them. Disable hooks in the extension's own config instead | [[Decision-Spec-Kit-Upgrade]] |
 | Spec Kit hooks are **pull-based** — a `before_x`/`after_x` stanza is read by `speckit.x` itself, so a hook for a removed command goes inert rather than failing, and nothing announces it | [[Decision-Spec-Kit-Upgrade]] |
 | `.specify/extension-catalogs.yml` **replaces** Spec Kit's built-in catalog stack rather than adding to it — listing only the community catalog silently drops the default one, orphaning every bundled extension from `extension update` | [[Decision-Spec-Kit-Upgrade]] |
@@ -139,7 +139,8 @@ obvious assumption is wrong.
 | Strands session managers are **single-writer**: two agents on one session id overwrite each other's turns silently, with no error from either call | [[Source-Strands-Harness-Docs]] |
 | Strands prompt caching with `strategy: 'auto'` **silently skips** an application inference profile ARN; it needs `strategy: 'anthropic'` | [[Source-Strands-Harness-SDK-Docs]] |
 | The AWS Prescriptive Guidance page links an old TypeScript quickstart path that returned 404 on 2026-10-04; the current SDK page is under `/sdk/quickstart/typescript/index.md` | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]] |
-| The Strands TypeScript quickstart's optional coding-assistant MCP server uses `uvx`/stdio; this is not a runtime dependency and differs from the repo's current HTTP-only MCP config rule | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]], [[Guide-MCP-Servers]] |
+| The Strands TypeScript quickstart's optional coding-assistant MCP server uses `uvx`/stdio; it is not a runtime dependency or a repo-shared config entry | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]], [[Guide-MCP-Servers]] |
+| The AWS open-protocols article's runnable examples are Python; verify protocol APIs against the pinned TypeScript SDK and project code before assuming they are integrated | [[Source-AWS-Open-Protocols-Strands-Agents-SDK]] |
 | AgentCore Runtime **v2 costs more than v1** (+42% CPU, +79% memory); the choice was made without pricing it | [[Source-AgentCore-Pricing]] |
 
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].

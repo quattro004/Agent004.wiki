@@ -2,9 +2,10 @@
 type: component
 status: current
 updated: 2026-10-04
-verified: 2026-10-01
+verified: 2026-10-04
 sources:
   - packages/agent/src/index.ts
+  - packages/agent/package.json
   - packages/agent/src/bedrock/warmup.ts
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/handlers/reEngagement.ts
@@ -23,7 +24,7 @@ sources:
   - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AgentCore-Web-Search-Tool]
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool]
 -->
 
 # Component Agent Runtime
@@ -111,6 +112,18 @@ no incremental model tokens and the first-token span ends after the full
 invocation. #45 owns the streaming change, not this documentation update.
 `checkPersonality()` and `injectStutters()` are not called on the response;
 #42 owns the processing decision.
+
+## Protocol integration status
+
+The pinned TypeScript SDK exposes `McpClient` and the experimental A2A
+`A2AAgent`/`A2AServer` APIs, but `createMaxHeightAgent()` currently registers
+only the three local tools `newsTool`, `weatherTool`, and `webSearchTool`.
+There is no MCP or A2A integration in this runtime. The browser contract remains
+the custom WebSocket frames in [[Contract-WebSocket-API]]; the current HTTP/SSE
+agent path is not an AG-UI integration. None of these protocols, including
+x402 payments, is adopted. See
+[[Source-AWS-Open-Protocols-Strands-Agents-SDK]] for the protocol map and
+version-specific qualifications.
 
 ## Memory behavior
 

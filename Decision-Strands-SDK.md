@@ -10,7 +10,8 @@ sources:
   - https://strandsagents.com/docs/user-guide/sdk/
   - https://strandsagents.com/docs/user-guide/harness/
   - https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/strands-agents.html
-related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents]
+  - https://aws.amazon.com/blogs/opensource/open-protocols-with-the-strands-agents-sdk/
+related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK]
 -->
 
 # Decision: Strands SDK
@@ -31,6 +32,11 @@ AWS's broader framework overview and its linked TypeScript quickstart are
 summarized in [[Source-AWS-Prescriptive-Guidance-Strands-Agents]]. They describe
 available options, not a change to this SDK decision or evidence that Max Height
 uses every listed capability.
+
+AWS's open-protocols article gives a separate map of MCP, A2A, AG-UI, and x402.
+It is architecture context, not an adoption decision; its Python examples and
+the pinned TypeScript SDK's verified protocol surface are distinguished in
+[[Source-AWS-Open-Protocols-Strands-Agents-SDK]].
 
 ## Decision
 

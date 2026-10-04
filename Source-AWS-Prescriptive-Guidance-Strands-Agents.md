@@ -11,7 +11,7 @@ sources:
   - https://strandsagents.com/docs/user-guide/sdk/model-providers/index.md
   - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
   - https://strandsagents.com/docs/user-guide/sdk/tools/vended-tools/index.md
-related: [Decision-Strands-SDK, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Component-Agent-Runtime, Concept-Credential-Hygiene, Guide-MCP-Servers, Index]
+related: [Decision-Strands-SDK, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Open-Protocols-Strands-Agents-SDK, Component-Agent-Runtime, Concept-Credential-Hygiene, Guide-MCP-Servers, Index]
 -->
 
 # Source: AWS Prescriptive Guidance - Strands Agents
@@ -79,8 +79,9 @@ The linked SDK docs add three useful qualifications:
 
 The quickstart's MCP section is for optional **coding-assistant** documentation
 access. Its `uvx`/stdio server is not required to run a Strands agent. The
-repository's current MCP configuration policy is documented in
-[[Guide-MCP-Servers]].
+HTTP-only rule in [[Guide-MCP-Servers]] applies to the repo-shared config files;
+it does not prohibit a contributor from using a personal or session-scoped
+server outside those files.
 
 ## Relevance to Max Height
 
