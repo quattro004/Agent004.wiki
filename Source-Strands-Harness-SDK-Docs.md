@@ -24,9 +24,11 @@ related: [Decision-Strands-SDK, Component-Agent-Runtime, Concept-Budget-Ceiling,
 The current documentation for `@strands-agents/sdk`, the package
 [[Component-Agent-Runtime]] is built on. Read on 2026-09-29 against our pinned
 **1.19.0**, and re-checked on 2026-10-01 against the same pages **and the
-1.19.0 type declarations**. 1.19.0 (2026-09-22) is still the latest release, so
-the 2026-10-01 corrections are errors in this record, not version drift. The
-pre-assembled product layered on top is [[Source-Strands-Harness-Docs]].
+1.19.0 type declarations**. 1.19.0 (2026-09-22) was still the latest release
+then, so the 2026-10-01 corrections are errors in this record, not version
+drift. **1.20.0 followed on 2026-10-08.** This page has not been re-read
+against it, and the pin is still 1.19.0. The pre-assembled product layered on
+top is [[Source-Strands-Harness-Docs]].
 
 This page records what the docs say **now**, emphasising where they contradict
 what [[Decision-Strands-SDK]] was written against at 1.4.0 and 1.15.0; several
