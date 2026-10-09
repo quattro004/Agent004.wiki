@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
+updated: 2026-10-09
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/blogs/aws/introducing-amazon-nova-sonic-human-like-voice-conversations-for-generative-ai-applications/
@@ -11,13 +11,17 @@ sources:
   - https://aws.amazon.com/nova/pricing/
   - https://aws.amazon.com/blogs/machine-learning/how-loka-built-a-natural-low-latency-voice-agent-with-amazon-nova-2-sonic/
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html
-related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle]
+  - https://aws.amazon.com/about-aws/whats-new/2026/10/amazon-nova-2.5-Sonic/
+  - https://docs.aws.amazon.com/ai/responsible-ai/nova-2-5-sonic/overview.html
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html
+  - https://strandsagents.com/blog/bidi-agents-now-ga/
+related: [Source-Amazon-Polly, Source-AgentCore-Bidirectional-Streaming, Source-Strands-Bidi-Agents, Decision-Polly-Voice, Component-Speech-Input, Contract-Polly-TTS, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle]
 -->
 
 # Source: Amazon Nova Sonic
 
-AWS documentation and launch material for Amazon Nova Sonic, read 2026-09-29.
-Researched to answer a direct question: **is Nova Sonic a replacement for
+AWS documentation and launch material for Amazon Nova Sonic, read 2026-09-29
+and refreshed 2026-10-09 for Nova 2.5 Sonic. Researched to answer a direct question: **is Nova Sonic a replacement for
 Amazon Polly?** The short answer is no — it is a replacement for something
 larger. The analysis section below is flagged as analysis, not fact, and no
 decision has been taken.
@@ -34,21 +38,23 @@ away: tone, pause, inflection, and the prosody of the speaker. It adapts its
 delivery to the input's own prosody, and handles turn-taking, interruption and
 barge-in natively.
 
-## Two generations
+## Generations
 
-| | Nova Sonic | Nova 2 Sonic |
-| --- | --- | --- |
-| Model ID | `amazon.nova-sonic-v1:0` | `amazon.nova-2-sonic-v1:0` |
-| Announced | April 2025 | GA 2 December 2025 |
-| Context | 300K tokens | 1M tokens |
-| Max output | — | 64K tokens |
-| Regions at launch | `us-east-1` | 4 regions (below) |
-| Lifecycle | **EOL 2026-09-14 — gone** | Active |
+| | Nova Sonic | Nova 2 Sonic | Nova 2.5 Sonic |
+| --- | --- | --- | --- |
+| Model ID | `amazon.nova-sonic-v1:0` | `amazon.nova-2-sonic-v1:0` | *unverified* (below) |
+| Announced | April 2025 | GA 2 December 2025 | GA October 2026 |
+| Context | 300K tokens | 1M tokens | 256K *(announcement only)* |
+| Max output | — | 64K tokens | — |
+| Regions at launch | `us-east-1` | 4 regions (below) | The same 4 |
+| Lifecycle | **EOL 2026-09-14 — gone** | Active | Active, **current** policy |
 
-**There is only one generation to choose from.** Nova Sonic v1 entered Legacy
-on 2026-03-13 and reached **end-of-life on 2026-09-14**. This page originally
+**v1 is gone; two generations remain.** Nova Sonic v1 entered Legacy on
+2026-03-13 and reached **end-of-life on 2026-09-14**. This page originally
 presented it as a live alternative; it is not, and the v1 figures below are
-kept only as history. See [[Source-Bedrock-Model-Lifecycle]].
+kept only as history. See [[Source-Bedrock-Model-Lifecycle]]. When this page
+was first written, Nova 2 Sonic was the only live generation. Nova 2.5 Sonic
+joined it in October 2026 (see below).
 
 Nova 2 Sonic is available in `us-east-1`, `us-west-2`, `eu-north-1`
 (Stockholm) and `ap-northeast-1` (Tokyo), **in-region only** — there is no
@@ -67,6 +73,32 @@ Two in-place updates have shipped since GA, with no API change:
 - **May 2026** — 88% fewer speech hallucinations, 52% less speaker drift, 28%
   fewer critical errors.
 
+## Nova 2.5 Sonic — October 2026
+
+Announced GA by AWS in October 2026 and read on 2026-10-09. It claims improved
+reasoning, instruction following and tool-calling accuracy, plus lower
+latency. AWS's service card calls it a successor offering "the same API
+surface, voices, and language support". That means the event sequence and the
+missing visemes described below still apply. The card also tells customers to
+retest their own use cases rather than assume equivalent results.
+
+- **Same Regions, same price.** The announcement says it is priced the same as
+  Nova 2 Sonic, so the rates and the worked comparison below carry over. Rates
+  were not re-read. The derived 25 tokens/second has not been checked for 2.5.
+- **No model card yet.** The Strands examples use `amazon.nova-2-5-sonic`.
+  On 2026-10-09 neither that ID nor a Bedrock model card for 2.5 could be
+  found. The 256K context comes only from the announcement, and it is a
+  quarter of Nova 2 Sonic's 1M. Its cross-Region inference support and the
+  Bedrock features it supports (Guardrails, CountTokens) are also unknown.
+  Treat all three as unverified until the card appears.
+- **A different lifecycle policy.** It launched after 2026-09-07, so the
+  *current* Bedrock policy governs it, not the legacy one that covers
+  everything else here. That policy allows a **45-day** Legacy period as well
+  as six months, and has no 12-month minimum. Read the card's *Legacy period*
+  before relying on it. See [[Source-Bedrock-Model-Lifecycle]].
+- **Strands `BidiAgent` went GA alongside it**, and it automates the 8-minute
+  reconnect, in Python only. See [[Source-Strands-Bidi-Agents]].
+
 ## How you call it
 
 `InvokeModelWithBidirectionalStream` on `bedrock-runtime`, over HTTP/2. It is a
@@ -76,7 +108,8 @@ same class of API as the one surveyed in
 
 **A connection lasts at most 8 minutes.** Longer conversations require a
 documented session-continuation pattern that opens a fresh connection and
-replays context.
+replays context. Strands' Python `BidiAgent` now does this automatically
+([[Source-Strands-Bidi-Agents]]). A TypeScript caller still has to build it.
 
 ### Output event sequence
 

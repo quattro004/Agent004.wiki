@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-04
+updated: 2026-10-09
 verified: 2026-10-01
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -11,7 +11,8 @@ sources:
   - https://strandsagents.com/docs/user-guide/harness/
   - https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/strands-agents.html
   - https://aws.amazon.com/blogs/opensource/open-protocols-with-the-strands-agents-sdk/
-related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK]
+  - https://strandsagents.com/blog/bidi-agents-now-ga/
+related: [Decision-LLM-Model-Selection, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Supply-Chain-Discipline, Source-Strands-Harness-SDK-Docs, Source-Strands-Harness-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-Strands-Bidi-Agents]
 -->
 
 # Decision: Strands SDK
@@ -128,6 +129,16 @@ releases may add default-on tools. See [[Source-Strands-Harness-Docs]].
 
 **This page does not decide adoption.** It records that the option exists and
 was not considered, so the architecture review weighs it on the evidence.
+
+## Open for the architecture review: real-time voice is Python-only
+
+Strands' speech-to-speech API, `BidiAgent`, went GA on 2026-10-05 **for
+Python only**. The pinned 1.19.0 and the latest 1.20.0 TypeScript releases
+export nothing equivalent. Real-time voice through Strands would therefore
+reopen the *Python Strands SDK* alternative rejected above, as a second agent
+runtime. The TypeScript route skips Strands entirely and calls Bedrock's
+bidirectional stream directly. See [[Source-Strands-Bidi-Agents]]. Nothing is
+decided here.
 
 ## Status/verification
 

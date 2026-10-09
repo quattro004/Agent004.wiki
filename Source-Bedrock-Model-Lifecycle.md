@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
+updated: 2026-10-09
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html
@@ -34,10 +34,24 @@ depends on when the model launched:
 | Before 2026-09-07 | [Model lifecycle (Legacy)](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html) |
 | On or after 2026-09-07 | [Model lifecycle](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle.html) |
 
-Every model this project uses or has considered — Claude Haiku 4.5, Nova 2
-Lite, Nova 2 Sonic — launched **before** that date, so the **legacy policy is
-the one that governs us**. Reading the newer page by mistake is easy: it is the
-one search engines return, and it is the one titled simply "Model lifecycle".
+Every model this project **uses** — Claude Haiku 4.5, and Nova 2 Lite and
+Nova 2 Sonic among those considered — launched **before** that date, so the
+**legacy policy is the one that governs us**. Reading the newer page by mistake
+is easy: it is the one search engines return, and it is the one titled simply
+"Model lifecycle".
+
+**The first exception is Nova 2.5 Sonic** (GA October 2026; see
+[[Source-Nova-Sonic]]). It falls under the *current* policy. Read 2026-10-09,
+that policy differs in three ways:
+
+- It has **two Legacy periods, 6 months or 45 days**, and the card says which
+  one applies. Most models get six months.
+- It does **not** carry the legacy policy's at-least-12-months-on-Bedrock
+  guarantee.
+- It does not mention *public extended access* or the price rise below.
+
+No Nova 2.5 Sonic model card existed on 2026-10-09, so its Legacy period is
+unknown.
 
 The two differ in a way that matters (see *Public extended access* below).
 
@@ -134,3 +148,5 @@ All three are Active.
   price rise), not 6 (to removal).
 - Re-read the *legacy* policy, not the current one, for anything launched
   before 2026-09-07.
+- For anything launched on or after it, read the model card's **Legacy
+  period**: 45 days of notice is a different planning horizon from six months.

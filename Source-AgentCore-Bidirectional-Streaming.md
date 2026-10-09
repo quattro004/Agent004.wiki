@@ -1,13 +1,13 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-27
+updated: 2026-10-09
 verified: 2026-09-27
 sources:
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-bidirectional-streaming.html
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-websocket.html
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-webrtc.html
-related: [Contract-WebSocket-API, Component-WebSocket-Transport, Decision-AgentCore-Runtime-V2, Source-Audio-Plan, Concept-Budget-Ceiling, Gotchas]
+related: [Contract-WebSocket-API, Component-WebSocket-Transport, Decision-AgentCore-Runtime-V2, Source-Audio-Plan, Concept-Budget-Ceiling, Gotchas, Source-Strands-Bidi-Agents]
 -->
 
 # Source: AgentCore Bidirectional Streaming
@@ -138,6 +138,10 @@ decorator, `AgentCoreRuntimeClient`) is **Python**. `packages/agent` is
 TypeScript on Node. The service contract is language-agnostic — serve `/ws` on
 8080, implement `/ping` — so a Node agent can comply, but none of the
 convenience wrappers or the Nova Sonic and `BidiAgent` samples come for free.
+
+That held through GA. Strands' `BidiAgent` went GA on 2026-10-05 as a **Python
+only** API. On 2026-10-09, `@strands-agents/sdk` 1.20.0 exported nothing
+equivalent; see [[Source-Strands-Bidi-Agents]].
 
 Also note `/ws` shares port 8080 with `/ping`, which is the port the V2
 snapshot-safety work already governs: the listener must not accept connections

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-04
+updated: 2026-10-09
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -87,6 +87,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Connecting the browser straight to AgentCore means the **platform** owns the close code (`1008`/`1009`/`1011`) — our custom `4000`–`4500` codes cannot be delivered | [[Contract-WebSocket-API]] |
 | AgentCore WebRTC requires VPC network mode **plus** a TURN relay — standing infrastructure a $10/month ceiling cannot absorb | [[Source-AgentCore-Bidirectional-Streaming]] |
 | The `bedrock_agentcore` SDK and every bidirectional-streaming sample is **Python**; `packages/agent` is Node, so the wrappers do not apply | [[Source-AgentCore-Bidirectional-Streaming]] |
+| Strands' **`BidiAgent` went GA Python-only**, and the GA post never says so. `@strands-agents/sdk` 1.20.0 exports no Bidi or realtime API, so voice through Strands means a Python service. Pre-GA AWS samples also use an older class name (`BidiNovaSonicModel`) | [[Source-Strands-Bidi-Agents]] |
 | Polly bills **Speech Marks per character at the same rate as speech**, so our dual audio-plus-viseme call charges every reply twice — the spec's $0.80 worst case is really $1.60 | [[Decision-Polly-Voice]] |
 | Polly's **Neural free tier lasts 12 months**, not forever (Standard's 5M/month has no limit; Neural's 1M/month does). A $0 voice bill requires account eligibility **and** remaining allowance; neither was checked here | [[Source-Amazon-Polly]] |
 | Nova Sonic is **not** a drop-in Polly swap: it is speech-to-speech, so it also replaces speech input and the text model, it emits **no visemes**, and Bedrock supports **no Guardrails and no CountTokens** for it | [[Source-Nova-Sonic]] |
@@ -98,6 +99,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A model card's **"EOL no sooner than"** date is a **floor, not a schedule** — a model can pass it and stay Active for months. Nova Lite v1 passed its floor ten months ago and is still Active. Check the `modelLifecycle` field instead, and remember Legacy is a **≥6-month notice period that runs before EOL**, not after | [[Source-Bedrock-Model-Lifecycle]] |
 | A **Legacy** model does not just get removed — it gets **more expensive**. After ~3 months in Legacy it enters *public extended access*, where the provider may raise the rate on a workload nobody changed. The clock that matters is **3 months, not 6** | [[Source-Bedrock-Model-Lifecycle]] |
 | Bedrock has **two** lifecycle policies split at **2026-09-07**, and the one titled simply "Model lifecycle" is the wrong one for every model we use. Only the *legacy* policy mentions the price rise above | [[Source-Bedrock-Model-Lifecycle]] |
+| Models launched **on or after 2026-09-07**, Nova 2.5 Sonic first among ours, fall under the *current* policy. It allows a **45-day** Legacy period instead of six months and drops the 12-month minimum. Read the card's *Legacy period*, not just the floor date | [[Source-Bedrock-Model-Lifecycle]] |
 | A provider's own pricing page is **not** a proxy for Bedrock's. Anthropic publishes Haiku 4.5 cache reads at $0.10/1M; Bedrock charges **$0.20 in `us-west-2`** — the single cell that differs between Regions across the whole Anthropic table | [[Decision-LLM-Model-Selection]] |
 | Prompt caching needs **4,096 tokens minimum per checkpoint**, and our system prompt alone is only ~2,990; combined prompt/tools size is unverified, so the saving is **unproven**, not automatically reachable | [[Decision-LLM-Model-Selection]] |
 | Claude bills **through AWS Marketplace**, so it appears in Cost Explorer under the provider, **not** under Amazon Bedrock. Account-wide budgets still catch it; a spend investigation filtered on "Bedrock" does not | [[Concept-Budget-Ceiling]] |
