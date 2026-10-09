@@ -109,5 +109,6 @@ reading the original, while keeping a citable link back.
 - [[Source-Amazon-Polly]] — the TTS service we use: engines, real rates, the **free-tier expiry**, speech marks
 - [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted. Nova 2.5 Sonic (October 2026) is the same price, but has **no model card yet** and falls under the newer lifecycle policy
 - [[Source-Strands-Bidi-Agents]] — Strands' speech-to-speech `BidiAgent`, GA 2026-10-05: automates the 8-minute reconnect, echo cancellation and voice telemetry, but is **Python only**. The TypeScript SDK has none of it; **not adopted**
+- [[Source-Strands-Decider]] — a 2B **decision model** that scores options instead of generating text, from Strands Labs (October 2026). It reopens P5's live-judge question and is pitched for guardrails. The latency headline is GPU-only: about **1.6 s** on CPU. Python client only; **not adopted**
 - [[Source-Amazon-Nova-Lite]] — Amazon's own cheap text model; 3.3x cheaper than Haiku with built-in web grounding, **not yet evaluated**
 - [[Source-Bedrock-Model-Lifecycle]] — Active/Legacy/EOL, why "EOL no sooner than" is a floor, and how a Legacy model **gets more expensive**

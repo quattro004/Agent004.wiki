@@ -1,11 +1,11 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-10-09
+verified: 2026-10-09
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability]
+related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability, Source-Strands-Decider]
 -->
 
 # Personality Gate
@@ -39,6 +39,14 @@ For implementation work, this means:
 The ban on a real-time judge is both a cost and reliability rule. A second LLM
 call per response would add latency, double part of the inference cost, and
 create feedback-loop hazards where the judge influences what it judges.
+
+**Small decision models do not answer the question, only reopen it.** A model
+like [[Source-Strands-Decider]] scores options in one forward pass instead of
+generating text. That weakens the cost and latency arguments, though only on a
+GPU. It leaves the feedback-loop hazard intact: its `Guide` verdict is written
+back into the model's turn. P5 does not say whether such a model is an "LLM",
+or whether a tool-argument check counts as scoring "live outputs". Treat both
+as constitution questions, settled by amendment or a spec, not in code.
 
 Use [[Concept-Testing-And-TDD]] for the code-level discipline around behavior
 changes. Use [[Concept-Observability]] when a personality failure must be traced

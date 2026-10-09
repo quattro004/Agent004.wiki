@@ -1,11 +1,11 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-30
-verified: 2026-09-30
+updated: 2026-10-09
+verified: 2026-10-09
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Graceful-Degradation]
+related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Graceful-Degradation, Source-Strands-Decider]
 -->
 
 # Cloud-Only Inference
@@ -45,6 +45,14 @@ unapproved local model.
 For implementation work, treat "can we just run this in the browser?" as a
 constitution question, not an engineering shortcut. The answer is no unless the
 constitution is amended.
+
+**Open question: developer tooling.** P1 says "all LLM inference" and does not
+distinguish between the product and the tools around it. Running a small local
+model to pre-screen offline evaluation runs is one example, as with
+[[Source-Strands-Decider]]. Offline evaluation is the use P5 permits, but it is
+still inference outside AWS, so ask before assuming it is allowed. A model
+hosted server-side on AWS satisfies P1, but it is new compute. That makes it a
+cost-model change and a Spec Kit trigger.
 
 ## Code review checklist
 

@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-04
+updated: 2026-10-09
 verified: 2026-10-04
 sources:
   - https://strandsagents.com/docs/user-guide/sdk/
@@ -262,7 +262,7 @@ listed from its `package.json` `exports`, for the architecture review:
 | Area | Subpaths under `@strands-agents/sdk/` |
 | --- | --- |
 | Plugins | `vended-plugins/skills`, `context-offloader`, `context-injector`, `goal` |
-| Interventions | `vended-interventions/hitl`, `steering`, `cedar` |
+| Interventions | `vended-interventions/hitl`, `steering`, `cedar`. The core API (`InterventionHandler`, `InterventionActions`) is exported from the root, but the action *types* are not. See [[Source-Strands-Decider]] |
 | Tools | `vended-tools/` `shell`, `bash`, `file-editor`, `http-request`, `web-fetch`, `notebook`, `sleep`, `handoff-to-user` |
 | Memory stores | `vended-memory-stores/bedrock-knowledge-base`, `file-memory-store` |
 | Storage and search | `storage`, `session/s3-storage`, `storage/search/bm25`, `storage/search/qmd` |
