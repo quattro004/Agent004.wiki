@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-09
+updated: 2026-10-11
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -81,6 +81,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `speckit.plan` destructively regenerates an existing feature's artifacts | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.checklist` is **not** read-only — it creates or appends to `checklists/<name>.md` | [[Guide-Spec-Kit-Iteration]] |
 | `speckit.converge` silently does nothing when already converged — no output is the success case, not a failure | [[Guide-Spec-Kit-Iteration]] |
+| Copilot CLI's `/agent speckit.clarify` selects an agent; appending a question on that line makes the **entire line the agent name** and reports `Custom agent not found`. Send the question in the next message | [[Guide-Spec-Kit-Iteration]] |
 | Package names and service limits recorded in `specs/` go stale — verify before acting on them | [[Concept-Supply-Chain-Discipline]] |
 | AgentCore resets its 15-minute idle session timer on **any** activity including ping/pong, so our 30-second heartbeat would keep sessions alive forever and defeat scale-to-zero | [[Source-AgentCore-Bidirectional-Streaming]] |
 | AgentCore's browser OAuth path smuggles the token through `Sec-WebSocket-Protocol` — our contract says `Subprotocol: none`, and no other subprotocol is supported | [[Source-AgentCore-Bidirectional-Streaming]] |

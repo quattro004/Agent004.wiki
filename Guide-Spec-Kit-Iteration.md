@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-04
+updated: 2026-10-11
 verified: 2026-10-04
 sources:
   - docs/iterating-with-speckit-guidance.md@3de6dca
@@ -11,6 +11,7 @@ sources:
   - .github/agents/speckit.analyze.agent.md
   - .github/agents/speckit.checklist.agent.md
   - .github/agents/speckit.converge.agent.md
+  - https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-copilot-cli
 related: [Decision-Spec-Kit-Upgrade, Wiki-Conventions, Gotchas, Source-Initial-Plan, Source-Tasks-001]
 -->
 
@@ -47,6 +48,18 @@ definition (see [[Decision-Spec-Kit-Upgrade]]).
 > every iterative refinement made since initial generation, and the regenerated
 > text may reintroduce stale versions from the model's training cutoff. This is
 > the trap indexed on [[Gotchas]].
+
+### Invoking an agent in Copilot CLI
+
+Copilot CLI's `/agent` selects an agent; it does not accept a request after the
+name on the same input line. For example, enter `/agent speckit.clarify` and
+press Enter, then send the clarification request as a **separate** message.
+Appending the request to the command looks up an agent with the entire input
+as its name and reports `Custom agent not found`. The agent is present in this
+repo at `.github/agents/speckit.clarify.agent.md`; this error does not mean Spec
+Kit is missing. Use `/agent` without arguments to browse available agents.
+GitHub's [Copilot CLI documentation](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/use-copilot-cli#use-custom-agents)
+also documents one-shot `copilot --agent=speckit.clarify --prompt "..."`.
 
 ### Two corrections to the retired guidance
 
