@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-03
+updated: 2026-10-11
 verified: 2026-10-02
 sources:
   - packages/infra/lib/agent-stack.ts
@@ -9,6 +9,8 @@ sources:
   - packages/infra/lib/cognito-stack.ts
   - packages/infra/lib/frontend-stack.ts
   - packages/infra/lib/handlers/websocket-handler.ts
+  - packages/frontend/src/hooks/useAudio.ts
+  - packages/frontend/src/services/pollyTts.ts
   - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-sns-policy.html
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-budgets-budget-notificationwithsubscribers.html
 related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget-Ceiling, Concept-Credential-Hygiene]
@@ -45,6 +47,8 @@ Current resources:
 
 - Imports two SSM SecureString parameters by name for weather and news API keys.
 - Creates `WebSocketHandler` Lambda from `lib/handlers`, Node.js 22.x, 30 second timeout, 256 MB memory.
+- Does not set the WebSocket Lambda's CloudWatch log retention or log level
+  explicitly; see [[Concept-Observability]].
 - Publishes a Lambda version and `live` alias for rollback.
 - Grants the Lambda read access to those two secure parameters.
 - Creates an API Gateway v2 WebSocket API with route selection expression `$request.body.type`.
@@ -65,6 +69,8 @@ Current resources:
 - SNS topic `BudgetHardStopTopic`. Anything published to it triggers the hard stop, so only the 100% notification publishes there.
 - Topic policy letting `budgets.amazonaws.com` call `sns:Publish`, with `aws:SourceAccount` and `aws:SourceArn` conditions that restrict it to this account's budgets. Both are built from CDK tokens, never a literal account ID.
 - Inline Node.js 22 Lambda that deletes a named inline policy from the unauth role.
+- Does not set the hard-stop Lambda's CloudWatch log retention or log level
+  explicitly; see [[Concept-Observability]].
 - IAM permission allowing that Lambda to delete the specific role policy.
 - Lambda subscription to the hard-stop topic.
 - AWS Budgets monthly cost budget named for Max Height, with actual-cost notifications at 50%, 80%, and 100% of a 10 USD monthly amount. **All three email the owner. Only 100% also publishes to the hard-stop topic.**
@@ -112,8 +118,19 @@ Current resources:
 
 - Private S3 bucket with block-public-access, S3-managed encryption, SSL enforcement, destroy removal policy, and auto-delete objects.
 - CloudFront response headers policy with CSP, content-type options, frame deny, strict-origin referrer policy, and HSTS.
+- The current CSP's `connect-src` allows `'self'`, wildcard API Gateway WebSockets,
+  and Cognito Identity hosts. It does **not** allow a Polly host.
 - CloudFront distribution with S3 origin access control, HTTPS redirect, `index.html` root, and SPA-style 403/404 fallback to `/index.html`.
 - Outputs for distribution URL and bucket name.
+
+`useAudio.ts` calls `synthesizeTurn` in `pollyTts.ts`, which constructs a
+browser-side `PollyClient` and sends `SynthesizeSpeech` requests. Once that
+path has working credentials and an endpoint, the deployed CSP would block
+those cross-origin requests, preventing the intended Polly voice output. The
+same policy also has no sign-in user-pool endpoint yet. This is a code-level
+prediction, **not a browser-verified failure**: nothing has been deployed.
+Spec 003 FR-032, FR-036 and FR-050 leave endpoint, credentials and exact CSP
+hosts to the deployment plan. See [[Component-Audio-Chain]].
 
 ## Gotchas
 
@@ -122,6 +139,10 @@ Current resources:
 - **AWS Budgets cannot publish to an SNS topic without a topic policy granting `budgets.amazonaws.com`**, and CDK's `sns.Topic` adds none. Without it no notification arrives, the hard stop included (see *Warning routing* above).
 - **One topic cannot route by threshold.** Budgets' SNS message format is undocumented, and filter policies have nothing reliable to match on. Give each destination its own subscriber instead.
 - **Never publish anything else to `BudgetHardStopTopic`.** Every message revokes guest access. Ops alarms (T111) need their own topic (deviation C8).
+- **The deployment CSP omits Polly.** The browser calls Polly directly, but
+  `connect-src` permits only the site, API Gateway WebSockets and Cognito
+  Identity hosts. This is a latent voice failure until the deployment's
+  endpoints and CSP agree; see `FrontendStack` above.
 - `CognitoStackProps` requires an `agentRuntimeArn`, but `AgentStack` does not create or expose an AgentCore runtime ARN. **This closes once the runtime moves into CDK** — see below.
 - **Planned change (2026-09-27, deviation C7).** The AgentCore Runtime is moving *into* this stack. The AgentCore constructs graduated from `@aws-cdk/aws-bedrock-agentcore-alpha` into stable `aws-cdk-lib/aws-bedrockagentcore`, and CloudFormation gained a `PlatformVersion` property, so the CLI no longer has to own the runtime. Import `Runtime`, `Memory` and `MemoryStrategy` from the **stable** module. The alpha pin was **removed on 2026-09-28** (issue #34); all six constructs T023b and T152 need were confirmed present in stable then, and the `import` is what proves it from here on. See [[Decision-AgentCore-Runtime-V2]].
 - `AgentStack` deploys a WebSocket Lambda handler from infra code; it is not the same runtime path as `packages/agent/src/index.ts`.

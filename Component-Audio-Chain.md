@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-30
+updated: 2026-10-11
 verified: 2026-09-30
 sources:
   - packages/frontend/src/audio/audioChain.ts
@@ -11,6 +11,8 @@ sources:
   - packages/frontend/src/audio/stutterProcessor.ts
   - packages/frontend/src/audio/worklet.d.ts
   - packages/frontend/src/hooks/useAudio.ts
+  - packages/frontend/src/services/pollyTts.ts
+  - packages/infra/lib/frontend-stack.ts
 related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation, Source-Nova-Sonic]
 -->
 
@@ -93,6 +95,14 @@ Normal path:
 3. Decode `audioData` in a temporary `AudioContext`.
 4. Call `audioChain.play(audioBuffer)`.
 5. Poll `audioChain.getIsMouthOpen()` every 50 ms and write `setMouthOpen(isOpen)`.
+
+**Deployment dependency:** `synthesizeTurn` uses a browser-side Polly client,
+but the CloudFront CSP in `frontend-stack.ts` does not allow Polly in
+`connect-src`. Once this path has credentials and is deployed, the browser
+would block the Polly request; no deployment has tested it yet. The exact
+voice endpoint and CSP must be reconciled in spec 003's plan. See
+[[Component-Infra-Stacks]]. A browser-TTS fallback is not an approved
+workaround for the P1 cloud-only requirement.
 
 Fallback path uses browser speech synthesis when budget degradation is in `browser_tts` mode, when Polly returns text-only, or when Polly throws and browser TTS is available.
 

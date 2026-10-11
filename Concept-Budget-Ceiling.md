@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-03
+updated: 2026-10-11
 verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
@@ -149,9 +149,16 @@ it is scoped as issue **#55** for the re-architecture run. The related
 went in separately as #54.
 
 **The practical reading for the $10 ceiling:** the per-session cap is a guard
-against accidental runaway usage, not against a deliberate one. Until #55 lands,
-the AWS Budgets alarms at $5/$8 and the $10 hard stop are the only limits that
-an uncooperative caller cannot step around.
+against accidental runaway usage, not against a deliberate one. The $5/$8
+Budgets notifications are warnings, not limits. The $10 hard stop is **not
+enforced by the current code**, either: `CognitoStack` passes the literal policy
+name `CognitoUnauthRoleDefaultPolicy` to `BudgetStack`, but CDK appends a hash
+to the policy's actual name. The hard-stop Lambda treats
+`NoSuchEntityException` as "already detached" and returns success. Even if
+the name were fixed, it only targets the guest role and not the WebSocket
+Lambda's spend path. The redesigned stop and an in-path breaker belong to
+spec 003's Q6 (#61); no deployed enforcement has been demonstrated. See
+[[Component-Infra-Stacks]].
 
 ### The voice path is free, but on a timer
 

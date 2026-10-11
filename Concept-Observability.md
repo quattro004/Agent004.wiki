@@ -1,10 +1,13 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-10-11
+verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
+  - packages/infra/lib/agent-stack.ts
+  - packages/infra/lib/budget-stack.ts
+  - https://aws.amazon.com/blogs/compute/optimizing-your-aws-lambda-costs-part-2/
 related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate]
 -->
 
@@ -40,6 +43,20 @@ It supports [[Concept-Budget-Ceiling]] by making expensive paths visible, and it
 supports [[Concept-Personality-Gate]] by making behavior regressions traceable
 instead of anecdotal.
 
+## Retention and cost gap before the first deployment
+
+Neither the WebSocket Lambda in `agent-stack.ts` nor the hard-stop Lambda in
+`budget-stack.ts` declares a log group or sets log retention. The CDK stacks do
+not set retention for any log destination. [AWS documents](https://aws.amazon.com/blogs/compute/optimizing-your-aws-lambda-costs-part-2/)
+that CloudWatch Logs retains Lambda logs indefinitely by default and charges
+for storage; ingestion can also cost money. This is a **latent deployment
+gap**, not a claim that any logs already exist: nothing has been deployed.
+Retention and logging levels need deliberate choices that preserve P9's
+traceability and P2's budget. Spec 003 FR-022 requires explicit retention for
+every log destination and a recorded decision on billed observability and
+model-invocation logging; it does not yet specify a retention period. See
+[[Component-Infra-Stacks]].
+
 ## Shipping checklist
 
 A feature is not observable merely because it logs errors. Before shipping,
@@ -50,6 +67,8 @@ confirm:
 - Cloud calls, fallback decisions, and user-visible state changes can be
   correlated.
 - Cost-relevant operations have enough context to explain spend.
+- Each log destination has an explicit retention period and its cost is included
+  in the deployment's projection.
 - Logs do not contain credentials, account identifiers, or secret-bearing URLs.
 
 Prefer structured events and spans over prose-only logs. Prose helps humans,
