@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-03
-verified: 2026-10-03
+updated: 2026-10-11
+verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -15,6 +15,8 @@ sources:
   - https://pnpm.io/settings/dependency-resolution
   - https://pnpm.io/settings/peer-dependencies
   - https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
+  - https://github.com/advisories/GHSA-hp3w-g68c-fv3c
+  - https://github.com/quattro004/Agent004/pull/69
 related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh, Source-Strands-Harness-Docs]
 -->
 
@@ -100,11 +102,12 @@ gh api /repos/quattro004/Agent004 --jq '.security_and_analysis.dependabot_securi
 Both are free on a public repository, so there is no cost reason to leave them
 off.
 
-The one case that justifies a **lasting** override is a parent pinning an exact
-vulnerable version. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1`
-exactly; `8.6.2` relaxed to `^10.2.0`, and the override became redundant that
-day. Record the parent and the exact pin in the comment, so the next reader can
-tell whether it still holds.
+A **lasting** override needs a parent that still requires a vulnerable version
+or major. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1` exactly;
+`8.6.2` relaxed to `^10.2.0`, and the override became redundant that day.
+Record the parent and its constraint in the comment, so the next reader can
+tell whether it still holds. The unpatched-major case below is exceptional:
+scope that override to the parent and prove its API compatibility.
 
 ### Two major lines at once need selector overrides
 
@@ -198,6 +201,29 @@ What **did** work:
 This is the one kind of hand-edit we accept: removing unreachable entries. Never
 hand-edit a version into the lockfile (see the `minimumReleaseAge` section
 below).
+
+## An unpatched advisory in a required major line
+
+The remaining advisory behind #65 and #68 on 2026-10-11 was
+[`sprintf-js` GHSA-hp3w-g68c-fv3c](https://github.com/advisories/GHSA-hp3w-g68c-fv3c):
+all published versions through 1.1.3 are affected, with no patched release.
+Unlike the optional peer above, this is a required development dependency:
+Jest 30.5.2 → `babel-plugin-istanbul` → `@istanbuljs/load-nyc-config@1.1.0`
+→ `js-yaml@3.15.2` → `argparse@1.0.10` → `sprintf-js@1.0.3`.
+
+The coverage loader's code only calls `require('js-yaml').load(...)`, an API
+still present in `js-yaml@4.3.2`. The rule is to move only the **parent edge**,
+not every YAML consumer:
+PR #69 proposes `'@istanbuljs/load-nyc-config>js-yaml': 4.3.2` in
+`pnpm-workspace.yaml`. Its branch no longer resolves `sprintf-js`, and
+`pnpm audit --audit-level=moderate` passes locally. A real `.nycrc.yaml` probe
+exercised the loader's `load()` path, the infra Jest coverage suite passed, and
+`pnpm run validate` passed. The override must stay until the Istanbul loader
+accepts the maintained major itself; unlike a patched-version nudge, removing
+this one would restore `js-yaml@3` and the unpatched dependency.
+
+**Current state:** PR #69 is open. `main` still has the vulnerable chain until
+that PR merges; the proposed override is not yet deployed on `main`.
 
 ## minimumReleaseAge fails before resolution
 
