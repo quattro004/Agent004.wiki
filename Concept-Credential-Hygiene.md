@@ -1,10 +1,11 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-04
-verified: 2026-09-26
+updated: 2026-10-11
+verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
+  - packages/infra/lib/cognito-stack.ts
   - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
 related: [Source-Constitution, Concept-Budget-Ceiling, Concept-IP-And-Legal-Posture, Component-Agent-Runtime, Source-AWS-Prescriptive-Guidance-Strands-Agents]
 -->
@@ -33,10 +34,16 @@ account because using it for AWS-account access can require an organization
 instance, and creating an AWS Organization on the free plan would conflict with
 [[Concept-Budget-Ceiling]].
 
-Runtime access must use scoped temporary credentials, consistent with the
-friends-and-family posture in [[Concept-IP-And-Legal-Posture]]. IAM permissions
-must be least-privilege, scoped by action and, where supported, by
-`aws:RequestedRegion` and service conditions such as `polly:Engine` or
+Spend-bearing runtime access must be tied to a verified, allowlisted sign-in
+identity, consistent with [[Concept-IP-And-Legal-Posture]]. If a browser needs
+AWS credentials, they must be temporary and scoped to that identity's permitted
+actions; server-side callers use least-privilege IAM roles. Unauthenticated
+guest credentials must not grant spend-bearing access. This is a v1.5.0
+requirement, **not yet implemented**: `CognitoStack` still creates an
+unauthenticated identity pool.
+
+IAM permissions must be least-privilege, scoped by action and, where supported,
+by `aws:RequestedRegion` and service conditions such as `polly:Engine` or
 `polly:VoiceId`. This applies to runtime roles and to build-time or one-shot
 asset-generation identities.
 

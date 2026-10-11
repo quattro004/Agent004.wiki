@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
+updated: 2026-10-11
 verified: 2026-09-26
 sources:
   - packages/frontend/src/hooks/useWebSocket.ts
@@ -17,6 +17,10 @@ related: [Component-Frontend-App, Component-State-Stores, Contract-WebSocket-API
 # Component WebSocket Transport
 
 The WebSocket transport is split between frontend serialization/hook code and an infra Lambda handler. The frontend hook is wired into [[Component-Frontend-App]]; the Cognito presigning, rate limiter, and error-recovery services exist but are not currently used by `useWebSocket.ts`. Message shapes should be compared with [[Contract-WebSocket-API]] and [[Contract-Message-Protocol]].
+
+The guest-credential helper describes existing, unwired code, not the
+constitution v1.5.0 access target. Spend-bearing actions require verified,
+allowlisted sign-in; spec 003 supersedes spec 001's guest access contract.
 
 ## Files
 

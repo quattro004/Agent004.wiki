@@ -20,6 +20,12 @@ related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget
 
 The infra package defines four CDK stacks: WebSocket/Lambda plumbing, monthly budget enforcement, Cognito guest identity, and static frontend hosting. It also contains the WebSocket Lambda handler described in [[Component-WebSocket-Transport]]. The CDK code read on 2026-09-26 does not define an AgentCore runtime construct and does not define an AgentCore Memory construct.
 
+The guest identity pool remains **current code**, not the deployment target:
+constitution v1.5.0 requires invite-only, allowlisted sign-in and forbids
+unauthenticated spend-bearing access. The architecture review must replace
+this path before first deployment; the constitution amendment added no
+infrastructure.
+
 ## Files
 
 - `packages/infra/lib/agent-stack.ts`

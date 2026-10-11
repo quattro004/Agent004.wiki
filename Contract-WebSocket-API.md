@@ -1,10 +1,11 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-27
+updated: 2026-10-11
 verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/contracts/websocket-api.md
+  - .specify/memory/constitution.md
   - packages/frontend/src/types/messages.ts
   - packages/frontend/src/services/websocketManager.ts
   - packages/frontend/src/hooks/useWebSocket.ts
@@ -15,6 +16,13 @@ related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core
 # Contract: WebSocket API
 
 This page mirrors `specs/001-max-height-ai-character/contracts/websocket-api.md`. It defines the transport frames between the browser and backend; the application turn semantics live in [[Contract-Message-Protocol]].
+
+**Auth supersession:** The guest credential flow below is the frozen spec 001
+contract, not the first-deployment access target. Constitution v1.5.0
+requires invite-only, verified and allowlisted sign-in with no unauthenticated
+spend-bearing access; spec 003 FR-056 supersedes spec 001 for auth. The
+transport and credentials for the replacement are planning decisions, not
+defined here yet.
 
 ## Connection
 

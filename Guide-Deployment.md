@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-03
+updated: 2026-10-11
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
@@ -16,6 +16,11 @@ related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V
 **This is a target-state runbook, not a report of a successful deploy.** No
 deployed-account state was inspected for issue #57, and the runtime and Memory
 resources are absent from the checked CDK code.
+
+**Do not deploy the current guest path as the first friends-and-family
+experience.** Constitution v1.5.0 requires verified, allowlisted sign-in
+before any spend-bearing action; the existing `CognitoStack` still grants
+unauthenticated identities. Spec 003 must implement the replacement first.
 
 The intended ownership is:
 
@@ -74,7 +79,7 @@ The quickstart describes these stacks:
 
 | Stack | Role |
 | --- | --- |
-| CognitoStack | Guest identity pool and scoped IAM roles |
+| CognitoStack | Current guest identity pool and IAM roles; must be replaced for the v1.5.0 sign-in requirement before first deployment |
 | AgentStack | WebSocket API, Lambda integration, SSM parameter imports, and memory-related infrastructure as implemented |
 | FrontendStack | S3 bucket and CloudFront distribution |
 | BudgetStack | Owner email at $5/$8/$10; hard stop at $10 via SNS → Lambda |

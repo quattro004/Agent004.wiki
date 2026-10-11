@@ -21,8 +21,8 @@ The constitution sets the concrete limit at **$10/month** and requires automated
 enforcement:
 
 - AWS Budgets email alarms must fire at **$5** and **$8**.
-- A hard-stop mechanism must activate at **$10**, such as disabling the Cognito
-  guest role.
+- A hard-stop mechanism must activate at **$10**, blocking all spend-bearing
+  paths, including the new signed-in path.
 - A per-session token cap must be enforced.
 - No feature ships without a documented cost model.
 
