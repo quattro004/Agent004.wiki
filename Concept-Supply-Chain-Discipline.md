@@ -213,17 +213,16 @@ Jest 30.5.2 → `babel-plugin-istanbul` → `@istanbuljs/load-nyc-config@1.1.0`
 
 The coverage loader's code only calls `require('js-yaml').load(...)`, an API
 still present in `js-yaml@4.3.2`. The rule is to move only the **parent edge**,
-not every YAML consumer:
-PR #69 proposes `'@istanbuljs/load-nyc-config>js-yaml': 4.3.2` in
-`pnpm-workspace.yaml`. Its branch no longer resolves `sprintf-js`, and
-`pnpm audit --audit-level=moderate` passes locally. A real `.nycrc.yaml` probe
-exercised the loader's `load()` path, the infra Jest coverage suite passed, and
-`pnpm run validate` passed. The override must stay until the Istanbul loader
-accepts the maintained major itself; unlike a patched-version nudge, removing
-this one would restore `js-yaml@3` and the unpatched dependency.
+not every YAML consumer. PR #69 added
+`'@istanbuljs/load-nyc-config>js-yaml': 4.3.2` to `pnpm-workspace.yaml`.
+A real `.nycrc.yaml` probe exercised the loader's `load()` path, the infra
+Jest coverage suite passed, and `pnpm run validate` passed. The override must
+stay until the Istanbul loader accepts the maintained major itself; unlike a
+patched-version nudge, removing this one would restore `js-yaml@3` and the
+unpatched dependency.
 
-**Current state:** PR #69 is open. `main` still has the vulnerable chain until
-that PR merges; the proposed override is not yet deployed on `main`.
+**Current state:** PR #69 merged on 2026-10-11. `main` no longer resolves
+`sprintf-js`; its post-merge CI and Audit jobs both passed.
 
 ## minimumReleaseAge fails before resolution
 
