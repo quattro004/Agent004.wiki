@@ -1,12 +1,14 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
+updated: 2026-10-11
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-web-search-tool.html
   - https://aws.amazon.com/bedrock/agentcore/pricing/
-related: [Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Platform-2026, Index]
+  - https://developers.google.com/custom-search/v1/overview
+  - specs/003-architecture-review/research.md@b3b2c23
+related: [Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Platform-2026, Source-Spec-003, Index]
 -->
 
 # Source: AgentCore Web Search tool
@@ -53,6 +55,20 @@ dependencies, fewer long-lived secrets in our custody.
 The cost row is the counter-argument, and it is a strong one. At
 [[Concept-Budget-Ceiling]]'s $10/month, **1,000 searches would consume 70% of
 the entire budget**. Google CSE's free tier currently costs us nothing.
+
+## The Google API is closing (spec 003 finding N4)
+
+Google's [Custom Search JSON API overview](https://developers.google.com/custom-search/v1/overview),
+read 2026-10-11, says the API is discontinued on **January 1, 2027** and is
+**not available for new customers**. That changes the comparison above:
+
+- The free tier is not an option that lasts. `webSearchTool.ts:40` calls the
+  API directly, so the tool stops working within months of a first deployment.
+- A builder without an existing key cannot get one at all, so whether the
+  first deployment has web search depends on whether a key already exists.
+
+Spec 003 leaves the replacement out of scope and names this tool as the
+candidate, not adopted. See [[Source-Spec-003]].
 
 ## Not a recommendation
 

@@ -13,7 +13,11 @@ sources:
   - packages/frontend/src/services/pollyTts.ts
   - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-sns-policy.html
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-budgets-budget-notificationwithsubscribers.html
-related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget-Ceiling, Concept-Credential-Hygiene]
+  - https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_CustomErrorResponse.html
+  - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
+  - specs/003-architecture-review/research.md@b3b2c23
+  - specs/003-architecture-review/contracts/csp-and-hosting.md@b3b2c23
+related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget-Ceiling, Concept-Credential-Hygiene, Source-Spec-003]
 -->
 
 # Component Infra Stacks
@@ -138,6 +142,27 @@ prediction, **not a browser-verified failure**: nothing has been deployed.
 Spec 003 FR-032, FR-036 and FR-050 leave endpoint, credentials and exact CSP
 hosts to the deployment plan. See [[Component-Audio-Chain]].
 
+### SPA fallback swallows API errors (spec 003 finding N6)
+
+`frontend-stack.ts:51-62` maps 403 and 404 to `/index.html` with status 200.
+CloudFront custom error responses are a `DistributionConfig` member with no
+per-behavior form ([CloudFront API: CustomErrorResponse](https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_CustomErrorResponse.html)),
+so they apply to **every** origin on the distribution. Once the runtime sits
+behind the same distribution, its authorizer's 403 would arrive as an HTML 200,
+and the client could never tell that its token had expired.
+
+Spec 003's plan replaces `errorResponses` with a CloudFront Function on the
+default behavior only. The function rewrites any URI whose last segment has
+no `.` to `/index.html`. Two constraints shaped it:
+
+- **Lambda@Edge is not an option.** The AWS Free plan does not support it
+  ([supported services](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html), re-read 2026-10-11).
+- **`cloudfront.Function` defaults to the JavaScript 1.0 runtime**
+  (`aws-cloudfront/lib/function.d.ts:88`, `aws-cdk-lib` 2.272.0), so the plan
+  sets `FunctionRuntime.JS_2_0` explicitly.
+
+This is a plan; the stack still has `errorResponses`. See [[Source-Spec-003]].
+
 ## Gotchas
 
 - Known deviation C4 is real in current code: `agent-stack.ts` does not contain an AgentCore Memory construct.
@@ -145,6 +170,11 @@ hosts to the deployment plan. See [[Component-Audio-Chain]].
 - **AWS Budgets cannot publish to an SNS topic without a topic policy granting `budgets.amazonaws.com`**, and CDK's `sns.Topic` adds none. Without it no notification arrives, the hard stop included (see *Warning routing* above).
 - **One topic cannot route by threshold.** Budgets' SNS message format is undocumented, and filter policies have nothing reliable to match on. Give each destination its own subscriber instead.
 - **Never publish anything else to `BudgetHardStopTopic`.** Every message revokes guest access. Ops alarms (T111) need their own topic (deviation C8).
+- **CloudFront `errorResponses` are distribution-wide.** A SPA's 403/404 fallback rewrites every origin's errors, APIs included, into an HTML 200 (see N6 above).
+- **`cloudfront.Function` defaults to JavaScript 1.0.** Set `runtime: FunctionRuntime.JS_2_0` explicitly.
+- **Lambda@Edge is unavailable on the AWS Free plan.** Use a CloudFront Function for edge rewrites.
+- **`Tags.of` does not reach `CfnBudget`.** In `aws-cdk-lib` 2.272.0 it is not `ITaggable` (`aws-budgets/lib/budgets.generated.d.ts:14`); a budget's tags must go in its own `resourceTags`.
+- **The budget's defaults count credits.** `BudgetStack` sets no `CostTypes`, so `IncludeCredit` is `true` and Free-plan credits can hide all spend. See [[Concept-Budget-Ceiling]].
 - **The deployment CSP omits Polly.** The browser calls Polly directly, but
   `connect-src` permits only the site, API Gateway WebSockets and Cognito
   Identity hosts. This is a latent voice failure until the deployment's

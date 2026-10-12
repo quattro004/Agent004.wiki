@@ -8,7 +8,8 @@ sources:
   - packages/infra/lib/agent-stack.ts
   - packages/infra/lib/budget-stack.ts
   - https://aws.amazon.com/blogs/compute/optimizing-your-aws-lambda-costs-part-2/
-related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate]
+  - specs/003-architecture-review/research.md@b3b2c23
+related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate, Source-Spec-003]
 -->
 
 # Observability
@@ -54,8 +55,38 @@ gap**, not a claim that any logs already exist: nothing has been deployed.
 Retention and logging levels need deliberate choices that preserve P9's
 traceability and P2's budget. Spec 003 FR-022 requires explicit retention for
 every log destination and a recorded decision on billed observability and
-model-invocation logging; it does not yet specify a retention period. See
-[[Component-Infra-Stacks]].
+model-invocation logging. See [[Component-Infra-Stacks]].
+
+### What spec 003's plan decided
+
+These are plan decisions, not deployed configuration (see [[Source-Spec-003]]):
+
+- **14-day retention on every log group**, set explicitly in CDK, at level
+  `INFO`, and friends' message text is never logged.
+- **Transaction Search is on**, because P9 requires traces. The `aws/spans`
+  log group also gets 14 days. Its cost is still to be read by a human before
+  deployment.
+- **Model-invocation logging is off**, because friends' messages are personal
+  data.
+
+### CDK's own Lambdas need retention too
+
+Retention on our own functions is not enough. When a Lambda function runs and
+its `/aws/lambda/<name>` group does not exist, Lambda creates one that never
+expires. CDK synthesizes Lambdas we never wrote:
+
+- `crossRegionReferences` deploys an export writer and reader. Both are
+  `CustomResourceProvider` functions, which emit a bare
+  `AWS::Lambda::Function` with no log group and no `LoggingConfig`.
+  `custom-resource-provider-base.js` in `aws-cdk-lib` 2.272.0 mentions neither,
+  re-checked 2026-10-11.
+- `BucketDeployment` and the `cr.Provider` framework Lambda both accept a
+  `logGroup` prop, so they can be fixed where they are built.
+
+The plan passes a 14-day group wherever a prop exists. For everything else, an
+app-wide Aspect gives each function a pre-created 14-day group. A test
+asserting that every synthesized `AWS::Lambda::Function` names such a group
+proves whether the Aspect reaches CDK-internal functions; do not assume it.
 
 ## Shipping checklist
 

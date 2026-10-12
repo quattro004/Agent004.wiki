@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-04
-verified: 2026-10-04
+updated: 2026-10-11
+verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
   - packages/agent/package.json
@@ -24,7 +24,9 @@ sources:
   - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool]
+  - specs/003-architecture-review/research.md@b3b2c23
+  - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-create-a-memory-store.html
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool, Decision-LLM-Model-Selection, Source-Spec-003]
 -->
 
 # Component Agent Runtime
@@ -136,6 +138,32 @@ Memory extraction is pattern-based. It can extract:
 - summaries after at least five user turns.
 
 `createMemoryAdapter()` namespaces records as `/max-height/{actorId}/`, retrieves top 10 records, stores records with batch create, lists records, deletes one record, and wipes all records for an actor. Retrieval failures degrade to an empty list.
+
+## What spec 003's plan found
+
+Spec 003's plan read this runtime against the first deployment. These are
+findings about current code. The fixes are planned, not built. See
+[[Source-Spec-003]].
+
+- **D1: the model ID cannot ship on the Free plan.** `index.ts:96` uses the
+  `global.` Claude Haiku 4.5 profile. AWS Free-plan accounts support no global
+  or geographic cross-Region inference. See [[Decision-LLM-Model-Selection]].
+- **N1: usage is read from a field that does not exist.** `extractUsage`
+  (`index.ts:44-51`) reads `result.usage`, but Strands SDK 1.20.0 reports
+  usage at `result.metrics.accumulatedUsage` (`telemetry/meter.d.ts:149`).
+  It returns `null` on every turn, so the token cap falls back to a character
+  estimate, and a spend tally would have no real counts to add up.
+- **N2: there is no in-session history.** `index.ts:182` builds a fresh
+  `Agent` for every request, so each turn starts with an empty conversation.
+- **N3: `handleDeleteMemory(adapter, memoryRecordId)` has no ownership check.**
+  It takes no `actorId`, so any caller holding a record ID could delete
+  another friend's memory.
+- **N5: long-term Memory records have no TTL.** `eventExpiryDuration` (7 to
+  365 days) retains raw short-term events only, and AWS's
+  [create-memory guide](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-create-a-memory-store.html)
+  offers no expiry for extracted long-term records (re-read 2026-10-11).
+  Keeping them within the constitution's 30-day window needs a scheduled
+  pruner.
 
 ## Gotchas
 

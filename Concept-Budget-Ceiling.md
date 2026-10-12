@@ -9,7 +9,12 @@ sources:
   - packages/agent/src/handlers/sessionManager.ts
   - packages/agent/src/memory/memoryAdapter.ts
   - packages/infra/lib/budget-stack.ts
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Component-Infra-Stacks, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs]
+  - specs/003-architecture-review/research.md@b3b2c23
+  - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-budgets-budget-costtypes.html
+  - https://docs.aws.amazon.com/help-panel/cost-management/latest/console/hp-budgets-overview-table.html
+  - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html
+  - https://repost.aws/knowledge-center/organizations-no-cost-allocation-tags
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Component-Infra-Stacks, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs, Source-Spec-003]
 -->
 
 # Budget Ceiling
@@ -95,8 +100,10 @@ ceiling should be applied:
   per-session cap decided up front, not added later.
 - **Memory is the component most likely to breach $10.** AWS's own worked
   example — 100,000 short-term events, 10,000 stored records, 20,000 retrievals
-  — comes to **$42.50/month**. The Memory construct is still unbuilt (deviation
-  **C4**), so its sizing is a decision we still get to make deliberately.
+  — comes to **$42.50/month**. That example was read on 2026-09-29, before
+  short-term pricing changed on 2026-10-06, and has not been recomputed. Spec
+  003 plans to ship Memory in the first deployment, so its sizing is a
+  decision we still get to make deliberately. See [[Source-AgentCore-Pricing]].
 - **Runtime v2 is not free.** It costs about **42% more CPU-hour and 79% more
   GB-hour than v1**. [[Decision-AgentCore-Runtime-V2]] chose v2 for fast cold
   starts without recording a premium, because the premium was not known here.
@@ -160,6 +167,34 @@ Lambda's spend path. The redesigned stop and an in-path breaker belong to
 spec 003's Q6 (#61); no deployed enforcement has been demonstrated. See
 [[Component-Infra-Stacks]].
 
+### What AWS Budgets can see, and when
+
+Spec 003's plan checked how Budgets measures spend (discrepancies D6 and D7).
+Three properties make the $10 hard stop a lagging backstop, not a limit:
+
+- **Credits are included by default.** `CostTypes.IncludeCredit` defaults to
+  `true` (AWS CloudFormation reference, read 2026-10-11), and `BudgetStack`
+  sets no cost types. On an account funded by Free-plan credits, the budget
+  sees spend net of credits, close to zero, and never fires. Measuring gross
+  means setting `IncludeCredit`, and the refund and discount flags, to `false`.
+- **Data lags by hours.** "AWS Budgets information is updated up to three
+  times a day. Updates typically occur between 8 to 12 hours after the
+  previous update" (Budgets console help). Spend can run for most of a day
+  before any threshold sees it.
+- **An ACTUAL alert fires once per budget per period** (Budgets best
+  practices). If the hard stop trips and someone recovers mid-month, the same
+  budget cannot fire again until next month. A mid-month recovery leaves no
+  hard stop.
+
+Cost-allocation tags lag too. A new user-defined key appears on the Billing
+page only after a resource carries it, which takes up to 24 hours, and
+activation takes up to 24 more (AWS re:Post).
+
+Spec 003 plans an **in-path breaker** for all three. The runtime adds each
+turn's estimated cost to a monthly tally in a control table, and refuses a
+turn once the tally reaches a trip limit of $10 minus the projected fixed
+monthly cost. That is a plan, not code. See [[Source-Spec-003]].
+
 ### The voice path is free, but on a timer
 
 Polly Neural is **$16.00 per 1M characters**, and Speech Marks requests are
@@ -205,8 +240,9 @@ monitor and the most annoying to discover late. Full story on
 
 A related wrinkle when reading a bill rather than forecasting one: Claude is
 billed **through AWS Marketplace**, so it appears in Cost Explorer under the
-model provider rather than under Amazon Bedrock. The account-wide budget and
-its hard stop are unaffected, but a spend investigation filtered on "Bedrock"
+model provider rather than under Amazon Bedrock. The account-wide budget still
+counts it, provided the budget measures gross of credits (see above), but a
+spend investigation filtered on "Bedrock"
 will silently omit the largest AI line item. Amazon's own Nova models do not
 have this split — see [[Source-Amazon-Nova-Lite]].
 

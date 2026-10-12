@@ -1,14 +1,15 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
+updated: 2026-10-11
 verified: 2026-09-30
 sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-lite.html
   - https://aws.amazon.com/blogs/machine-learning/migrate-from-amazon-nova-1-to-amazon-nova-2-on-amazon-bedrock/
   - https://aws.amazon.com/bedrock/pricing/
-related: [Decision-LLM-Model-Selection, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle, Source-Nova-Sonic, Component-Agent-Runtime]
+  - specs/003-architecture-review/research.md@b3b2c23
+related: [Decision-LLM-Model-Selection, Concept-Budget-Ceiling, Source-Bedrock-Model-Lifecycle, Source-Nova-Sonic, Component-Agent-Runtime, Source-Spec-003]
 -->
 
 # Source: Amazon Nova Lite
@@ -40,6 +41,28 @@ output, while AWS's own Nova 1 → Nova 2 migration post tabulates it as **10K**
 Nova 2 Lite is likewise **64K** on the card and **65K** in the post. Neither
 affects us — our reply cap is `maxTokens: 250` — but do not quote either number
 without re-checking.
+
+## Which one a Free-plan account can call
+
+Spec 003's plan read both model cards on 2026-10-11 (discrepancy D2). They
+differ in a way the pricing tables hide:
+
+| | Nova Lite (v1) | Nova 2 Lite |
+| --- | --- | --- |
+| In-Region on `bedrock-runtime` | **Yes**, `amazon.nova-lite-v1:0` | **No**, cross-Region inference only |
+| Guardrails on that path | Listed on the card | — |
+| Usable on the AWS Free plan | Expected; spike S0 confirms | **No** |
+
+The Free plan supports no cross-Region inference (see
+[[Decision-LLM-Model-Selection]]), so Nova 2 Lite is not an option for this
+account. The pricing below prices it under Global Cross-region Inference, a
+path we cannot use. Spec 003's D2 had claimed an in-Region ID,
+`amazon.nova-2-lite-v1:0`; the model card refutes it.
+
+Nova Lite v1 is therefore the Amazon candidate in spec 003's model choice, and
+the evaluation for #50 moved to it. It still has to clear the personality gate,
+and adopting it needs a constitution amendment, because it is not Haiku-class.
+Its prices were not read here. See [[Source-Spec-003]].
 
 ## What Nova 2 Lite adds
 

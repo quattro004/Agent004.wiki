@@ -1,0 +1,117 @@
+<!--meta
+type: source
+status: draft
+updated: 2026-10-11
+verified: 2026-10-11
+sources:
+  - specs/003-architecture-review/spec.md@b3b2c23
+  - specs/003-architecture-review/plan.md@b3b2c23
+  - specs/003-architecture-review/research.md@b3b2c23
+  - specs/003-architecture-review/quickstart.md@b3b2c23
+related: [Source-Spec-001, Source-Constitution, Guide-Deployment, Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Gotchas]
+-->
+
+# Source Spec 003
+
+Spec 003 is the architecture review and first AWS deployment of Max Height. This
+page distills its **plan**, written 2026-10-11. **Nothing here is deployed
+behavior.** Every decision below is a plan claim until the code ships and the
+quickstart scenarios pass. Where this page and the code disagree, the code
+describes today and this page describes intent.
+
+## Provenance
+
+The spec lives on branch `003-architecture-review`, which had not merged when
+this page was written. Sources are therefore pinned to `b3b2c23`, the commit
+that added the plan. Once the branch merges, the live
+`specs/003-architecture-review/` paths take over.
+
+- `spec.md`: the questions Q0–Q9, requirements, the wiki-claim register W1–W38
+  and the wiki discrepancies D1–D12.
+- `plan.md`: technical context, constitution check and project structure.
+- `research.md`: the decision register, cost inputs, spikes, verification
+  record, issue dispositions, proposed spec patches and constitution amendments.
+- `data-model.md` and `contracts/` (seven files): the control table, SSE
+  transport, runtime configuration, auth and allowlist, Memory API, spend
+  control, CSP and hosting, and the S0 probe matrix.
+- `quickstart.md`: deploy order and validation scenarios V-01 to V-17.
+
+## The decisions, in one table
+
+| Question | Planned decision |
+| --- | --- |
+| Q0 Inference path | In-Region model IDs only, in `us-west-2`. The AWS Free plan supports no cross-Region inference, so the code's `global.` Haiku 4.5 profile cannot ship. Spike S0 probes which candidates this account can call |
+| Q1 Voice | Polly Neural, synthesized **server-side** in the runtime and streamed with the reply. Speech marks are dropped. The Identity Pool and all browser AWS credentials go |
+| Q2 Text model | Cheapest candidate that is in-Region, supports Guardrails on its path, and passes the golden set. Nova Lite v1 meets the documented gates; Claude Haiku 5.5 is a new candidate pending S0 |
+| Q3 Personality | Deferred with #42; the system prompt alone ships |
+| Q4 Transport | `fetch` POST through a CloudFront `/runtimes/*` behavior to AgentCore Runtime, which validates a Cognito JWT and streams **SSE**. The API Gateway WebSocket path is deleted |
+| Q5 Identity and caps | Identity is the verified token `sub`; client `sessionId` and `actorId` are ignored (#55). Counted sessions and rate limits live in a DynamoDB control table |
+| Q6 Spend control | A gross-of-credits budget, a hard stop that **throws** when its target is missing (#61), and an in-path breaker that tallies estimated spend per month |
+| Q7 Cost model | Gross of credits; Polly's 12-month free tier not counted; caching counted only if spike S2 shows it is reachable |
+| Q8 Platform | CDK only. Runtime V2 and **AgentCore Memory ship in the first deployment**, with a daily pruner for the 30-day window. Strands 1.20.0, one `Agent` per counted session |
+| Q9 Access | Cognito user pool with Google sign-in only, an email allowlist checked at sign-up and token generation, and silent refresh |
+
+Logs keep **14 days** everywhere, model-invocation logging stays off, and
+operations alarms go to their own topic in a new ops stack.
+
+## What the plan still waits on
+
+- **Spikes** S0 (probe matrix), S1 (golden set), S2 (real prompt tokens) and S4
+  (whether runtime state survives Runtime V2's 120-second idle reclaim). Each
+  needs a cost estimate and the builder's approval before it runs.
+- **Prices a human must read**, because the model, Polly and several
+  infrastructure pricing tables render client-side.
+- **Builder confirmations**: how the Google client secret reaches Cognito, the
+  CDK bootstrap's default `AdministratorAccess` execution role, and the Cognito
+  domain prefix.
+- **Constitution amendments** A1 (CDK-only IaC), A2 (only if a non-Haiku model
+  is adopted) and A3 (only once D10 is verified), and **spec patches** P-01 to
+  P-13.
+
+## Corrections it made to this wiki
+
+The plan verified or refuted the D-series claims against AWS documentation.
+The results now live on their owning pages:
+
+| # | Verdict | Owning page |
+| --- | --- | --- |
+| D1 | Verified: the Free plan supports no cross-Region inference | [[Decision-LLM-Model-Selection]], [[Component-Agent-Runtime]] |
+| D2 | **Refuted in part**: Nova 2 Lite is cross-Region only, so it is no Free-plan fallback | [[Source-Amazon-Nova-Lite]] |
+| D5 | Conflict stands; the projection assumes no Polly free tier | [[Source-Amazon-Polly]] |
+| D6 | Verified: Budgets include credits unless told not to | [[Concept-Budget-Ceiling]] |
+| D7 | Verified: Budgets data refreshes up to three times a day | [[Concept-Budget-Ceiling]] |
+| D10, D11 | Unverified; not stated on the wiki | — |
+
+New gaps from the same research went to [[Source-AgentCore-Pricing]] (Memory
+pricing changed on 2026-10-06), [[Concept-Observability]] (CDK's own Lambdas
+create never-expiring log groups), [[Component-Infra-Stacks]] (CloudFront and
+CDK traps) and [[Source-AgentCore-Web-Search-Tool]] (Google Custom Search is
+closing).
+
+## Findings proposed as issues
+
+These are findings about today's code. None has been filed; each becomes an
+issue only with the builder's permission.
+
+| ID | Finding | Owning page |
+| --- | --- | --- |
+| N1 | `extractUsage` reads `result.usage`, which does not exist, so every count falls back to a character estimate | [[Component-Agent-Runtime]] |
+| N2 | A fresh `Agent` is built per request, so there is no in-session history | [[Component-Agent-Runtime]] |
+| N3 | `handleDeleteMemory` takes a record ID with no ownership check | [[Component-Agent-Runtime]] |
+| N4 | The Google Custom Search JSON API is discontinued on 2027-01-01 | [[Source-AgentCore-Web-Search-Tool]] |
+| N5 | AgentCore Memory long-term records have no TTL, so the 30-day window needs a pruner | [[Component-Agent-Runtime]] |
+| N6 | CloudFront `errorResponses` are distribution-wide and would rewrite the runtime's 403 into an HTML 200 | [[Component-Infra-Stacks]] |
+| N7 | Budgets sends an ACTUAL alert once per budget per period, so a mid-month recovery leaves no hard stop | [[Concept-Budget-Ceiling]] |
+
+## Deploy shape
+
+Two Regions are bootstrapped: `us-west-2` for everything spend-bearing and
+`us-east-1` for the CloudFront certificate. The budget stack deploys first, so
+its topic is the first resource to carry the `project` cost-allocation tag. The
+spend-bearing stacks wait until the tag is active, which takes up to 48 hours.
+The deploy identity is a temporary console session that can only assume the
+CDK bootstrap roles. GitHub OIDC was rejected for now. The full order is in
+`quickstart.md`; [[Guide-Deployment]] remains the target-state runbook until
+spec 003 ships.
+
+See also: [[Source-Spec-001]], [[Source-Constitution]], [[Gotchas]], [[Index]].

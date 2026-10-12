@@ -1,11 +1,12 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-29
+updated: 2026-10-11
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/bedrock/agentcore/pricing/
-related: [Concept-Budget-Ceiling, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Source-AgentCore-Platform-2026, Index]
+  - specs/003-architecture-review/research.md@b3b2c23
+related: [Concept-Budget-Ceiling, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Source-AgentCore-Platform-2026, Source-Spec-003, Index]
 -->
 
 # Source: AgentCore pricing
@@ -17,6 +18,11 @@ against.
 
 Rates are as published and vary by Region. **Re-verify before relying on any
 figure for a decision** — this page is a snapshot, not a contract.
+
+Unlike the Bedrock model and Polly pricing tables, this page renders as text,
+so a plain fetch returns the rates. Spec 003's plan re-read the Runtime,
+Memory and web search rates that way on 2026-10-11; the other sections are
+still as read on 2026-09-29.
 
 ## Runtime
 
@@ -39,7 +45,9 @@ should be held knowingly rather than by default.
 
 v2 detail worth keeping:
 
-- Idle memory is reclaimed after **120 seconds**.
+- Idle memory is reclaimed after **120 seconds**. Whether in-process session
+  state survives that is unverified; spec 003's spike S4 tests it at first
+  deploy, because the plan keeps conversation history in the runtime.
 - Memory billing has a **128 MB floor**.
 
 ## Web search
@@ -66,18 +74,29 @@ Gateway**, which is how we would use it.
 
 ## Memory
 
+Short-term pricing **changed on 2026-10-06**: events are now billed by size,
+not by count. Re-read on 2026-10-11:
+
 | Item | Rate |
 | --- | --- |
-| Short-term events | $0.25 / 1,000 events |
+| Short-term ingestion | $1.00 / GB; each event billed at a 12 KB minimum and a 64 KB maximum |
+| Short-term retrieval | $0.20 / GB, with the same minimum and maximum |
+| Short-term storage | $0.10 / GB-month |
 | Long-term storage, built-in strategies | $0.75 / 1,000 records / month |
-| Long-term storage, self-managed or override | $0.25 / 1,000 records / month |
-| Retrieval | $0.50 / 1,000 retrievals |
+| Long-term storage, self-managed or override | $0.25 / 1,000 records / month (read 2026-09-29) |
+| Long-term retrieval | $0.50 / 1,000 retrievals |
 
-**AWS's own worked example costs more than four times our entire budget:**
-100,000 short-term events + 10,000 stored records + 20,000 retrievals =
-**$42.50/month**. Memory sizing is therefore a first-class design constraint for
-us, not a detail — and it bears directly on the unbuilt Memory construct tracked
-as deviation **C4**.
+Before the change, short-term events cost $0.25 per 1,000 events.
+
+**AWS's worked example, read on 2026-09-29, cost more than four times our
+entire budget:** 100,000 short-term events + 10,000 stored records + 20,000
+retrievals = **$42.50/month**. That was at the old per-event rate and has not
+been recomputed. Spec 003's plan estimates short-term ingestion at about
+$0.0006 per 50-turn session. Whether the built-in strategies' extraction model
+is billed separately is **unverified**, and the plan must resolve it before its
+projection passes. Memory sizing stays a first-class design constraint, now
+that spec 003 plans to ship Memory in the first deployment (see
+[[Source-Spec-003]]).
 
 ## Evaluations
 
@@ -117,8 +136,9 @@ Three things the budget conversation did not previously have:
 1. A **v1-versus-v2 premium** attached to a decision already taken.
 2. A **hard number for web search** that makes a per-session cap unavoidable
    rather than prudent.
-3. Evidence that **Memory is the most likely component to breach $10**, which
-   argues for sizing it deliberately before building it.
+3. Evidence that **Memory could breach $10**, at least under the per-event
+   rate in force until 2026-10-06, which argues for sizing it deliberately
+   before building it.
 
 See also: [[Concept-Budget-Ceiling]], [[Decision-AgentCore-Runtime-V2]],
 [[Index]].

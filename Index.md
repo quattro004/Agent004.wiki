@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-09
+updated: 2026-10-11
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -89,6 +89,7 @@ reading the original, while keeping a citable link back.
 - [[Source-Tasks-001]]
 - [[Source-Quickstart]]
 - [[Source-Spec-002]]
+- [[Source-Spec-003]]
 - [[Source-Initial-Plan]]
 - [[Source-Personality-Bible]]
 - [[Source-Infra-Plan]]

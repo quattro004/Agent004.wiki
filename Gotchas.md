@@ -105,7 +105,17 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Models launched **on or after 2026-09-07**, Nova 2.5 Sonic first among ours, fall under the *current* policy. It allows a **45-day** Legacy period instead of six months and drops the 12-month minimum. Read the card's *Legacy period*, not just the floor date | [[Source-Bedrock-Model-Lifecycle]] |
 | A provider's own pricing page is **not** a proxy for Bedrock's. Anthropic publishes Haiku 4.5 cache reads at $0.10/1M; Bedrock charges **$0.20 in `us-west-2`** — the single cell that differs between Regions across the whole Anthropic table | [[Decision-LLM-Model-Selection]] |
 | Prompt caching needs **4,096 tokens minimum per checkpoint**, and our system prompt alone is only ~2,990; combined prompt/tools size is unverified, so the saving is **unproven**, not automatically reachable | [[Decision-LLM-Model-Selection]] |
-| Claude bills **through AWS Marketplace**, so it appears in Cost Explorer under the provider, **not** under Amazon Bedrock. Account-wide budgets still catch it; a spend investigation filtered on "Bedrock" does not | [[Concept-Budget-Ceiling]] |
+| Claude bills **through AWS Marketplace**, so it appears in Cost Explorer under the provider, **not** under Amazon Bedrock. Account-wide budgets still catch it, if they measure gross of credits; a spend investigation filtered on "Bedrock" does not | [[Concept-Budget-Ceiling]] |
+| The AWS **Free plan supports no global or geographic cross-Region inference**, so our `global.` Haiku 4.5 model ID cannot ship on it (spec 003 D1) | [[Decision-LLM-Model-Selection]] |
+| **Nova 2 Lite is cross-Region only**, so it is unusable on the Free plan too; Nova Lite v1 (`amazon.nova-lite-v1:0`) is the in-Region option | [[Source-Amazon-Nova-Lite]] |
+| **Lambda@Edge is unsupported on the Free plan**, so edge rewrites must be CloudFront Functions | [[Component-Infra-Stacks]] |
+| An AWS budget **counts credits by default** (`CostTypes.IncludeCredit` is `true`). On a credit-funded account it sees almost no spend and never fires | [[Concept-Budget-Ceiling]] |
+| Budgets data refreshes **up to three times a day, 8–12 hours apart**, so a budget alarm is a lagging backstop, not a limit | [[Concept-Budget-Ceiling]] |
+| Budgets sends an ACTUAL alert **once per budget per period**. After a mid-month recovery the same hard stop cannot fire again that month | [[Concept-Budget-Ceiling]] |
+| Cost-allocation tags take up to **24 hours to appear and 24 more to activate**, so tag-filtered spend views lag a new deployment by up to two days | [[Concept-Budget-Ceiling]] |
+| AgentCore Memory **short-term pricing changed on 2026-10-06**: billed per GB with a 12 KB minimum per event, not per 1,000 events. AWS's $42.50 worked example predates it | [[Source-AgentCore-Pricing]] |
+| AgentCore Memory's `eventExpiryDuration` covers **short-term events only**; extracted long-term records never expire, so a retention window needs a pruner | [[Component-Agent-Runtime]] |
+| Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date | [[Source-AgentCore-Web-Search-Tool]] |
 
 ## Product and UI
 
@@ -129,7 +139,13 @@ obvious assumption is wrong.
 | The per-session token/turn cap bounds a **cooperative** client only: `sessionId` is read from the request body, so omitting it mints a fresh budget every turn (issue #55) | [[Concept-Budget-Ceiling]] |
 | `agent-stack.ts` constructs **neither** the AgentCore Runtime nor AgentCore Memory — deviation C4 is real | [[Component-Infra-Stacks]] |
 | The $10 hard stop deletes a policy name that does not exist — CDK appends a hash (`CognitoUnauthRoleDefaultPolicy4E16848D`) — and its "already detached" path reports success, so the cap would **silently never fire** (issue #61) | [[Component-Infra-Stacks]] |
-| CloudWatch logs persist indefinitely by default, and neither Lambda stack sets retention; this is an **undeployed cost and privacy gap**, not a measured bill | [[Concept-Observability]] |
+| CloudWatch logs persist indefinitely by default, and neither Lambda stack sets retention; this is an **undeployed cost and privacy gap**, not a measured bill. CDK's own Lambdas (`crossRegionReferences`' writer and reader) emit no log group either, so retention on our functions alone is not enough | [[Concept-Observability]] |
+| `extractUsage` reads `result.usage`, which **does not exist**; Strands reports usage at `result.metrics.accumulatedUsage`, so every turn falls back to a character estimate (spec 003 N1) | [[Component-Agent-Runtime]] |
+| A fresh `Agent` is built **per request**, so the runtime keeps no in-session conversation history (N2) | [[Component-Agent-Runtime]] |
+| `handleDeleteMemory` takes a record ID and **no `actorId`**, so it cannot check ownership (N3) | [[Component-Agent-Runtime]] |
+| CloudFront `errorResponses` are **distribution-wide**: the SPA's 403/404 → `/index.html` fallback would turn an API's 403 into an HTML 200 (N6) | [[Component-Infra-Stacks]] |
+| `cloudfront.Function` defaults to the **JavaScript 1.0** runtime; set `FunctionRuntime.JS_2_0` explicitly | [[Component-Infra-Stacks]] |
+| `Tags.of` does **not** reach `CfnBudget`, which is not `ITaggable` in `aws-cdk-lib` 2.272.0 | [[Component-Infra-Stacks]] |
 | CloudFront's `connect-src` omits Polly while the browser calls Polly directly; deployment would block intended voice output until the endpoint and CSP match | [[Component-Infra-Stacks]], [[Component-Audio-Chain]] |
 | AWS Budgets **cannot publish to an SNS topic** unless the topic policy grants `budgets.amazonaws.com` `sns:Publish`, and CDK's `sns.Topic` adds none. Without it no budget notification arrives, the hard stop included (fixed with #56) | [[Component-Infra-Stacks]] |
 | **One SNS topic cannot route by budget threshold.** The Budgets message format is undocumented, and a filter policy has nothing reliable to match on. Give warnings and the hard stop separate subscribers, never a shared topic (#56) | [[Component-Infra-Stacks]] |

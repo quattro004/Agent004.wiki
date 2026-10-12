@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-30
+updated: 2026-10-11
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/polly/latest/dg/what-is.html
@@ -9,7 +9,8 @@ sources:
   - https://docs.aws.amazon.com/polly/latest/dg/speechmarks.html
   - https://aws.amazon.com/polly/faqs
   - https://docs.aws.amazon.com/polly/latest/dg/long-form-voices.html
-related: [Decision-Polly-Voice, Contract-Polly-TTS, Component-Audio-Chain, Concept-Budget-Ceiling, Source-Nova-Sonic]
+  - specs/003-architecture-review/research.md@b3b2c23
+related: [Decision-Polly-Voice, Contract-Polly-TTS, Component-Audio-Chain, Concept-Budget-Ceiling, Source-Nova-Sonic, Source-Spec-003]
 -->
 
 # Source: Amazon Polly
@@ -46,7 +47,8 @@ style, which we do not currently use.
 **Speech Marks requests are billed at the same per-character rate as speech.**
 The pricing page says "for speech **or Speech Marks** requests" for every
 engine. Our dual-call architecture therefore bills each reply twice — once for
-the MP3, once for the viseme JSON.
+the MP3, once for the viseme JSON. Spec 003's plan drops the speech-marks call,
+so a reply would bill once; that is a plan, not shipped code.
 
 ## Two terms with real consequences
 
@@ -71,6 +73,14 @@ So the honest statement of Polly cost needs both eligible and ineligible
 scenarios; the account's age and remaining allowance were not checked as
 part of issue #57. Neither a single 50-turn session nor the free-tier ceiling
 establishes a monthly forecast. See [[Concept-Budget-Ceiling]].
+
+**It may not apply to this account at all.** The builder cites AWS Free plan
+documentation saying that accounts on the Free plan introduced on 2025-07-15
+receive Always Free offers and credits, not 12-month trials. If that holds,
+Neural's 12-month tier never applies here. It has **not** been verified
+against AWS on this wiki, so the conflict (spec 003's D5) stands. Spec 003's
+cost model resolves it conservatively and counts no Polly free tier. See
+[[Source-Spec-003]].
 
 ## Speech marks
 
@@ -101,7 +111,7 @@ Three facts to carry forward:
 2. Cached audio is **free to replay**, which is why pre-rendering is cheap and
    is load-bearing for both budget and cold-start concealment.
 3. The Neural free tier **expires at 12 months**, so today's Polly bill is not
-   next year's.
+   next year's — and on a Free-plan account it may never apply (unverified).
 
 See also: [[Decision-Polly-Voice]], [[Contract-Polly-TTS]],
 [[Source-Nova-Sonic]], [[Concept-Budget-Ceiling]], [[Index]].
