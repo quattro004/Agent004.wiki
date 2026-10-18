@@ -7,7 +7,7 @@ sources:
   - https://aws.amazon.com/blogs/machine-learning/
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
   - packages/infra/lib/agent-stack.ts
-related: [Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Web-Search-Tool, Source-Strands-Harness-Docs, Index]
+related: [Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Web-Search-Tool, Source-AgentCore-Evaluations, Source-Strands-Harness-Docs, Index]
 -->
 
 # Source: AgentCore platform, 2026
@@ -31,7 +31,7 @@ one.
 | **Browser** | Managed headless browser | Not used |
 | **Observability** | Tracing and logging, at CloudWatch rates | Partial |
 | **Policy** | Authorization for agent actions | Not used |
-| **Evaluations** | Built-in and custom agent evaluation | Not used |
+| **Evaluations** | Built-in and custom agent evaluation | Researched, not adopted: [[Source-AgentCore-Evaluations]] |
 | **Optimization** | Insights, recommendations, A/B testing | Not used |
 | **Payments** | Agent-initiated payments | Not applicable |
 | **Registry** | Agent and tool discovery | Not used |

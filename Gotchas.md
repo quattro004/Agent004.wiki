@@ -116,6 +116,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | AgentCore Memory **short-term pricing changed on 2026-10-06**: billed per GB with a 12 KB minimum per event, not per 1,000 events. AWS's $42.50 worked example predates it | [[Source-AgentCore-Pricing]] |
 | AgentCore Memory's `eventExpiryDuration` covers **short-term events only**; extracted long-term records never expire, so a retention window needs a pruner | [[Component-Agent-Runtime]] |
 | Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date | [[Source-AgentCore-Web-Search-Tool]] |
+| AgentCore Evaluations' **built-in evaluators route inference cross-Region** automatically, which the Free plan forbids. Only custom evaluators with an in-Region judge avoid it, and they bill model usage separately | [[Source-AgentCore-Evaluations]] |
+| The golden set has **65 cases, not 50**. The constitution, spec 001 and older docs still say 50 | [[Concept-Personality-Gate]] |
 
 ## Product and UI
 

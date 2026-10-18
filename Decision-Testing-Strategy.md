@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
+updated: 2026-10-18
 verified: 2026-09-26
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -33,7 +33,7 @@ Use the following layered testing strategy:
 | `packages/agent/` | Vitest + `aws-sdk-client-mock` | Same Vitest pipeline, mocked Bedrock calls, pure handler tests |
 | `packages/infra/` | Jest + `aws-cdk-lib/assertions` | CDK has first-class Jest support and `Template.fromStack()` assertions |
 | Browser E2E | Playwright | WebSocket interception, audio element testing, Web Speech API mocking, cross-browser coverage |
-| Personality | AgentCore Evaluations | 50-case golden set, 6-dimension rubric, async batch scoring |
+| Personality | AgentCore Evaluations | 50-case golden set, 6-dimension rubric, async batch scoring. **Superseded in part:** the set has 65 cases, and spec 003's S1 scores it with an offline judge script ([[Concept-Personality-Gate]], [[Source-AgentCore-Evaluations]]) |
 
 The final repository quality gate is:
 
@@ -56,7 +56,7 @@ The strategy directly covers earlier deviations:
 
 | Deviation | Testing consequence |
 | --- | --- |
-| C1 | Personality gate requires building and running the 50-case golden set. |
+| C1 | Personality gate requires building and running the golden set: 65 cases, not the 50 spec 001 planned. |
 | C2 | Observability needs trace-span tests/verification for the five latency spans. |
 | C3 | WebSocket Lambda handler must exist as code, not only infrastructure intent. |
 | C4 | AgentCore Memory needs actual construct and client coverage before being trusted. |

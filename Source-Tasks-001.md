@@ -25,7 +25,7 @@ The top table in `tasks.md` records these important entries:
 
 | ID | Substance |
 | --- | --- |
-| C1 | Personality gate evaluation was missing, so T069-T070 were added in Phase 3 to build and run the 50-case golden set via AgentCore Evaluations. |
+| C1 | Personality gate evaluation was missing, so T069-T070 were added in Phase 3 to build and run the 50-case golden set via AgentCore Evaluations. T069 built **65** cases, matching the bible's revised count, and T070 never ran (see [[Concept-Personality-Gate]]). |
 | C2 | Observability trace spans were missing, so T017 was added in Phase 2 to wire AgentCore Observability plus five custom latency spans. |
 | C3 | The WebSocket Lambda handler was missing, so T020 was added in Phase 2 and `plan.md` project structure was updated. |
 | C4 | T023 was marked complete but only half-implemented in the 2026-09-20 audit: `agent-stack.ts` had only WebSocket API + Lambda + SSM; the AgentCore Memory construct was absent and `@aws-cdk/aws-bedrock-agentcore-alpha` was imported nowhere. The task was split into T023a done, T023b Memory construct, and T023c agent-side client stub. |

@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: draft
-updated: 2026-10-11
+updated: 2026-10-18
 verified: 2026-10-11
 sources:
   - specs/003-architecture-review/spec.md@b3b2c23
@@ -31,9 +31,9 @@ that added the plan. Once the branch merges, the live
 - `plan.md`: technical context, constitution check and project structure.
 - `research.md`: the decision register, cost inputs, spikes, verification
   record, issue dispositions, proposed spec patches and constitution amendments.
-- `data-model.md` and `contracts/` (seven files): the control table, SSE
+- `data-model.md` and `contracts/` (eight files): the control table, SSE
   transport, runtime configuration, auth and allowlist, Memory API, spend
-  control, CSP and hosting, and the S0 probe matrix.
+  control, CSP and hosting, the S0 probe matrix and the S1 golden set.
 - `quickstart.md`: deploy order and validation scenarios V-01 to V-17.
 
 ## The decisions, in one table
@@ -65,8 +65,14 @@ operations alarms go to their own topic in a new ops stack.
   CDK bootstrap's default `AdministratorAccess` execution role, and the Cognito
   domain prefix.
 - **Constitution amendments** A1 (CDK-only IaC), A2 (only if a non-Haiku model
-  is adopted) and A3 (only once D10 is verified), and **spec patches** P-01 to
-  P-13.
+  is adopted), A3 (only once D10 is verified) and A4 (gate 2's "50 cases"
+  becomes 65), and **spec patches** P-01 to P-13.
+
+S1 gained its own contract, `contracts/s1-golden-set.md` (commit `4999045`).
+It is an absolute pass bar over all 65 cases, scored by an offline judge
+script plus builder spot-checks, with no Haiku 4.5 baseline.
+[[Source-AgentCore-Evaluations]] records the managed alternative. That would
+be a new AWS service and is **not adopted**.
 
 ## Corrections it made to this wiki
 

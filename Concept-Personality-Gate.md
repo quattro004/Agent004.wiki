@@ -1,11 +1,13 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-09
-verified: 2026-10-09
+updated: 2026-10-18
+verified: 2026-10-18
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability, Source-Strands-Decider]
+  - packages/agent/src/evaluations/personality-gate.ts
+  - specs/003-architecture-review/contracts/s1-golden-set.md
+related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability, Source-Strands-Decider, Source-AgentCore-Evaluations, Source-Personality-Bible]
 -->
 
 # Personality Gate
@@ -21,9 +23,25 @@ The constitution names this as Phase 1.5 in `initial-plan.md`.
 P5 says personality evaluation must use offline golden sets and rubrics. A live
 LLM must **not** score live outputs in the hot path.
 
-The concrete rubric requirement appears in the quality gates: the golden-set
-rubric has **50 cases** and must pass before any visual or audio polish ships.
-It is evaluated offline, consistent with P5.
+The concrete rubric requirement appears in the quality gates. The constitution
+says the golden-set rubric has **50 cases**, but the golden set has **65**.
+Commit `3c8a5cb` (2026-04-19) changed the personality bible's §9 from "Build 50"
+to "Build 65", adding AI-rivalry, correction, vulnerability, multi-turn,
+repeated-question and dead-air cases. Task T069 (`47cd3b3`) built all 65 in
+`packages/agent/src/evaluations/personality-gate.ts`. No rationale was
+recorded, and the constitution and several docs kept saying 50. Spec 003's
+amendment A4 corrects the constitution. Either way, the rubric is evaluated
+offline, consistent with P5.
+
+## How the golden set gets scored
+
+Nothing has scored it yet: spec 001's T070 never ran. Spec 003's S1 spike
+(`specs/003-architecture-review/contracts/s1-golden-set.md`) sets an absolute
+bar over all 65 cases. Deterministic checks run first, then an offline Bedrock
+judge script, then builder spot-checks. [[Source-AgentCore-Evaluations]] is the
+managed alternative. Its custom evaluators could hold the six rubric dimensions
+and a Lambda could run the auto-fail checks. But it is a new AWS service, its
+built-in evaluators probably cannot run on the Free plan, and it is not adopted.
 
 For implementation work, this means:
 

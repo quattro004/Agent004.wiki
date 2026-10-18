@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-11
+updated: 2026-10-18
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/bedrock/agentcore/pricing/
@@ -106,6 +106,12 @@ that spec 003 plans to ship Memory in the first deployment (see
 | Built-in, output | $0.012 / 1,000 tokens |
 | Custom | $1.50 / 1,000 evaluations |
 | Batch, input / output | $0.0018 / $0.009 per 1,000 tokens |
+
+These rates were human-read again on 2026-10-18, unchanged. Built-in rates
+include the judge model's usage. Custom evaluators do **not**: their model
+usage is billed separately in your account. See
+[[Source-AgentCore-Evaluations]] for why only custom evaluators may work on
+the Free plan.
 
 ## Policy
 

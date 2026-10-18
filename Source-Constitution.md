@@ -109,7 +109,8 @@ The constitution defines seven gates:
 1. **Cost model gate**: every feature has a cost estimate before
    implementation; anything above projected **$8/month** needs mitigation.
 2. **Personality gate**: a **50-case** golden-set rubric passes before visual
-   or audio polish ships.
+   or audio polish ships. The count is stale: the golden set has **65** cases
+   (see [[Concept-Personality-Gate]]), and spec 003's amendment A4 corrects it.
 3. **Dependency gate**: new dependencies pass P6 review before merging.
 4. **Degradation gate**: each P8 fallback axis is tested before its feature
    ships.
