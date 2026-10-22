@@ -184,6 +184,7 @@ deliberate — the alternative is a degraded snapshot inherited by every instanc
 | ~~Wait for CDK support~~ | **Overtaken by events** — CloudFormation added `PlatformVersion` and the constructs graduated. |
 | ~~CDK-only runtime deployment~~ | **Now the chosen option**, via the stable module plus an L1 escape hatch. |
 | Keep deployment in the CLI anyway | Nothing forces it now, and it leaves the runtime outside the tested, reviewable artifact. |
+| Run the agent as a Lambda Web Function instead (added 2026-10-22) | **Not rejected, not adopted.** It would drop ECR, the `platformVersion` trap and the V2 premium, but it has no session affinity (history moves to DynamoDB), needs app-level JWT validation, and bills fixed 2 GB environments for their whole life. Rates are about 22% under on-demand V2. See [[Source-Lambda-Web-Functions]]. |
 | Lower FR-010 to 15 minutes to match the idle default | Inherits a number instead of deciding one, and silently contradicts a published functional requirement. |
 
 ## V2 costs more than V1, and we did not know that

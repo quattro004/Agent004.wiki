@@ -74,6 +74,12 @@ script plus builder spot-checks, with no Haiku 4.5 baseline.
 [[Source-AgentCore-Evaluations]] records the managed alternative. That would
 be a new AWS service and is **not adopted**.
 
+**Q4's fallback has a better candidate.** If probe V-02 fails, the plan builds
+a Lambda streaming proxy. [[Source-Lambda-Web-Functions]] (2026-10-22) describes
+a Lambda form factor that runs a plain Hono or Express SSE server behind
+CloudFront OAC, with `Authorization` passthrough documented. It is recorded as a
+suggestion, not a plan change: it needs a clarification before it replaces anything.
+
 ## Corrections it made to this wiki
 
 The plan verified or refuted the D-series claims against AWS documentation.
