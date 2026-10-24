@@ -6,7 +6,7 @@ verified: 2026-10-18
 sources:
   - .specify/memory/constitution.md
   - packages/agent/src/evaluations/personality-gate.ts
-  - specs/003-architecture-review/contracts/s1-golden-set.md
+  - https://github.com/quattro004/Agent004/blob/4999045/specs/003-architecture-review/contracts/s1-golden-set.md
 related: [Source-Constitution, Concept-Testing-And-TDD, Concept-Observability, Source-Strands-Decider, Source-AgentCore-Evaluations, Source-Personality-Bible]
 -->
 

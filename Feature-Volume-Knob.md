@@ -1,8 +1,8 @@
 <!--meta
 type: feature
 status: draft
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-10-24
+verified: 2026-10-24
 sources:
   - specs/002-volume-knob-up-down/spec.md@d3cf582
   - specs/002-volume-knob-up-down/plan.md@d3cf582
@@ -42,9 +42,13 @@ Implemented today:
   "one louder".
 - The LED bar has 11 segments. Lit LEDs reflect the current step while enabled;
   all LEDs dim when disabled.
-- `App.tsx` holds `volume` in React state, defaults it to `0.5`, calls the audio
-  chain's `setVolume(volume)`, and passes `{ volume, onVolumeChange, disabled }`
-  to `VolumeKnob`.
+- `App.tsx` holds `volume` in React state, defaults it to step 2
+  (`2 / 11` gain), calls the audio chain's `setVolume(volume)`, and passes
+  `{ volume, onVolumeChange, disabled }` to `VolumeKnob`.
+- The indicator maps volume proportionally across the calibrated arc from
+  -235 degrees at step 0 (bottom-left) to 45 degrees at step 11 (down-right).
+  Startup step 2 therefore places it at about 18% of the arc while keeping
+  audio audible.
 - `voiceStore.ts` does not own volume. It tracks speaking, mouth, mic, and
   greeting flags only.
 - The unit test suite still asserts the old wrap behavior.
@@ -121,8 +125,10 @@ It also preserves the current volume meaning:
 
 - The brass artwork does not rotate. A separate thin cyan pointer overlays the
   knob and rotates around its center.
-- The pointer maps the step range across roughly 270 degrees:
-  `-135deg` at step 0 to `135deg` at step 11.
+- The frozen source spec described a roughly 270-degree arc from `-135deg` to
+  `135deg`. Current visual calibration follows the requested positions:
+  `-235deg` at step 0 to `45deg` at step 11. Step 2 is 18% of that 280-degree
+  arc.
 - The indicator animates with a springy overshoot:
   `transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1)`.
 - The indicator must use `pointer-events: none` so clicks reach the hit-area

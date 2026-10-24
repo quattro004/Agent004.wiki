@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-10-24
+verified: 2026-10-24
 sources:
   - packages/frontend/src/components/VolumeKnob.tsx
   - packages/frontend/src/stores/voiceStore.ts
@@ -18,7 +18,7 @@ The volume knob is an invisible clickable hit area over the TV artwork plus an 1
 ## Files
 
 - `packages/frontend/src/components/VolumeKnob.tsx` renders the control and converts continuous gain to discrete steps.
-- `packages/frontend/src/App.tsx` owns `[volume, setVolume] = useState(0.5)`, passes props into `VolumeKnob`, and calls `audioChainRef.current.setVolume(volume)`.
+- `packages/frontend/src/App.tsx` owns `[volume, setVolume] = useState(2 / 11)`, passes props into `VolumeKnob`, and calls `audioChainRef.current.setVolume(volume)`.
 - `packages/frontend/src/App.css` positions `.volume-knob-wrapper`, styles `.volume-knob`, `.volume-led-bar`, `.volume-led`, `.volume-led--lit`, `.volume-led--dim`, and `.volume-led--max`.
 - `packages/frontend/src/stores/voiceStore.ts` was checked because it is related voice state, but it does not contain volume state today.
 
@@ -54,6 +54,10 @@ Internal helpers:
 ## Current behavior
 
 - `MAX_STEP = 11` and `LED_COUNT = 11`.
+- The app starts at step 2 for audible low volume. The indicator maps every
+  volume step proportionally across the calibrated arc from -235 degrees at
+  step 0 (bottom-left) to 45 degrees at step 11 (down-right), placing step 2 at
+  about 18% of the arc.
 - Clicking cycles `0 -> 1 -> ... -> 11 -> 0`.
 - External volume remains the normalized gain contract `0..1`.
 - The button exposes `aria-valuemin={0}`, `aria-valuemax={11}`, `aria-valuenow={step}`, and `aria-valuetext`.
@@ -69,5 +73,5 @@ Internal helpers:
 ## Gotchas
 
 - The current implementation is click-to-cycle only. Any specified richer physical knob behavior is not present in code today.
-- Volume is not owned by `voiceStore`; it is local React state in `App.tsx`. Reloading the app resets it to `0.5`.
+- Volume is not owned by `voiceStore`; it is local React state in `App.tsx`. Reloading the app resets it to step 2 (`2 / 11` gain), placing the indicator at the far-left end of its arc.
 - Disabled state dims LEDs by leaving them unlit even if the underlying volume state is non-zero.
