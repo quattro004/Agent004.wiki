@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-11
-verified: 2026-10-11
+updated: 2026-10-25
+verified: 2026-10-25
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -17,6 +17,7 @@ sources:
   - https://github.com/advisories/GHSA-vfj7-8cjw-p6xm
   - https://github.com/advisories/GHSA-hp3w-g68c-fv3c
   - https://github.com/quattro004/Agent004/pull/69
+  - https://github.com/quattro004/Agent004/pull/72
 related: [Source-Constitution, Gotchas, Guide-Validation-Gate, Decision-Dependency-Refresh, Source-Strands-Harness-Docs]
 -->
 
@@ -61,9 +62,10 @@ version. Parent ranges are usually permissive — `express-rate-limit` asks for
 `ip-address: ^10.2.0` — and pnpm resolves to the **highest** satisfying
 version, so the patch then sticks on its own.
 
-**So remove the nudge once it has landed.** Five overrides added this way
-(`fast-uri`, `qs`, `hono`, `js-yaml`, `ip-address`) were each verified inert:
-removing all five changed no resolved version and left `pnpm audit` clean.
+**So remove the nudge once it has landed.** Seven overrides added this way
+(`fast-uri`, `qs`, `hono`, `js-yaml`, `ip-address`, `body-parser`, `undici`)
+were each verified inert:
+removing them changed no resolved version and left `pnpm audit` clean.
 Inert overrides are not free — each is a floor someone must revisit by hand,
 they hide whether the upstream graph actually recovered, and they can hold a
 dependency *back* once its range moves on, which is the opposite of what they
@@ -72,8 +74,8 @@ were added for.
 The standing protection is the **Audit job**, which runs `pnpm audit` on every
 pull request against the live advisory database. It catches a regression in
 review instead of pre-empting it with a pin nobody re-reads. Dependabot covers
-the ordinary case on its own: its security updates bump a transitive dependency
-in the lockfile whenever the parent's range permits the patch.
+the ordinary case only when GitHub's Dependency Graph indexes `pnpm-lock.yaml`
+— which it currently does **not** in this repository (see below).
 
 ### Dependabot PRs do not prove security updates are on
 
@@ -92,15 +94,24 @@ advisories had never run once. Both were enabled on 2026-09-30 after the
 `brace-expansion` burst exposed the gap.
 
 The reading to avoid: "we get Dependabot PRs, so we are covered." Check the
-setting directly.
+settings **and** whether GitHub's Dependency Graph actually parsed
+`pnpm-lock.yaml`:
 
 ```sh
 gh api /repos/quattro004/Agent004/vulnerability-alerts          # 204 = on, 404 = off
 gh api /repos/quattro004/Agent004 --jq '.security_and_analysis.dependabot_security_updates'
+gh api /repos/quattro004/Agent004/dependabot/alerts             # [] if lockfile is unindexed
 ```
 
-Both are free on a public repository, so there is no cost reason to leave them
-off.
+Both settings are free on a public repository, so there is no cost reason to
+leave them off. **However, verified on 2026-10-25 (PR #72):** `dependencyGraphManifests`
+and `/dependency-graph/sbom` list only the 54 direct `package.json` and
+`ci.yml` entries — `pnpm-lock.yaml` is absent from the graph, and
+`/dependabot/alerts` is `[]` despite six transitive advisories since
+2026-09-30. Because GitHub's static parser drops our pnpm 11 lockfile (which
+records `node@runtime:24.20.0` `type: variations` from `devEngines.runtime`),
+Dependabot security updates are currently blind to all ~710 transitive packages
+and the `Audit` CI job (`pnpm audit`) does 100% of transitive detection.
 
 A **lasting** override needs a parent that still requires a vulnerable version
 or major. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1` exactly;

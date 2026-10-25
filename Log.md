@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-24
+updated: 2026-10-25
 verified: 2026-09-29
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -85,5 +85,6 @@ resolved — see [[Wiki-Conventions]].
 | 65 | 2026-10-24 | **Corrected the indicator calibration to use proportional volume across the entire arc.** Step 2 is 18% of the 0–11 volume range, so its pointer must be 18% of the way from the zero marker to the maximum marker—not clamped to the minimum angle. The linear -135-to-135-degree mapping now matches the annotated screenshot. |
 | 66 | 2026-10-24 | **Calibrated maximum volume to the right-facing marker.** CSS rotation makes `135deg` point down-left, so the previous maximum was visually at the off end. The active range is now -135 degrees at zero to 0 degrees at maximum, and step 2 remains proportionally 18% into the arc. This follows the annotated physical markers rather than the frozen source spec's conflicting 270-degree angle endpoints. |
 | 67 | 2026-10-24 | **Recalibrated the volume arc to the photographed physical endpoints.** The requested minimum is -235 degrees (bottom-left) and maximum is 45 degrees (down-right), a 280-degree arc. Step 2 remains at 18% of that arc, preserving audible low startup volume while correctly aligning both endpoints. |
+| 68 | 2026-10-25 | **Fixed PR #72's Audit failure (`body-parser` 2.4.0, `undici` 8.12.3) via one-time convergence nudges, and discovered that GitHub's Dependency Graph is not indexing `pnpm-lock.yaml` at all.** [[Concept-Supply-Chain-Discipline]] previously said Dependabot security updates bump transitive dependencies in the lockfile whenever parent ranges permit the patch. Checking why no security-update PR arrived before the weekly version bump (#72) disproved that claim for this repo: `dependencyGraphManifests` and `/dependency-graph/sbom` contain only the 54 direct `package.json` and `.github/workflows/ci.yml` entries, `pnpm-lock.yaml` is absent from the graph, and `/dependabot/alerts` is `[]` across all six transitive advisories since 2026-09-30. Because GitHub's static parser drops our pnpm 11 `lockfileVersion: '9.0'` file (which includes `node@runtime:24.20.0` `type: variations` from `devEngines.runtime`) and GitHub provides no automatic dependency submission for pnpm, the `Audit` CI job (`pnpm audit`) is currently doing 100% of transitive advisory detection. Updated [[Concept-Supply-Chain-Discipline]], [[Gotchas]] and `AGENTS.md`. |
 
 See also: [[Index]], [[Home]].

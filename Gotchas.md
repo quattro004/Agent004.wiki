@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-11
+updated: 2026-10-25
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -51,6 +51,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | `pnpm audit` hits the **live** advisory database, so an untouched commit can go red between two runs — news, not a regression you caused | [[Concept-Supply-Chain-Discipline]] |
 | The *fix* usually predates the advisory by weeks — check the patched version's npm publish date before treating a red audit as new exposure | [[Concept-Supply-Chain-Discipline]] |
 | Dependabot **version** updates come from `dependabot.yml` but **security** updates are a repo *setting* needing alerts on — so a healthy PR list proves nothing; this repo ran nine version-update PRs with security updates off | [[Concept-Supply-Chain-Discipline]] |
+| Even with Dependabot alerts and security updates enabled, GitHub's static Dependency Graph drops our pnpm 11 `pnpm-lock.yaml` (`dependencyGraphManifests` lists only `package.json` and `ci.yml`, `/dependabot/alerts` is `[]`), leaving the `Audit` CI job as the only transitive advisory detector | [[Concept-Supply-Chain-Discipline]] |
 | `minimumReleaseAge` is checked *before* resolution — restore the committed lockfile, do not patch it | [[Concept-Supply-Chain-Discipline]] |
 | GitHub Actions must be pinned to full 40-character SHAs; a test enforces it | [[Concept-Supply-Chain-Discipline]] |
 | `main` requires `CI` and `Audit` by name — renaming a job without updating the required context leaves the old check pending and **blocks** merging; a conditionally skipped *job* can instead report success | [[Guide-Validation-Gate]] |
