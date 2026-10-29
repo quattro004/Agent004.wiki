@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-25
+updated: 2026-10-29
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -107,8 +107,10 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A provider's own pricing page is **not** a proxy for Bedrock's. Anthropic publishes Haiku 4.5 cache reads at $0.10/1M; Bedrock charges **$0.20 in `us-west-2`** — the single cell that differs between Regions across the whole Anthropic table | [[Decision-LLM-Model-Selection]] |
 | Prompt caching needs **4,096 tokens minimum per checkpoint**, and our system prompt alone is only ~2,990; combined prompt/tools size is unverified, so the saving is **unproven**, not automatically reachable | [[Decision-LLM-Model-Selection]] |
 | Claude bills **through AWS Marketplace**, so it appears in Cost Explorer under the provider, **not** under Amazon Bedrock. Account-wide budgets still catch it, if they measure gross of credits; a spend investigation filtered on "Bedrock" does not | [[Concept-Budget-Ceiling]] |
-| The AWS **Free plan supports no global or geographic cross-Region inference**, so our `global.` Haiku 4.5 model ID cannot ship on it (spec 003 D1) | [[Decision-LLM-Model-Selection]] |
+| The AWS **Free plan documents no global or geographic cross-Region inference**, so our `global.` Haiku 4.5 model ID cannot ship on it (spec 003 D1). **It works anyway today** (spike S0, 2026-10-29). Do not mistake that for permission: the documented rule could be enforced at any time | [[Decision-LLM-Model-Selection]] |
 | **Nova 2 Lite is cross-Region only**, so it is unusable on the Free plan too; Nova Lite v1 (`amazon.nova-lite-v1:0`) is the in-Region option | [[Source-Amazon-Nova-Lite]] |
+| A model card listing a bare in-Region ID does **not** mean the account can call it. Claude Haiku 5.5 and Haiku 4.5 on mantle both return **"not available for this account"** on our Free plan | [[Decision-LLM-Model-Selection]] |
+| Setting **`AWS_BEARER_TOKEN_BEDROCK` switches every Bedrock SDK call to API-key auth**, not just the ones you meant it for, and bearer calls need the separate IAM action `bedrock:CallWithBearerToken` | [[Concept-Credential-Hygiene]] |
 | **Lambda@Edge is unsupported on the Free plan**, so edge rewrites must be CloudFront Functions | [[Component-Infra-Stacks]] |
 | An AWS budget **counts credits by default** (`CostTypes.IncludeCredit` is `true`). On a credit-funded account it sees almost no spend and never fires | [[Concept-Budget-Ceiling]] |
 | Budgets data refreshes **up to three times a day, 8–12 hours apart**, so a budget alarm is a lagging backstop, not a limit | [[Concept-Budget-Ceiling]] |

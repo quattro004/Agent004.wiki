@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-09
+updated: 2026-10-29
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/blogs/aws/introducing-amazon-nova-sonic-human-like-voice-conversations-for-generative-ai-applications/
@@ -82,9 +82,11 @@ surface, voices, and language support". That means the event sequence and the
 missing visemes described below still apply. The card also tells customers to
 retest their own use cases rather than assume equivalent results.
 
-- **Same Regions, same price.** The announcement says it is priced the same as
-  Nova 2 Sonic, so the rates and the worked comparison below carry over. Rates
-  were not re-read. The derived 25 tokens/second has not been checked for 2.5.
+- **Same Regions, but not the same price.** The announcement says it is priced
+  the same as Nova 2 Sonic. The builder read the `us-west-2` pricing table on
+  2026-10-29, and it disagrees: **speech is about 6% dearer**, while text is
+  unchanged (see Pricing below). The derived 25 tokens/second has not been
+  checked for 2.5.
 - **No model card yet.** The Strands examples use `amazon.nova-2-5-sonic`.
   On 2026-10-09 neither that ID nor a Bedrock model card for 2.5 could be
   found. The 256K context comes only from the announcement, and it is a
@@ -171,9 +173,21 @@ client-side, so they had to be read in a browser):
 | **Nova 2 Sonic** | **Speech** | **$3.00** | **$12.00** |
 | **Nova 2 Sonic** | **Text** | **$0.33** | **$2.75** |
 
-**US West (Oregon)** — Nova 2 Sonic only; speech is identical at $3.00/$12.00,
-text is fractionally cheaper at $0.319/$2.651. Regions differ, so the region
-choice is a (small) cost decision as well as a latency one.
+**US West (Oregon)** — read again by the builder on 2026-10-29, price per 1M
+tokens:
+
+| Model | Modality | Input | Output |
+| --- | --- | --- | --- |
+| **Nova 2 Sonic** | **Speech** | **$3.00** | **$12.00** |
+| **Nova 2 Sonic** | **Text** | **$0.319** | **$2.651** |
+| **Nova 2.5 Sonic** | **Speech** | **$3.1832** | **$12.7329** |
+| **Nova 2.5 Sonic** | **Text** | **$0.319** | **$2.651** |
+
+Nova 2 Sonic's speech matches `us-east-1`, and its text is fractionally
+cheaper, so the region choice is a (small) cost decision as well as a latency
+one. **Nova 2.5 Sonic speech costs about 6.1% more** than Nova 2 Sonic's,
+despite AWS's launch announcement saying the price is the same. The worked
+comparison below uses Nova 2 Sonic's rates.
 
 The generational comparison is now historical rather than a decision — v1 is
 EOL — but it explains the shape of what remains. Nova 2 Sonic **speech** is

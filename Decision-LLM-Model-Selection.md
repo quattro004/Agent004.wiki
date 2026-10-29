@@ -1,12 +1,12 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-11
-verified: 2026-09-30
+updated: 2026-10-29
+verified: 2026-10-29
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
-  - specs/003-architecture-review/research.md@b3b2c23
+  - specs/003-architecture-review/research.md@88812d1
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html
   - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
   - https://aws.amazon.com/bedrock/pricing/
@@ -66,22 +66,42 @@ free tier could lower actual Polly charges if the account is eligible and has
 remaining allowance; its status was not checked. #47 and #49 own the
 cost-model follow-up, not an invented monthly traffic forecast here.
 
-## The Free plan cannot invoke this model ID
+## The Free plan cannot invoke this model ID — by the documented rule
 
 Spec 003's plan found this on 2026-10-11 (discrepancy D1). AWS's list of
 services for Free-plan accounts says the plan supports no multi-Region or
 cross-Region features for any service. The ID above is a **global cross-Region
-inference profile**, so this account cannot invoke the model this page
-selects. The code still names it (`packages/agent/src/index.ts:96`). Nothing
-has been deployed, so nothing has failed yet.
+inference profile**, so by that rule this account cannot invoke the model this
+page selects. The code still names it (`packages/agent/src/index.ts:96`).
 
-No in-Region route keeps the rest of the decision intact. Haiku 4.5's model
-card offers in-Region access only through the `bedrock-mantle` endpoint, which
-supports no Guardrails, and the builder requires the adopted model to support
-them. The selection describes the code as written, but **it cannot ship**.
-Spec 003's Q2 picks the replacement from in-Region candidates, currently Nova
-Lite v1 and Claude Haiku 5.5, once spike S0 has probed what the account can
-call. See [[Source-Spec-003]] and [[Source-Amazon-Nova-Lite]].
+**Spike S0 contradicted the rule in practice.** On 2026-10-29 the builder ran
+S0 in the Free-plan account, in `us-west-2`, and both the `global.` and the
+`us.` Haiku 4.5 profiles **succeeded**. The builder confirmed the account is on
+the Free plan and chose to **record the result, not adopt it**: the documented
+rule could start being enforced at any time, and a deployment built on it
+would then fail with no warning. The selection therefore still **cannot
+ship**.
+
+No in-Region route keeps the rest of the decision intact either. S0 found
+Claude **not available for this account** on both in-Region paths it tried:
+
+| Probe | Path and ID | Result |
+| --- | --- | --- |
+| S0-3 | `bedrock-mantle` Messages, `anthropic.claude-haiku-4-5` | HTTP 403 `permission_error`: "not available for this account" |
+| S0-4 | `bedrock-runtime` Converse, `anthropic.claude-haiku-5-5` | `AccessDeniedException`: "not available for this account" |
+| S0-5 | `bedrock-runtime` Converse, `amazon.nova-2-lite-v1:0` | `ValidationException`: on-demand throughput not supported; needs an inference profile |
+| S0-6 | `bedrock-runtime` Converse, `amazon.nova-lite-v1:0` | **Success** |
+
+Mantle would not have qualified anyway: it supports no Guardrails, and the
+builder requires the adopted model to support them. **Nova Lite v1 is the only
+eligible candidate** for spec 003's Q2. It can be adopted only provisionally, at
+human-read prices, and must still pass the S1 golden set and amendment A2. See
+[[Source-Spec-003]] and [[Source-Amazon-Nova-Lite]].
+
+**Haiku 4.5 is not end-of-life.** Its model card, read 2026-10-29, shows
+lifecycle **Active** with no EOL date. Its "EOL no sooner than" floor,
+2026-10-16, has passed, so a Legacy announcement can now come at any time (see
+[[Source-Bedrock-Model-Lifecycle]]).
 
 ## Three corrections from the 2026-09-29 re-check
 
@@ -167,7 +187,8 @@ the implemented decision; it does not amend the constitution.
 | Claude 3.5 Haiku | Scheduled legacy status made it a bad foundation for new work. |
 | Claude 3.5 Sonnet | Better quality but about 3x more expensive, budget-incompatible. |
 | Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. Sonnet 4 has since entered Legacy itself (EOL 2026-10-14). |
-| **Amazon Nova 2 Lite** | **Ineligible on the Free plan.** Its model card (read 2026-10-11) offers it only through cross-Region inference, so spec 003 moved the cheaper-model evaluation for **#50** to Nova Lite v1. It is cheaper per token (3.3x input, 2x output) and ships built-in web grounding and a code interpreter. See [[Source-Amazon-Nova-Lite]]. |
+| **Amazon Nova 2 Lite** | **Ineligible on the Free plan.** Its model card (read 2026-10-11) offers it only through cross-Region inference, and spike S0 confirmed it on 2026-10-29: a bare-ID call returns `ValidationException`. Spec 003 therefore moved the cheaper-model evaluation for **#50** to Nova Lite v1. It is cheaper per token (3.3x input, 2x output) and ships built-in web grounding and a code interpreter. See [[Source-Amazon-Nova-Lite]]. |
+| **Claude Haiku 5.5** | **Not available for this account** (spike S0-4, 2026-10-29), although its card lists a bare in-Region `bedrock-runtime` ID. |
 
 ## Status/verification
 
@@ -175,7 +196,9 @@ Rates and lifecycle re-verified against the AWS model card and the Bedrock
 pricing page on **2026-09-29**, in both `us-east-1` and `us-west-2`. The
 selection itself is unchanged; three cost-model details were corrected above.
 On **2026-10-11** spec 003's plan found that the Free plan cannot invoke the
-selected ID at all; the replacement is a spec 003 decision, not yet made.
+selected ID at all. On **2026-10-29** spike S0 showed it can in practice, but the
+builder chose not to rely on that, and left Nova Lite v1 as the only eligible
+replacement. The replacement is still a spec 003 decision, not yet made.
 
 Re-check this page before changing [[Component-Agent-Runtime]] or the cost
 assumptions on [[Concept-Budget-Ceiling]]. The specific triggers to watch for

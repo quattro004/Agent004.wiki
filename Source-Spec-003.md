@@ -1,12 +1,13 @@
 <!--meta
 type: source
 status: draft
-updated: 2026-10-18
+updated: 2026-10-29
 verified: 2026-10-11
 sources:
   - specs/003-architecture-review/spec.md@b3b2c23
   - specs/003-architecture-review/plan.md@b3b2c23
   - specs/003-architecture-review/research.md@b3b2c23
+  - specs/003-architecture-review/research.md@88812d1
   - specs/003-architecture-review/quickstart.md@b3b2c23
 related: [Source-Spec-001, Source-Constitution, Guide-Deployment, Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Gotchas]
 -->
@@ -40,9 +41,9 @@ that added the plan. Once the branch merges, the live
 
 | Question | Planned decision |
 | --- | --- |
-| Q0 Inference path | In-Region model IDs only, in `us-west-2`. The AWS Free plan supports no cross-Region inference, so the code's `global.` Haiku 4.5 profile cannot ship. Spike S0 probes which candidates this account can call |
+| Q0 Inference path | In-Region model IDs only, in `us-west-2`. The AWS Free plan documents no cross-Region inference, so the code's `global.` Haiku 4.5 profile cannot ship. Spike S0 (2026-10-29) found the profile does work in this account today; the builder chose not to rely on it |
 | Q1 Voice | Polly Neural, synthesized **server-side** in the runtime and streamed with the reply. Speech marks are dropped. The Identity Pool and all browser AWS credentials go |
-| Q2 Text model | Cheapest candidate that is in-Region, supports Guardrails on its path, and passes the golden set. Nova Lite v1 meets the documented gates; Claude Haiku 5.5 is a new candidate pending S0 |
+| Q2 Text model | Cheapest candidate that is in-Region, supports Guardrails on its path, and passes the golden set. After S0, **Nova Lite v1 is the only eligible candidate**: Claude Haiku 4.5 (mantle) and 5.5 are "not available for this account" |
 | Q3 Personality | Deferred with #42; the system prompt alone ships |
 | Q4 Transport | `fetch` POST through a CloudFront `/runtimes/*` behavior to AgentCore Runtime, which validates a Cognito JWT and streams **SSE**. The API Gateway WebSocket path is deleted |
 | Q5 Identity and caps | Identity is the verified token `sub`; client `sessionId` and `actorId` are ignored (#55). Counted sessions and rate limits live in a DynamoDB control table |
@@ -56,9 +57,11 @@ operations alarms go to their own topic in a new ops stack.
 
 ## What the plan still waits on
 
-- **Spikes** S0 (probe matrix), S1 (golden set), S2 (real prompt tokens) and S4
-  (whether runtime state survives Runtime V2's 120-second idle reclaim). Each
-  needs a cost estimate and the builder's approval before it runs.
+- **Spikes** S1 (golden set), S2 (real prompt tokens) and S4 (whether runtime
+  state survives Runtime V2's 120-second idle reclaim). Each needs a cost
+  estimate and the builder's approval before it runs. **S0 ran on
+  2026-10-29**; its results are on [[Decision-LLM-Model-Selection]].
+  Polly (S0-7) works on this plan, so Q1's voice path stands.
 - **Prices a human must read**, because the model, Polly and several
   infrastructure pricing tables render client-side.
 - **Builder confirmations**: how the Google client secret reaches Cognito, the
@@ -87,8 +90,8 @@ The results now live on their owning pages:
 
 | # | Verdict | Owning page |
 | --- | --- | --- |
-| D1 | Verified: the Free plan supports no cross-Region inference | [[Decision-LLM-Model-Selection]], [[Component-Agent-Runtime]] |
-| D2 | **Refuted in part**: Nova 2 Lite is cross-Region only, so it is no Free-plan fallback | [[Source-Amazon-Nova-Lite]] |
+| D1 | Verified against AWS documentation: the Free plan supports no cross-Region inference. **Contradicted in practice** by spike S0 (2026-10-29); recorded, not relied on | [[Decision-LLM-Model-Selection]], [[Component-Agent-Runtime]] |
+| D2 | **Refuted in part**: Nova 2 Lite is cross-Region only, so it is no Free-plan fallback (confirmed by S0-5) | [[Source-Amazon-Nova-Lite]] |
 | D5 | Conflict stands; the projection assumes no Polly free tier | [[Source-Amazon-Polly]] |
 | D6 | Verified: Budgets include credits unless told not to | [[Concept-Budget-Ceiling]] |
 | D7 | Verified: Budgets data refreshes up to three times a day | [[Concept-Budget-Ceiling]] |

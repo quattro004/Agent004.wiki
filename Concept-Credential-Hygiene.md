@@ -1,12 +1,15 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-11
-verified: 2026-10-11
+updated: 2026-10-29
+verified: 2026-10-29
 sources:
   - .specify/memory/constitution.md
   - packages/infra/lib/cognito-stack.ts
   - https://strandsagents.com/docs/user-guide/sdk/tools/index.md
+  - https://docs.aws.amazon.com/bedrock/latest/userguide/api-keys-how.html
+  - https://docs.aws.amazon.com/service-authorization/latest/reference/list_bedrock-mantle.html
+  - specs/003-architecture-review/scripts/s0-probe.ts@88812d1
 related: [Source-Constitution, Concept-Budget-Ceiling, Concept-IP-And-Legal-Posture, Component-Agent-Runtime, Source-AWS-Prescriptive-Guidance-Strands-Agents]
 -->
 
@@ -79,5 +82,30 @@ secret, stop the task and change the workflow. Do not work around the rule.
 This page pairs with [[Concept-Supply-Chain-Discipline]] because secret safety
 and dependency safety are the two main substitutes for a dedicated security
 team.
+
+## Bedrock API keys take over the SDK
+
+A short-term Bedrock API key is a convenient temporary credential for one-off
+probes, but it changes more than it looks. Verified 2026-10-29 during spec
+003's spike S0, against the pinned AWS SDK for JavaScript v3:
+
+- **Setting `AWS_BEARER_TOKEN_BEDROCK` switches every Bedrock client to
+  API-key auth.** `@aws-sdk/core` sets the auth-scheme preference to
+  `httpBearerAuth` whenever the variable exists, so calls you meant to sign
+  with SigV4 use the key instead. Other services, Polly for example, still use
+  the exported IAM credentials.
+- **Bearer calls need their own IAM action**: `bedrock:CallWithBearerToken`,
+  and `bedrock-mantle:CallWithBearerToken` for the mantle endpoint. Without it,
+  every call fails with an IAM denial *before* any plan or model check, which
+  proves nothing about the plan or the model.
+- **A short-term key carries the permissions of whoever generated it**, for at
+  most 12 hours and only in that Region (AWS "How Amazon Bedrock API keys
+  work"). Generate it as the least-privilege identity, and make it again after
+  changing that identity's policy.
+- **The mantle endpoint rejects a request that sends the key in both
+  `Authorization` and `x-api-key`** (HTTP 401). Send it only as
+  `Authorization: Bearer`.
+
+Clear the variable when the probe is done, as with any temporary credential.
 
 See also: [[Source-Constitution]], [[Concept-Supply-Chain-Discipline]].

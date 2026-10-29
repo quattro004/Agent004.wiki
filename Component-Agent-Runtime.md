@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-11
+updated: 2026-10-29
 verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
@@ -146,8 +146,10 @@ findings about current code. The fixes are planned, not built. See
 [[Source-Spec-003]].
 
 - **D1: the model ID cannot ship on the Free plan.** `index.ts:96` uses the
-  `global.` Claude Haiku 4.5 profile. AWS Free-plan accounts support no global
-  or geographic cross-Region inference. See [[Decision-LLM-Model-Selection]].
+  `global.` Claude Haiku 4.5 profile. AWS documents no global or geographic
+  cross-Region inference on the Free plan. Spike S0 found the profile works in
+  this account today, but the builder chose not to rely on it. See
+  [[Decision-LLM-Model-Selection]].
 - **N1: usage is read from a field that does not exist.** `extractUsage`
   (`index.ts:44-51`) reads `result.usage`, but Strands SDK 1.20.0 reports
   usage at `result.metrics.accumulatedUsage` (`telemetry/meter.d.ts:149`).
