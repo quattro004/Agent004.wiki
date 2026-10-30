@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-11
+updated: 2026-10-30
 verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
@@ -100,10 +100,13 @@ ceiling should be applied:
   per-session cap decided up front, not added later.
 - **Memory is the component most likely to breach $10.** AWS's own worked
   example — 100,000 short-term events, 10,000 stored records, 20,000 retrievals
-  — comes to **$42.50/month**. That example was read on 2026-09-29, before
-  short-term pricing changed on 2026-10-06, and has not been recomputed. Spec
-  003 plans to ship Memory in the first deployment, so its sizing is a
-  decision we still get to make deliberately. See [[Source-AgentCore-Pricing]].
+  — came to **$42.50/month** on 2026-09-29. After short-term pricing changed
+  on 2026-10-06, AWS recomputed it at **$18.97/month** (read 2026-10-30),
+  mostly long-term storage and retrieval. Spec 003 plans to ship Memory in the
+  first deployment, so its sizing is a decision we still get to make
+  deliberately. The strategy kind also moves the bill: built-in strategies
+  include extraction, while overrides bill it as Bedrock usage. See
+  [[Source-AgentCore-Pricing]] and [[Source-AgentCore-Long-Term-Memory]].
 - **Runtime v2 is not free.** It costs about **42% more CPU-hour and 79% more
   GB-hour than v1**. [[Decision-AgentCore-Runtime-V2]] chose v2 for fast cold
   starts without recording a premium, because the premium was not known here.

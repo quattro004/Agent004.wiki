@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-29
+updated: 2026-10-30
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -116,7 +116,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Budgets data refreshes **up to three times a day, 8–12 hours apart**, so a budget alarm is a lagging backstop, not a limit | [[Concept-Budget-Ceiling]] |
 | Budgets sends an ACTUAL alert **once per budget per period**. After a mid-month recovery the same hard stop cannot fire again that month | [[Concept-Budget-Ceiling]] |
 | Cost-allocation tags take up to **24 hours to appear and 24 more to activate**, so tag-filtered spend views lag a new deployment by up to two days | [[Concept-Budget-Ceiling]] |
-| AgentCore Memory **short-term pricing changed on 2026-10-06**: billed per GB with a 12 KB minimum per event, not per 1,000 events. AWS's $42.50 worked example predates it | [[Source-AgentCore-Pricing]] |
+| AgentCore Memory **short-term pricing changed on 2026-10-06**: billed per GB with a 12 KB minimum per event, not per 1,000 events. AWS's $42.50 worked example predates it and is now $18.97 | [[Source-AgentCore-Pricing]] |
+| AgentCore Memory's **built-in strategies route inference cross-Region** (`us-west-2` can run in `us-east-1` or `us-east-2`), which the Free plan forbids. Overrides avoid it, but bill model usage separately, need an execution role, and cannot override summary extraction | [[Source-AgentCore-Long-Term-Memory]] |
 | AgentCore Memory's `eventExpiryDuration` covers **short-term events only**; extracted long-term records never expire, so a retention window needs a pruner | [[Component-Agent-Runtime]] |
 | Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date | [[Source-AgentCore-Web-Search-Tool]] |
 | AgentCore Evaluations' **built-in evaluators route inference cross-Region** automatically, which the Free plan forbids. Only custom evaluators with an in-Region judge avoid it, and they bill model usage separately | [[Source-AgentCore-Evaluations]] |

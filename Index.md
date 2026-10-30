@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-11
+updated: 2026-10-30
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -107,6 +107,7 @@ reading the original, while keeping a citable link back.
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]
 - [[Source-AgentCore-Evaluations]] — managed LLM-as-judge agent evaluation; an alternative scorer for the golden set, **not adopted**
 - [[Source-AWS-Pricing-Calculator]] — whole-stack estimates; the public calculator excludes Free Tier, so it prices **gross**. In-console bill estimates cost $2 each after five a month, and share links expire after a year
+- [[Source-AgentCore-Long-Term-Memory]] — how extraction and consolidation work. The docs it links show **built-in strategies run inference cross-Region**, which conflicts with spec 003's in-Region rule. The INVALID-record claim is unconfirmed
 - [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool
 - [[Source-Amazon-Polly]] — the TTS service we use: engines, real rates, the **free-tier expiry**, speech marks
 - [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted. Nova 2.5 Sonic (October 2026) is the same price, but has **no model card yet** and falls under the newer lifecycle policy

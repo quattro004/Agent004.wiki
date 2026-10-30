@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-01
+updated: 2026-10-30
 verified: 2026-10-01
 sources:
   - https://aws.amazon.com/blogs/machine-learning/
@@ -77,7 +77,8 @@ The genuinely relevant observations are narrower:
    for Python, and the TypeScript `bedrock-agentcore` 0.4.5 package exports a
    `memory/strands` integration whose API is unread. Whichever is chosen
    inherits Strands' **single-writer** session semantics — see
-   [[Source-Strands-Harness-Docs]].
+   [[Source-Strands-Harness-Docs]]. AgentCore Memory's built-in strategies
+   also run inference cross-Region; see [[Source-AgentCore-Long-Term-Memory]].
 2. **Harness going GA** means the managed agent loop is now a real alternative
    to running the Strands loop ourselves. We have reasons to keep control of the
    loop; they should be restated rather than assumed.

@@ -1,12 +1,12 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-18
+updated: 2026-10-30
 verified: 2026-09-29
 sources:
   - https://aws.amazon.com/bedrock/agentcore/pricing/
   - specs/003-architecture-review/research.md@b3b2c23
-related: [Concept-Budget-Ceiling, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Source-AgentCore-Platform-2026, Source-Spec-003, Index]
+related: [Concept-Budget-Ceiling, Decision-AgentCore-Runtime-V2, Component-Agent-Runtime, Source-AgentCore-Platform-2026, Source-Spec-003, Source-AgentCore-Long-Term-Memory, Index]
 -->
 
 # Source: AgentCore pricing
@@ -88,15 +88,21 @@ not by count. Re-read on 2026-10-11:
 
 Before the change, short-term events cost $0.25 per 1,000 events.
 
-**AWS's worked example, read on 2026-09-29, cost more than four times our
-entire budget:** 100,000 short-term events + 10,000 stored records + 20,000
-retrievals = **$42.50/month**. That was at the old per-event rate and has not
-been recomputed. Spec 003's plan estimates short-term ingestion at about
-$0.0006 per 50-turn session. Whether the built-in strategies' extraction model
-is billed separately is **unverified**, and the plan must resolve it before its
-projection passes. Memory sizing stays a first-class design constraint, now
-that spec 003 plans to ship Memory in the first deployment (see
-[[Source-Spec-003]]).
+**AWS's worked example still costs nearly twice our entire budget.** It is
+100,000 short-term events, 10,000 stored records and 20,000 retrievals. On
+2026-09-29 it came to **$42.50/month** at the old per-event rate. AWS has since
+recomputed it at **$18.97/month** (read 2026-10-30). Long-term storage
+($7.50) and retrieval ($10.00) now dominate it, not short-term events. Spec
+003's plan estimates short-term ingestion at about $0.0006 per 50-turn session.
+
+**Extraction cost depends on the strategy kind** (read 2026-10-30). Built-in
+strategies "include automatic processing", so the $0.75 per 1,000 records
+covers the extraction model. Built-in with overrides strategies store records
+at $0.25 per 1,000, but bill their extraction and consolidation model usage to
+your account. Built-in strategies also route inference cross-Region, which
+may push spec 003 toward overrides. See [[Source-AgentCore-Long-Term-Memory]].
+Memory sizing stays a first-class design constraint, now that spec 003 plans
+to ship Memory in the first deployment (see [[Source-Spec-003]]).
 
 ## Evaluations
 

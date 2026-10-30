@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: draft
-updated: 2026-10-29
+updated: 2026-10-30
 verified: 2026-10-11
 sources:
   - specs/003-architecture-review/spec.md@b3b2c23
@@ -82,6 +82,14 @@ a Lambda streaming proxy. [[Source-Lambda-Web-Functions]] (2026-10-22) describes
 a Lambda form factor that runs a plain Hono or Express SSE server behind
 CloudFront OAC, with `Authorization` passthrough documented. It is recorded as a
 suggestion, not a plan change: it needs a clarification before it replaces anything.
+
+**Q8's Memory strategies conflict with Q0.** AWS documents that AgentCore
+Memory's built-in strategies run inference cross-Region. From `us-west-2`, that
+means `us-east-1` or `us-east-2`. The plan uses all three built-ins, but Q0
+allows in-Region inference only. [[Source-AgentCore-Long-Term-Memory]]
+(2026-10-30) sets out three ways out: overrides with Nova Lite v1, a
+self-managed strategy, or accepting cross-Region inference. It is recorded, not
+resolved, because choosing one needs a clarification.
 
 ## Corrections it made to this wiki
 

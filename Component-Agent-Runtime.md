@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-29
+updated: 2026-10-30
 verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
@@ -138,6 +138,8 @@ Memory extraction is pattern-based. It can extract:
 - summaries after at least five user turns.
 
 `createMemoryAdapter()` namespaces records as `/max-height/{actorId}/`, retrieves top 10 records, stores records with batch create, lists records, deletes one record, and wipes all records for an actor. Retrieval failures degrade to an empty list.
+
+Spec 003 plans to replace this regex extraction with AgentCore's built-in strategies. Those strategies run inference cross-Region, so that plan conflicts with the in-Region rule. Storing records with batch create is, in AWS's terms, a **self-managed** strategy, which is one of the ways out. See [[Source-AgentCore-Long-Term-Memory]].
 
 ## What spec 003's plan found
 
