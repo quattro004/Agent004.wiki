@@ -180,6 +180,9 @@ Three properties make the $10 hard stop a lagging backstop, not a limit:
   sets no cost types. On an account funded by Free-plan credits, the budget
   sees spend net of credits, close to zero, and never fires. Measuring gross
   means setting `IncludeCredit`, and the refund and discount flags, to `false`.
+  The Free plan ends in December 2026, and remaining credits carry over to
+  the Paid plan ([[Decision-AWS-Account-Plan]]), so this still applies after
+  the upgrade.
 - **Data lags by hours.** "AWS Budgets information is updated up to three
   times a day. Updates typically occur between 8 to 12 hours after the
   previous update" (Budgets console help). Spend can run for most of a day

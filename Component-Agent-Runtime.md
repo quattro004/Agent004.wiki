@@ -150,7 +150,9 @@ findings about current code. The fixes are planned, not built. See
 - **D1: the model ID cannot ship on the Free plan.** `index.ts:96` uses the
   `global.` Claude Haiku 4.5 profile. AWS documents no global or geographic
   cross-Region inference on the Free plan. Spike S0 found the profile works in
-  this account today, but the builder chose not to rely on it. See
+  this account today, but the builder chose not to rely on it. The Free plan
+  ends in December 2026 and rejects nothing ([[Decision-AWS-Account-Plan]]),
+  so after the upgrade D1 becomes a cost and model-lifecycle question. See
   [[Decision-LLM-Model-Selection]].
 - **N1: usage is read from a field that does not exist.** `extractUsage`
   (`index.ts:44-51`) reads `result.usage`, but Strands SDK 1.20.0 reports

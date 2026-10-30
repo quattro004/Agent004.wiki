@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-29
+updated: 2026-10-30
 verified: 2026-10-29
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -98,6 +98,14 @@ eligible candidate** for spec 003's Q2. It can be adopted only provisionally, at
 human-read prices, and must still pass the S1 golden set and amendment A2. See
 [[Source-Spec-003]] and [[Source-Amazon-Nova-Lite]].
 
+**The Free-plan premise no longer holds (builder, 2026-10-30).** The Free plan
+expires in December 2026, and nothing is to be rejected because of it. See
+[[Decision-AWS-Account-Plan]]. After the upgrade, this ID and Nova 2 Lite are
+eligible again, and whether Haiku 5.5 or mantle open up needs a re-probe. Cost
+still separates the candidates: Haiku 4.5 costs about 17x Nova Lite v1 for
+input and 21x for output. Revising Q2's candidate set is a spec 003
+clarification.
+
 **Haiku 4.5 is not end-of-life.** Its model card, read 2026-10-29, shows
 lifecycle **Active** with no EOL date. Its "EOL no sooner than" floor,
 2026-10-16, has passed, so a Legacy announcement can now come at any time (see
@@ -187,8 +195,8 @@ the implemented decision; it does not amend the constitution.
 | Claude 3.5 Haiku | Scheduled legacy status made it a bad foundation for new work. |
 | Claude 3.5 Sonnet | Better quality but about 3x more expensive, budget-incompatible. |
 | Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. Sonnet 4 has since entered Legacy itself (EOL 2026-10-14). |
-| **Amazon Nova 2 Lite** | **Ineligible on the Free plan.** Its model card (read 2026-10-11) offers it only through cross-Region inference, and spike S0 confirmed it on 2026-10-29: a bare-ID call returns `ValidationException`. Spec 003 therefore moved the cheaper-model evaluation for **#50** to Nova Lite v1. It is cheaper per token (3.3x input, 2x output) and ships built-in web grounding and a code interpreter. See [[Source-Amazon-Nova-Lite]]. |
-| **Claude Haiku 5.5** | **Not available for this account** (spike S0-4, 2026-10-29), although its card lists a bare in-Region `bedrock-runtime` ID. |
+| **Amazon Nova 2 Lite** | **Ineligible on the Free plan, which is temporary** ([[Decision-AWS-Account-Plan]]); reopened once the account upgrades. Its model card (read 2026-10-11) offers it only through cross-Region inference, and spike S0 confirmed it on 2026-10-29: a bare-ID call returns `ValidationException`. Spec 003 therefore moved the cheaper-model evaluation for **#50** to Nova Lite v1. It is cheaper per token (3.3x input, 2x output) and ships built-in web grounding and a code interpreter. See [[Source-Amazon-Nova-Lite]]. |
+| **Claude Haiku 5.5** | **Not available for this account** (spike S0-4, 2026-10-29), although its card lists a bare in-Region `bedrock-runtime` ID. Whether the Free plan caused this is unverified; re-probe after the upgrade. |
 
 ## Status/verification
 
@@ -198,7 +206,9 @@ selection itself is unchanged; three cost-model details were corrected above.
 On **2026-10-11** spec 003's plan found that the Free plan cannot invoke the
 selected ID at all. On **2026-10-29** spike S0 showed it can in practice, but the
 builder chose not to rely on that, and left Nova Lite v1 as the only eligible
-replacement. The replacement is still a spec 003 decision, not yet made.
+replacement. The replacement is still a spec 003 decision, not yet made. On
+**2026-10-30** the builder ruled that the temporary Free plan rejects nothing
+([[Decision-AWS-Account-Plan]]), so the candidate set reopens.
 
 Re-check this page before changing [[Component-Agent-Runtime]] or the cost
 assumptions on [[Concept-Budget-Ceiling]]. The specific triggers to watch for

@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-18
+updated: 2026-10-30
 verified: 2026-10-18
 sources:
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html
@@ -105,7 +105,10 @@ The pricing table was **human-read on 2026-10-18** and matches
    to avoid cross-Region inference (CRIS) is a **custom evaluator** with an
    in-Region judge. This is an **inference**, not a test: no call has been
    made. The doc samples also use `global.` judge model IDs, which the Free
-   plan cannot run.
+   plan cannot run. **This is temporary.** The Free plan expires in December
+   2026, and the builder ruled that it rejects nothing
+   ([[Decision-AWS-Account-Plan]]). After the upgrade, built-ins are a
+   question of cost and fit only, and item 2 already says they do not fit.
 2. **Built-in evaluators do not measure the character.** Helpfulness and
    Correctness reward a generic assistant, which is the opposite of the
    personality bar ([[Source-Personality-Bible]]). The six-dimension rubric
@@ -131,7 +134,8 @@ The pricing table was **human-read on 2026-10-18** and matches
 
 **Unverified:**
 
-- Whether a built-in evaluator call actually fails on a Free-plan account.
+- Whether a built-in evaluator call actually fails on a Free-plan account
+  (moot after the upgrade).
 - Whether `@aws-sdk/client-bedrock-agentcore` exports an `EvaluateCommand`;
   the check timed out.
 - The Simulation and Online pages were not read.

@@ -56,6 +56,7 @@ Every page on this wiki. Read this first; drill in from here.
 ## Decisions — why it is the way it is
 
 - [[Decision-LLM-Model-Selection]]
+- [[Decision-AWS-Account-Plan]] — Free plan is temporary (expires December 2026); rejects nothing
 - [[Decision-Strands-SDK]]
 - [[Decision-AgentCore-Runtime-V2]] — V2 CDK **target**, not yet constructed or constitutionally reconciled
 - [[Decision-Polly-Voice]]

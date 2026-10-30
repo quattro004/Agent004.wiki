@@ -109,10 +109,11 @@ messages", and uses assistant messages only as context
    changes the calculation for Memory. AWS documents "no additional cost for
    using cross-region inference" for AgentCore Memory, and built-in pricing
    already includes the extraction model. The cost reason may therefore not
-   apply here. The Free-plan reason still does: S0 shows the rule is not
-   enforced today, but AWS documents it. `research.md` gives that
-   enforcement risk as the reason, not cost, so the two need reconciling in
-   the spec. Three ways out, **none chosen**:
+   apply here. `research.md` gives Free-plan enforcement risk as the reason.
+   But the builder also ruled that the temporary Free plan rejects nothing
+   ([[Decision-AWS-Account-Plan]]), so that reason lapses when the account
+   upgrades in December 2026. The spec still needs to reconcile this. Three
+   ways out, **none chosen**:
    - **Built-in with overrides**, using Nova Lite v1, the only S0-eligible
      model. It adds an execution role (P11) and model usage that the breaker
      must count. Summary cannot override extraction, so it may still run
@@ -122,8 +123,8 @@ messages", and uses assistant messages only as context
      `BatchCreateMemoryRecords`, which `memory-api.md` plans to remove.
    - **Built-ins as planned.** This accepts cross-Region inference, against
      Q0 as written. On cost alone it is likely the cheapest option at our
-     scale, because there is no model bill and no execution role. It still
-     carries the Free-plan enforcement risk.
+     scale, because there is no model bill and no execution role. Its only
+     other objection, the Free plan, is temporary.
 
    Choosing one is a spec 003 clarification, not a wiki edit: it changes the
    cost model and needs a constitution check.
@@ -158,8 +159,8 @@ messages", and uses assistant messages only as context
   default. Whether a display name counts, and so whether the alias helper
   still has a job, was not checked against the docs.
 - Whether a built-in strategy call fails on a Free-plan account. S0 suggests
-  cross-Region calls may work today, but the decision not to rely on that
-  stands.
+  cross-Region calls may work today. This matters only until the upgrade
+  ([[Decision-AWS-Account-Plan]]).
 
 See also: [[Component-Agent-Runtime]], [[Concept-Budget-Ceiling]],
 [[Source-AgentCore-Platform-2026]].

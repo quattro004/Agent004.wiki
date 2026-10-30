@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-29
+updated: 2026-10-30
 verified: 2026-10-29
 sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
@@ -67,6 +67,12 @@ candidate: both Claude in-Region paths returned "not available for this
 account". It still has to clear the personality gate,
 and adopting it needs a constitution amendment, because it is not Haiku-class.
 Its prices were not read here. See [[Source-Spec-003]].
+
+**This eligibility is temporary.** The Free plan expires in December 2026,
+and the builder ruled on 2026-10-30 that it rejects nothing
+([[Decision-AWS-Account-Plan]]). After the upgrade, Nova 2 Lite is callable
+through an inference profile. It then competes with Nova Lite v1 on price and
+on the golden set, not on eligibility.
 
 ## What Nova 2 Lite adds
 

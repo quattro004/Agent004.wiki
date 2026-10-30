@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-18
+updated: 2026-10-30
 verified: 2026-10-18
 sources:
   - .specify/memory/constitution.md
@@ -40,8 +40,9 @@ Nothing has scored it yet: spec 001's T070 never ran. Spec 003's S1 spike
 bar over all 65 cases. Deterministic checks run first, then an offline Bedrock
 judge script, then builder spot-checks. [[Source-AgentCore-Evaluations]] is the
 managed alternative. Its custom evaluators could hold the six rubric dimensions
-and a Lambda could run the auto-fail checks. But it is a new AWS service, its
-built-in evaluators probably cannot run on the Free plan, and it is not adopted.
+and a Lambda could run the auto-fail checks. But it is a new AWS service, and
+it is not adopted. Its built-in evaluators run cross-Region, which matters only
+until the Free plan ends ([[Decision-AWS-Account-Plan]]).
 
 For implementation work, this means:
 

@@ -94,6 +94,13 @@ budget-driven, not absolute. AWS says Memory's cross-Region inference costs
 nothing extra, so the remaining objection is Free-plan enforcement risk. It is
 recorded, not resolved, because choosing one needs a clarification.
 
+**Q0's premise is temporary.** On 2026-10-30 the builder ruled that nothing is
+rejected because of the Free plan, which expires in December 2026
+([[Decision-AWS-Account-Plan]]). Q0, the Q2 candidate set, D1, D2 and the
+Memory choice above all rest on it. The plan below is recorded as written.
+Revising it needs `/speckit.clarify` and a constitution check, because it
+changes the cost model.
+
 ## Corrections it made to this wiki
 
 The plan verified or refuted the D-series claims against AWS documentation.

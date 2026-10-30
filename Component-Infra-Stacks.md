@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-11
+updated: 2026-10-30
 verified: 2026-10-02
 sources:
   - packages/infra/lib/agent-stack.ts
@@ -155,8 +155,11 @@ Spec 003's plan replaces `errorResponses` with a CloudFront Function on the
 default behavior only. The function rewrites any URI whose last segment has
 no `.` to `/index.html`. Two constraints shaped it:
 
-- **Lambda@Edge is not an option.** The AWS Free plan does not support it
+- **Lambda@Edge was not an option.** The AWS Free plan does not support it
   ([supported services](https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html), re-read 2026-10-11).
+  The Free plan is temporary ([[Decision-AWS-Account-Plan]]), so this
+  constraint lapses. A CloudFront Function remains the cheaper fit for a URI
+  rewrite.
 - **`cloudfront.Function` defaults to the JavaScript 1.0 runtime**
   (`aws-cloudfront/lib/function.d.ts:88`, `aws-cdk-lib` 2.272.0), so the plan
   sets `FunctionRuntime.JS_2_0` explicitly.
@@ -172,7 +175,7 @@ This is a plan; the stack still has `errorResponses`. See [[Source-Spec-003]].
 - **Never publish anything else to `BudgetHardStopTopic`.** Every message revokes guest access. Ops alarms (T111) need their own topic (deviation C8).
 - **CloudFront `errorResponses` are distribution-wide.** A SPA's 403/404 fallback rewrites every origin's errors, APIs included, into an HTML 200 (see N6 above).
 - **`cloudfront.Function` defaults to JavaScript 1.0.** Set `runtime: FunctionRuntime.JS_2_0` explicitly.
-- **Lambda@Edge is unavailable on the AWS Free plan.** Use a CloudFront Function for edge rewrites.
+- **Lambda@Edge is unavailable on the AWS Free plan**, until the account upgrades in December 2026 ([[Decision-AWS-Account-Plan]]). A CloudFront Function is cheaper for edge rewrites anyway.
 - **`Tags.of` does not reach `CfnBudget`.** In `aws-cdk-lib` 2.272.0 it is not `ITaggable` (`aws-budgets/lib/budgets.generated.d.ts:14`); a budget's tags must go in its own `resourceTags`.
 - **The budget's defaults count credits.** `BudgetStack` sets no `CostTypes`, so `IncludeCredit` is `true` and Free-plan credits can hide all spend. See [[Concept-Budget-Ceiling]].
 - **The deployment CSP omits Polly.** The browser calls Polly directly, but
