@@ -99,9 +99,20 @@ messages", and uses assistant messages only as context
    uses one `CfnMemory` with the built-in semantic, summary and user-preference
    strategies (`research.md` § Q8). But Q0 allows in-Region inference only:
    the Free plan documents no cross-Region inference. On 2026-10-29, the
-   builder also decided never to adopt it, even though S0 found that it works
+   builder chose not to rely on it, even though S0 found that it works
    ([[Decision-LLM-Model-Selection]]). This is the same trap as
-   [[Source-AgentCore-Evaluations]]. Three ways out, **none chosen**:
+   [[Source-AgentCore-Evaluations]].
+
+   **The builder clarified on 2026-10-30 that this stance is not absolute.**
+   It is driven by the budget ([[Concept-Budget-Ceiling]]): cross-Region
+   routing out of `us-west-2` was avoided because it might cost more. That
+   changes the calculation for Memory. AWS documents "no additional cost for
+   using cross-region inference" for AgentCore Memory, and built-in pricing
+   already includes the extraction model. The cost reason may therefore not
+   apply here. The Free-plan reason still does: S0 shows the rule is not
+   enforced today, but AWS documents it. `research.md` gives that
+   enforcement risk as the reason, not cost, so the two need reconciling in
+   the spec. Three ways out, **none chosen**:
    - **Built-in with overrides**, using Nova Lite v1, the only S0-eligible
      model. It adds an execution role (P11) and model usage that the breaker
      must count. Summary cannot override extraction, so it may still run
@@ -110,7 +121,9 @@ messages", and uses assistant messages only as context
      `memoryAdapter.ts` already stores records this way with
      `BatchCreateMemoryRecords`, which `memory-api.md` plans to remove.
    - **Built-ins as planned.** This accepts cross-Region inference, against
-     Q0 and the builder's decision.
+     Q0 as written. On cost alone it is likely the cheapest option at our
+     scale, because there is no model bill and no execution role. It still
+     carries the Free-plan enforcement risk.
 
    Choosing one is a spec 003 clarification, not a wiki edit: it changes the
    cost model and needs a constitution check.

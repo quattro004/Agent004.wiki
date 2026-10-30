@@ -88,8 +88,11 @@ Memory's built-in strategies run inference cross-Region. From `us-west-2`, that
 means `us-east-1` or `us-east-2`. The plan uses all three built-ins, but Q0
 allows in-Region inference only. [[Source-AgentCore-Long-Term-Memory]]
 (2026-10-30) sets out three ways out: overrides with Nova Lite v1, a
-self-managed strategy, or accepting cross-Region inference. It is recorded, not
-resolved, because choosing one needs a clarification.
+self-managed strategy, or accepting cross-Region inference. On 2026-10-30, the
+builder clarified that the stance against cross-Region inference is
+budget-driven, not absolute. AWS says Memory's cross-Region inference costs
+nothing extra, so the remaining objection is Free-plan enforcement risk. It is
+recorded, not resolved, because choosing one needs a clarification.
 
 ## Corrections it made to this wiki
 
