@@ -51,26 +51,38 @@ now goes back to cost, quality and the constitution. None is adopted here.
 | --- | --- | --- |
 | Claude Haiku 4.5 `global.` profile (spec 003 D1) | Documented as unsupported. S0 found it works; the builder chose record-only | Eligible after the upgrade. Cost: $1 / $5 per 1M tokens, against Nova Lite v1's $0.06 / $0.24. Its EOL floor has passed, so it could move to Legacy pricing. See [[Decision-LLM-Model-Selection]] |
 | Nova 2 Lite (D2) | Cross-Region only, so ineligible | Eligible through an inference profile. See [[Source-Amazon-Nova-Lite]] |
-| Claude Haiku 5.5, Haiku 4.5 on mantle | "Not available for this account" (S0-3, S0-4) | **Unknown.** Whether the Free plan caused this is unverified. Re-probe after the upgrade |
+| Claude Haiku 5.5, Haiku 4.5 on mantle | "Not available for this account" (S0-3, S0-4) | **Unknown.** S0-4 tried Haiku 5.5's bare ID, but its card lists **no in-Region `bedrock-runtime` endpoint** (read 2026-10-30), only `us.` and `global.` profiles. Spec 003 adds probe S0-9 for the `us.` profile. If that is also refused, suspect the Free plan and re-probe after the upgrade |
 | AgentCore Memory built-in strategies | Run inference cross-Region | AWS documents no extra charge for that. See [[Source-AgentCore-Long-Term-Memory]] |
 | AgentCore Evaluations built-in evaluators | Run inference cross-Region | A cost and fit question only. See [[Source-AgentCore-Evaluations]] |
 | Lambda@Edge | Unsupported on the Free plan | Available. The planned CloudFront Function is still cheaper and simpler. See [[Component-Infra-Stacks]] |
 
 ## Timing
 
-Until the upgrade, the Free plan's rules still apply to the account. A feature
-the Free plan forbids could fail if it were used before December, even though
-S0 found CRIS works today. Whether to upgrade before spec 003's first deploy is
-the builder's call. Upgrading early ends the Free plan's no-charge guarantee,
-but the credits still apply.
+The builder plans to stay on the Free plan through November 2026, so the
+first deployment's costs can be measured before deciding the monthly ceiling.
+The account upgrades before the Free plan ends, and the month of measurement
+may continue across the upgrade. Spend is measured gross of credits, so the
+figures mean the same on either plan.
+
+Until the upgrade, the Free plan's rules still apply to the account. A
+cross-Region path that works today could start failing during November. Spec
+003 accepts that risk: friends would see the signal-lost state until the
+builder switches models.
 
 ## Consequence for spec 003
 
-Q0's planned decision, "in-Region model IDs only", rests on the Free plan.
-Spec 003 is the authority for its own plan while it is being implemented, so
-this needs a spec clarification (`/speckit.clarify`), not a wiki edit. It
-affects Q0, the Q2 candidate set, a possible S0 re-run, the Q8 Memory
-strategies and the R-cost projection. Until that lands,
-[[Source-Spec-003]] still records the plan as written.
+Spec 003 was clarified on 2026-10-30 (`spec.md` session 2026-10-30, commit
+`afd0070` on branch `003-architecture-review`):
+
+- **FR-028 and FR-025.** Any inference path S0 proves the account can invoke
+  is eligible, in-Region or cross-Region. Cost and the S1 golden set decide.
+- **FR-003 and FR-026.** S0 gains S0-8 (Nova 2 Lite's `us.` profile) and S0-9
+  (Haiku 5.5's `us.` profile). Each costs well under $0.01.
+- **SC-019.** The month of operation may straddle the Paid upgrade.
+
+The plan artifacts (`research.md` Q0 and Q2, the S0 probe contract and its
+runner) still describe the in-Region-only plan, and need updating to match.
+The monthly ceiling is unchanged, at P2's $10, and the builder will decide on
+it later. See [[Source-Spec-003]].
 
 See also: [[Gotchas]], [[Index]].

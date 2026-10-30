@@ -196,7 +196,7 @@ the implemented decision; it does not amend the constitution.
 | Claude 3.5 Sonnet | Better quality but about 3x more expensive, budget-incompatible. |
 | Claude Sonnet 4 / 4.5 | Premium tier, outside the project cost envelope. Sonnet 4 has since entered Legacy itself (EOL 2026-10-14). |
 | **Amazon Nova 2 Lite** | **Ineligible on the Free plan, which is temporary** ([[Decision-AWS-Account-Plan]]); reopened once the account upgrades. Its model card (read 2026-10-11) offers it only through cross-Region inference, and spike S0 confirmed it on 2026-10-29: a bare-ID call returns `ValidationException`. Spec 003 therefore moved the cheaper-model evaluation for **#50** to Nova Lite v1. It is cheaper per token (3.3x input, 2x output) and ships built-in web grounding and a code interpreter. See [[Source-Amazon-Nova-Lite]]. |
-| **Claude Haiku 5.5** | **Not available for this account** (spike S0-4, 2026-10-29), although its card lists a bare in-Region `bedrock-runtime` ID. Whether the Free plan caused this is unverified; re-probe after the upgrade. |
+| **Claude Haiku 5.5** | **Not available for this account** (spike S0-4, 2026-10-29). S0-4 tried the bare ID, but the card lists **no in-Region `bedrock-runtime` endpoint** (In-Region endpoint URL: N/A, read 2026-10-30), only the `us.` and `global.` profiles. Spec 003 adds probe S0-9 for `us.anthropic.claude-haiku-5-5`. |
 
 ## Status/verification
 

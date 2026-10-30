@@ -94,12 +94,16 @@ budget-driven, not absolute. AWS says Memory's cross-Region inference costs
 nothing extra, so the remaining objection is Free-plan enforcement risk. It is
 recorded, not resolved, because choosing one needs a clarification.
 
-**Q0's premise is temporary.** On 2026-10-30 the builder ruled that nothing is
-rejected because of the Free plan, which expires in December 2026
-([[Decision-AWS-Account-Plan]]). Q0, the Q2 candidate set, D1, D2 and the
-Memory choice above all rest on it. The plan below is recorded as written.
-Revising it needs `/speckit.clarify` and a constitution check, because it
-changes the cost model.
+**Q0's premise was temporary, and the spec is now clarified.** On 2026-10-30
+the builder ruled that nothing is rejected because of the Free plan, which
+expires in December 2026 ([[Decision-AWS-Account-Plan]]). The same day,
+`/speckit.clarify` changed `spec.md` (commit `afd0070`). FR-028 now allows any
+inference path S0 proves the account can invoke, including cross-Region.
+Probes S0-8 (Nova 2 Lite) and S0-9 (Haiku 5.5) were added through their `us.`
+profiles. SC-019's month of operation may straddle the Paid upgrade.
+`research.md`'s Q0 and Q2 and the S0 contract below still describe the
+in-Region-only plan, and need updating to match. The Memory strategy choice
+(Q8) is still open; long-term memory is deferred anyway (FR-014).
 
 ## Corrections it made to this wiki
 
