@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-11
-verified: 2026-09-30
+updated: 2026-10-31
+verified: 2026-10-31
 sources:
   - packages/frontend/src/audio/audioChain.ts
   - packages/frontend/src/audio/eqProcessor.ts
@@ -69,7 +69,9 @@ AudioBufferSourceNode
   -> AudioContext.destination
 ```
 
-`playStatic()` is separate: it creates a looping mono white-noise `AudioBufferSourceNode` and connects it directly to the `GainNode`, so the same volume knob controls power-on static. It does not pass through stutter, pitch, EQ, static burst, or analyser.
+`playStatic()` is separate: it creates a looping mono white-noise `AudioBufferSourceNode`, scales each sample by `STATIC_GAIN = 0.11`, and connects it directly to the `GainNode`. The static-only trim is applied before the shared volume gain, so the volume knob still controls both static and speech. Static does not pass through stutter, pitch, EQ, static burst, or analyser.
+
+The `0.11` trim is an RMS-derived starting point from decoding the committed greetings in a browser. It is not a LUFS or post-worklet loudness match; speech EQ and pitch processing change the greeting output level, so the value may need subjective listening calibration.
 
 ## Parameters and control surfaces
 
@@ -81,6 +83,7 @@ There are no exported `AudioParam` maps from the worklets. Runtime controls are 
 | `pitch-processor` | None | `pitchFactor = 1.05`, `RING_SIZE = 8192`, `GRAIN_SIZE = 1024` |
 | `eq-processor` | None | hard-coded biquad-like coefficients and `boostGain = 2.0` |
 | `static-processor` | Port message `{ type: 'burst' }` | 441-sample burst, `burstGain = 0.15` |
+| `playStatic()` source | `playStatic()` / `stopStatic()` | 1-second mono white-noise buffer, sample multiplier `STATIC_GAIN = 0.11` |
 | `AnalyserNode` | `getIsMouthOpen()` reads it | `fftSize = 256`, first 8 bins averaged, threshold `100` |
 | `GainNode` | `setVolume(level)` | level clamped to `[0, 1]`, 20 ms linear ramp |
 
