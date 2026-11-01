@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-30
+updated: 2026-11-01
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -106,6 +106,7 @@ reading the original, while keeping a citable link back.
 - [[Source-Strands-Harness-Docs]] — the pre-assembled `@strands-agents/harness` (0.1.x): every default and its bearing on the constitution; **not used**, open for the architecture review
 - [[Source-AgentCore-Platform-2026]] — the expanded AgentCore service catalog
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]
+- [[Source-AWS-Infrastructure-Pricing]] — Oregon infrastructure rates and ongoing allowances for T138; public price lists avoid client-rendered table gaps, without waiving human confirmation
 - [[Source-AgentCore-Evaluations]] — managed LLM-as-judge agent evaluation; an alternative scorer for the golden set, **not adopted**
 - [[Source-AWS-Pricing-Calculator]] — whole-stack estimates; the public calculator excludes Free Tier, so it prices **gross**. In-console bill estimates cost $2 each after five a month, and share links expire after a year
 - [[Source-AgentCore-Long-Term-Memory]] — how extraction and consolidation work. The docs it links show **built-in strategies run inference cross-Region**, which conflicts with spec 003's in-Region rule. The INVALID-record claim is unconfirmed

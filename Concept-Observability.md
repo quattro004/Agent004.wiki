@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-11
+updated: 2026-11-01
 verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
@@ -64,8 +64,10 @@ These are plan decisions, not deployed configuration (see [[Source-Spec-003]]):
 - **14-day retention on every log group**, set explicitly in CDK, at level
   `INFO`, and friends' message text is never logged.
 - **Transaction Search is on**, because P9 requires traces. The `aws/spans`
-  log group also gets 14 days. Its cost is still to be read by a human before
-  deployment.
+  log group also gets 14 days. [[Source-AWS-Infrastructure-Pricing]] now records
+  the Oregon ingestion, storage, query and indexing rates, checked against AWS
+  on 2026-11-01. Default 1% indexing is free, not the full span ingestion.
+  Human confirmation and projected telemetry volume remain pending.
 - **Model-invocation logging is off**, because friends' messages are personal
   data.
 

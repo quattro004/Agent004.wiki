@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-30
+updated: 2026-11-01
 verified: 2026-10-01
 sources:
   - .specify/memory/constitution.md
@@ -89,6 +89,11 @@ Cost estimates do not need false precision, but they do need enough detail for
 another contributor to verify the assumption later.
 
 ## Published rates to check against
+
+[[Source-AWS-Infrastructure-Pricing]] records the 2026-11-01 primary-source
+lookup for spec 003 T138: Oregon infrastructure rates, ongoing allowances and
+CloudFront's distinct pay-as-you-go and flat-rate plans. Automated rate
+verification is not workload sizing or the spec's required human confirmation.
 
 Until 2026-09-29 this page carried no numbers, so a design could not actually be
 checked against the ceiling — only argued about. The AgentCore rate card now
