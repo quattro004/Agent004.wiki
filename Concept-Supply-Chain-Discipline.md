@@ -1,8 +1,8 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-25
-verified: 2026-10-25
+updated: 2026-11-01
+verified: 2026-11-01
 sources:
   - .specify/memory/constitution.md
   - pnpm-workspace.yaml
@@ -73,9 +73,9 @@ were added for.
 
 The standing protection is the **Audit job**, which runs `pnpm audit` on every
 pull request against the live advisory database. It catches a regression in
-review instead of pre-empting it with a pin nobody re-reads. Dependabot covers
-the ordinary case only when GitHub's Dependency Graph indexes `pnpm-lock.yaml`
-— which it currently does **not** in this repository (see below).
+review instead of pre-empting it with a pin nobody re-reads. Since 2026-10-31
+Dependabot alerts cover the lockfile too, but at a different threshold — see
+below, and do not read a green `Audit` as an empty alert list.
 
 ### Dependabot PRs do not prove security updates are on
 
@@ -94,24 +94,35 @@ advisories had never run once. Both were enabled on 2026-09-30 after the
 `brace-expansion` burst exposed the gap.
 
 The reading to avoid: "we get Dependabot PRs, so we are covered." Check the
-settings **and** whether GitHub's Dependency Graph actually parsed
-`pnpm-lock.yaml`:
+settings, and check the alert list separately:
 
 ```sh
 gh api /repos/quattro004/Agent004/vulnerability-alerts          # 204 = on, 404 = off
 gh api /repos/quattro004/Agent004 --jq '.security_and_analysis.dependabot_security_updates'
-gh api /repos/quattro004/Agent004/dependabot/alerts             # [] if lockfile is unindexed
+gh api /repos/quattro004/Agent004/dependabot/alerts             # [] only when nothing is open
 ```
 
 Both settings are free on a public repository, so there is no cost reason to
-leave them off. **However, verified on 2026-10-25 (PR #72):** `dependencyGraphManifests`
-and `/dependency-graph/sbom` list only the 54 direct `package.json` and
-`ci.yml` entries — `pnpm-lock.yaml` is absent from the graph, and
-`/dependabot/alerts` is `[]` despite six transitive advisories since
-2026-09-30. Because GitHub's static parser drops our pnpm 11 lockfile (which
-records `node@runtime:24.20.0` `type: variations` from `devEngines.runtime`),
-Dependabot security updates are currently blind to all ~710 transitive packages
-and the `Audit` CI job (`pnpm audit`) does 100% of transitive detection.
+leave them off.
+
+#### The lockfile gap closed on its own, 2026-10-25 → 2026-10-31
+
+GitHub's static parser dropped our pnpm 11 lockfile until it silently began
+parsing it: `/dependency-graph/sbom` returned 54 packages on 2026-10-25
+(PR #72) and **743** by 2026-11-01, when alert **#1** arrived with
+`manifest_path: pnpm-lock.yaml`. Re-verify a platform limitation rather than
+inheriting it, and probe with the SBOM — GraphQL `dependencyGraphManifests`
+still reports the lockfile with a bogus `dependenciesCount: 0`.
+
+The two checks now disagree by design: alerts report every severity, while
+`Audit` runs `pnpm audit --audit-level=moderate` and **exits 0 on a `low`**, so
+a green build is not an empty alert list. Alert #1 is that case — `deepmerge
+<= 4.3.1` ([GHSA-gcqx-w48m-w2h4](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)),
+**low**, `first_patched_version: null`, so nothing can bump it and merging
+PR #74 could not have. It reaches us only via `packages/infra`'s `jest`
+devDependency though GitHub labels its scope `runtime`: establish reach with
+`pnpm why <pkg> -r`, never `scope`. With no patch, choose accept, dismiss, or
+drop the parent, and record which — for #1, **accept**: low and dev-only.
 
 A **lasting** override needs a parent that still requires a vulnerable version
 or major. `express-rate-limit@8.2.1` pinned `ip-address: 10.0.1` exactly;
