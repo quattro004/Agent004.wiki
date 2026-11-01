@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-27
+updated: 2026-11-01
 verified: 2026-09-27
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -29,25 +29,28 @@ page name. Read [[Wiki-Conventions]] before you save.
 ### Local clone (preferred for anything larger)
 
 ```sh
-pnpm run wiki:pull    # clones into ./wiki on first run, pulls thereafter
+git clone https://github.com/quattro004/Agent004.wiki.git wiki   # first time
+git -C wiki pull                                                 # thereafter
 # ...edit files in ./wiki...
 pnpm run wiki:lint
-pnpm run wiki:push
+git -C wiki add -A; git -C wiki commit -m "Record the CRLF trap"; git -C wiki push
 ```
 
-`wiki:push` stages and commits only when the working tree is dirty, then pushes
-whether or not this run committed anything. Pass your own commit message as an
-argument — `pnpm run wiki:push "Record the CRLF trap"` — otherwise it uses
-`Update wiki`. Committing by hand first is fine and often better, since the
-history then carries a real message.
+Use `git -C wiki` rather than `cd wiki`. The wiki is a separate repo nested
+inside the main repo's working tree, so a bare `git push` at the root pushes
+Agent004 instead — `-C` removes the ambiguity.
 
-> **This used to be broken.** The script was a shell one-liner,
-> `git add -A && git commit -m "Update wiki" && git push`. On a clone whose work
-> was already committed, `git commit` found nothing to commit and exited
-> non-zero, so `&&` short-circuited and **the push never ran** — while the
-> failure looked like an ordinary "nothing to commit" message. The wiki appeared
-> published when it was not. It now lives in `packages/repo-tools`, where it is
-> typechecked and covered by tests. See [[Gotchas]].
+Separate the last three with `;`, **not `&&`**. `git commit` exits non-zero on
+a clean tree, so `&&` skips the push and the wiki looks published when it is
+not.
+
+> **There used to be scripts for this.** `wiki:pull` and `wiki:push` wrapped
+> these commands and were deleted on 2026-11-01, because every bug this tooling
+> ever had came from the wrappers rather than from git: the `&&` short-circuit
+> above, a bin that read `argv[2]` positionally and committed the literal string
+> `--message` to the live wiki, and a `|| git clone` fallback that replaced
+> git's real error with `destination path 'wiki' already exists`. `wiki:lint`
+> stays — it checks conventions git knows nothing about. See [[Gotchas]].
 
 `./wiki` is a **separate git repository** and is gitignored by the main repo. It
 is also excluded from `prettier`, so it cannot break `pnpm run validate`. See

@@ -32,7 +32,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A blank line inside a Markdown table **ends** the table on GitHub — every row after it renders as literal pipe-prefixed prose — and a row missing its closing `|` silently swallows its last cell. Neither is an error, so both survived unnoticed on [[Log]] | [[Wiki-Conventions]] |
 | A **lone CR** breaks a table the same way, and is invisible. Worse, `.gitattributes eol=lf` does **not** protect you: git normalization only rewrites `CRLF`→`LF`, so a bare `CR` is treated as *content* and survives commit, checkout and review. The `table` rule was itself blind to it until 2026-09-29 | [[Wiki-Conventions]] |
 | A Windows checkout rewrites a page to CRLF, so a one-line edit diffs as whole-file churn; `.gitattributes` pins the wiki to LF | [[Guide-Wiki-Contributing]] |
-| `wiki:push` used to skip the push entirely when the clone was already committed — `add && commit && push` short-circuited on a clean tree, so the wiki looked published when it was not | [[Guide-Wiki-Contributing]] |
+| Chaining git with `&&` skips the push on a clean tree — `commit` exits non-zero with nothing staged, so the wiki looks published when it is not. Use `;` | [[Guide-Wiki-Contributing]] |
+| A bare `git push` at the repo root pushes **Agent004**, not the wiki — `./wiki` is a separate repo nested in the working tree. Always `git -C wiki ...` | [[Guide-Wiki-Contributing]] |
 | 5,000-file soft limit; GitHub Pages is the documented escape hatch | [[Wiki-Conventions]] |
 
 ## Toolchain and validation
@@ -42,6 +43,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | A local `wiki/` clone breaks `prettier --check .` unless ignored | [[Guide-Validation-Gate]] |
 | eslint ignores `scripts/` and `*.mjs` — root scripts are silently unlinted and untested | [[Guide-Validation-Gate]] |
 | Logic in a root `package.json` script is invisible to lint, types and tests — `wiki:push` hid a short-circuit bug there for weeks | [[Guide-Validation-Gate]] |
+| Wrapping a tool that already works buys bugs, not safety — the three wiki-script bugs were all created by the wrappers; plain `git` had none of them. Ask whether the decision needs to exist before moving it into a package | [[Guide-Validation-Gate]] |
 | pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
 | pnpm will not re-resolve a transitive dependency the lockfile already satisfies — and `pnpm update <pkg> -r` / `--depth Infinity` both **no-op** on one, reporting "Already up to date" while the vulnerable version stays put | [[Concept-Supply-Chain-Discipline]] |
 | A lockfile can keep an **optional peer** that a fresh install would never add (`@tobilu/qmd`, and with it unpatched `braces`). A `-` override only loosens the range to `'*'`, and remove/re-add re-resolves the parent's whole subtree | [[Concept-Supply-Chain-Discipline]] |

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-30
+updated: 2026-11-01
 verified: 2026-09-30
 sources:
   - README.md
@@ -135,8 +135,19 @@ committed, `git commit` exited non-zero and the push silently never ran. It took
 a wiki that looked published but was not to surface it. Moving it into
 `packages/repo-tools` put it under types, lint and eight tests.
 
+**The sequel is the more useful half.** Under test, the script went on to
+produce two more bugs of its own — a bin reading `argv[2]` positionally
+committed the literal string `--message` to the live wiki, and a
+`|| git clone` fallback buried git's real pull error under
+`destination path 'wiki' already exists`. Tests caught neither, because each
+was a decision the wrapper had no business making. Both scripts were deleted on
+2026-11-01 in favour of `git -C wiki ...`, and the trap now lives in prose on
+[[Guide-Wiki-Contributing]] instead of in code.
+
 The rule that follows: **a root `package.json` script may chain commands, but the
-moment it encodes a decision, it belongs in a package.**
+moment it encodes a decision, it belongs in a package — and before moving it,
+ask whether the decision needs to exist at all.** `wiki:lint` passes that test;
+`wiki:push` never did.
 
 ## What this gate does not mean
 

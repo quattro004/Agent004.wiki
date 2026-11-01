@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-26
+updated: 2026-11-01
 verified: 2026-09-26
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -42,10 +42,11 @@ Use this precedence order when sources disagree:
    point-in-time history.
 4. `docs/` — background only.
 
-Keep the local wiki clone at `./wiki`, gitignored by the main repository. Use
-the root scripts `wiki:pull`, `wiki:push`, and `wiki:lint`. Wiki tooling lives
-in `packages/repo-tools`, not loose root scripts, so it is linted,
-typechecked, and tested like the rest of the code.
+Keep the local wiki clone at `./wiki`, gitignored by the main repository. Drive
+it with plain `git -C wiki ...`; the only wiki script is `wiki:lint`, which
+lives in `packages/repo-tools` so it is linted, typechecked and tested like the
+rest of the code. `wiki:pull` and `wiki:push` existed until 2026-11-01 and were
+deleted — see [[Guide-Wiki-Contributing]] for why.
 
 ## Consequences
 

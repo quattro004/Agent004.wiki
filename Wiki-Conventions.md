@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-02
+updated: 2026-11-01
 verified: 2026-10-02
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -176,7 +176,7 @@ states rules and links here for the story rather than restating it.
 ## Session start ritual
 
 ```sh
-pnpm run wiki:pull
+git -C wiki pull
 ```
 
 Then read [[Index]].
