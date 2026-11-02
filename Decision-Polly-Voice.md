@@ -4,6 +4,9 @@ status: current
 updated: 2026-11-02
 verified: 2026-09-30
 sources:
+  - https://docs.aws.amazon.com/polly/latest/dg/supportedtags.html
+  - https://docs.aws.amazon.com/polly/latest/dg/phoneme-tag.html
+  - https://docs.aws.amazon.com/polly/latest/dg/ph-table-english-us.html
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - https://aws.amazon.com/polly/pricing/
@@ -125,10 +128,34 @@ doubling Polly's per-reply cost (see [[Concept-Budget-Ceiling]]).
 Alternatively or additionally, the browser's `stutterProcessor.ts` worklet
 replays about 50 ms of audio and needs no extra Polly call.
 
-**Probe first (about a cent).** Synthesize one greeting with each tag form on
-the Neural voice and listen. Unverified: that Neural accepts `<phoneme>`, that
-`<sub alias>` renders "buh" naturally, and the best IPA per onset consonant.
-Check Polly's SSML tag support for the voice before relying on either.
+**Docs check (2026-11-02, Polly Developer Guide).** Verified from AWS's pages, not
+by listening:
+
+- `<phoneme>` and `<sub>` are both **fully available on Neural voices**
+  ([Supported SSML tags](https://docs.aws.amazon.com/polly/latest/dg/supportedtags.html),
+  [phoneme](https://docs.aws.amazon.com/polly/latest/dg/phoneme-tag.html),
+  [sub](https://docs.aws.amazon.com/polly/latest/dg/sub-tag.html)). Unsupported
+  tags in Neural return an error, so a wrong tag fails loudly.
+- `<phoneme>` takes `alphabet` (`ipa` or `x-sampa`) and `ph`. The en-US table
+  ([phoneme table](https://docs.aws.amazon.com/polly/latest/dg/ph-table-english-us.html))
+  lists IPA `b`, `d`, `f`, `ɡ`, `k`, `l`, `m`, `p`, `s`, `t`, `w`, the schwa `ə`
+  ("arena") and the strut vowel `ʌ`, so `bə` and `bʌ` are valid. The table is
+  written for `Matthew`'s language, en-US.
+- **`<say-as interpret-as="characters">` is not an option.** Neural does not
+  support it: the sentence is synthesized with the Standard voice but billed as
+  Neural.
+- `<sub alias="...">` substitutes a word for the text; the docs show only
+  acronym examples, so using it for a non-word like "buh" is untested.
+
+**Still unverified (needs the probe, by ear).** How natural each form sounds;
+whether `bə` (unstressed schwa) or `bʌ` (stressed, "buh") reads as a stutter;
+and that `<phoneme>` nests cleanly inside our `<prosody rate>` wrapper. My
+expectation, not a documented fact: `<phoneme>` is more deterministic than
+`<sub>`, because a made-up word like "buh" still goes through the voice's
+spelling rules.
+
+**Probe first (about a cent).** Synthesize one greeting with `bə`, `bʌ` and
+`<sub alias="buh">` and listen.
 
 **Process.** A bug fix to existing behavior: no new spec, no separate issue. It
 is tracked as spec 003 task **T158** and fixed on the `003-architecture-review`
