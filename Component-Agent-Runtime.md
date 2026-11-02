@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-30
+updated: 2026-11-02
 verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
@@ -147,13 +147,15 @@ Spec 003's plan read this runtime against the first deployment. These are
 findings about current code. The fixes are planned, not built. See
 [[Source-Spec-003]].
 
-- **D1: the model ID cannot ship on the Free plan.** `index.ts:96` uses the
-  `global.` Claude Haiku 4.5 profile. AWS documents no global or geographic
-  cross-Region inference on the Free plan. Spike S0 found the profile works in
-  this account today, but the builder chose not to rely on it. The Free plan
-  ends in December 2026 and rejects nothing ([[Decision-AWS-Account-Plan]]),
-  so after the upgrade D1 becomes a cost and model-lifecycle question. See
-  [[Decision-LLM-Model-Selection]].
+- **D1: the model ID's Free-plan status (resolved for the first deployment).**
+  `index.ts:96` uses the `global.` Claude Haiku 4.5 profile. AWS documents no
+  global or geographic cross-Region inference on the Free plan, but spike S0
+  found the profile works in this account. The Free plan ends in December 2026
+  and rejects nothing ([[Decision-AWS-Account-Plan]]), and spec 003's T144
+  adopted this profile on 2026-11-02 as the cheaper of the two S0-proven
+  profiles. What remains is cost and model lifecycle, plus an IAM
+  policy that cannot be limited to `us-west-2`, which spec 003's `research.md`
+  § Q2 records for T140. See [[Decision-LLM-Model-Selection]].
 - **N1: usage is read from a field that does not exist.** `extractUsage`
   (`index.ts:44-51`) reads `result.usage`, but Strands SDK 1.20.0 reports
   usage at `result.metrics.accumulatedUsage` (`telemetry/meter.d.ts:149`).

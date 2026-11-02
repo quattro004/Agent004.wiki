@@ -1,8 +1,8 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-30
-verified: 2026-10-29
+updated: 2026-11-02
+verified: 2026-11-02
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
@@ -10,6 +10,7 @@ sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-4-5.html
   - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
   - https://aws.amazon.com/bedrock/pricing/
+  - https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/us-west-2/index.json
 related: [Decision-Strands-SDK, Decision-Polly-Voice, Concept-Budget-Ceiling, Component-Agent-Runtime, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Spec-003]
 -->
 
@@ -41,14 +42,16 @@ Concrete selection from `research.md` R0 and `plan.md`:
 | Input context | 200K tokens |
 | Max output | 64K tokens |
 | Global endpoint pricing | $1.00 / 1M input tokens, $5.00 / 1M output tokens |
-| Prompt cache reads | **$0.20 / 1M tokens in `us-west-2`** ($0.10 in `us-east-1`) |
-| Prompt cache writes | $1.25 / 1M (5-minute TTL), **$2.00 / 1M (1-hour TTL)** |
+| Prompt cache reads | **$0.10 / 1M tokens** on the global profile ($0.11 on the `us.` profile), `us-west-2` |
+| Prompt cache writes | $1.25 / 1M (5-minute TTL), **$2.00 / 1M (1-hour TTL)** on the global profile ($1.375 and $2.20 on the `us.` profile) |
 | Batch pricing | $0.50 / 1M input, $2.50 / 1M output |
 | Per-reply output cap used in cost model | `BedrockModel.maxTokens: 250` |
 
 Rates re-verified against the AWS Bedrock pricing page on 2026-09-29 for both
 Regions. The headline input and output prices were correct as recorded. Three
-corrections and additions came out of that check — see below.
+corrections and additions came out of that check — see below. **On 2026-11-02
+the cache-read figure was corrected again**, to the table above, against the AWS
+Price List; see correction 1.
 
 R0 estimates the LLM portion at about **$0.003 per turn**. Its original
 **$0.011/turn**, **$0.56/50-turn session**, **$0.17/15-turn session** and
@@ -66,21 +69,28 @@ free tier could lower actual Polly charges if the account is eligible and has
 remaining allowance; its status was not checked. #47 and #49 own the
 cost-model follow-up, not an invented monthly traffic forecast here.
 
-## The Free plan cannot invoke this model ID — by the documented rule
+## The Free plan documents no cross-Region inference — resolved for the first deployment
 
 Spec 003's plan found this on 2026-10-11 (discrepancy D1). AWS's list of
 services for Free-plan accounts says the plan supports no multi-Region or
 cross-Region features for any service. The ID above is a **global cross-Region
-inference profile**, so by that rule this account cannot invoke the model this
-page selects. The code still names it (`packages/agent/src/index.ts:96`).
+inference profile**, so by that rule this account could not invoke the model
+this page selects. The code names it (`packages/agent/src/index.ts:96`).
+
+**Resolved 2026-11-02 (spec 003 T144).** The first deployment adopts this ID,
+the cheaper of the two profiles S0 proved. The Free plan is temporary and
+rejects nothing ([[Decision-AWS-Account-Plan]]), and the builder's reservation
+about cross-Region inference is about cost, not a prohibition. The history
+below stays as the record of how the decision was reached.
 
 **Spike S0 contradicted the rule in practice.** On 2026-10-29 the builder ran
 S0 in the Free-plan account, in `us-west-2`, and both the `global.` and the
 `us.` Haiku 4.5 profiles **succeeded**. The builder confirmed the account is on
-the Free plan and chose to **record the result, not adopt it**: the documented
-rule could start being enforced at any time, and a deployment built on it
-would then fail with no warning. The selection therefore still **cannot
-ship**.
+the Free plan and, at the time, chose to **record the result, not adopt it**:
+the documented rule could start being enforced, and a deployment built on it
+would then fail with no warning. That caution was superseded on 2026-11-02, as
+above; the enforcement risk remains and is covered by the post-upgrade
+model review (T152).
 
 No in-Region route keeps the rest of the decision intact either. S0 found
 Claude **not available for this account** on both in-Region paths it tried:
@@ -93,9 +103,10 @@ Claude **not available for this account** on both in-Region paths it tried:
 | S0-6 | `bedrock-runtime` Converse, `amazon.nova-lite-v1:0` | **Success** |
 
 Mantle would not have qualified anyway: it supports no Guardrails, and the
-builder requires the adopted model to support them. **Nova Lite v1 is the only
-eligible candidate** for spec 003's Q2. It can be adopted only provisionally, at
-human-read prices, and must still pass the S1 golden set and amendment A2. See
+builder requires the adopted model to support them. Nova Lite v1 was the only
+in-Region candidate. Its provisional adoption (T096) was superseded on
+2026-11-02 by T144's choice of Haiku 4.5; Nova Lite v1 is compared at the
+post-upgrade model review (T152). See
 [[Source-Spec-003]] and [[Source-Amazon-Nova-Lite]].
 
 **The Free-plan premise no longer holds (builder, 2026-10-30).** The Free plan
@@ -111,20 +122,25 @@ lifecycle **Active** with no EOL date. Its "EOL no sooner than" floor,
 2026-10-16, has passed, so a Legacy announcement can now come at any time (see
 [[Source-Bedrock-Model-Lifecycle]]).
 
-## Three corrections from the 2026-09-29 re-check
+## Three corrections from the 2026-09-29 re-check, and a fourth on 2026-11-02
 
-**1. Prompt cache reads cost double in our Region.** The page previously said
-$0.10 / 1M. That is the `us-east-1` rate; `us-west-2` charges **$0.20**.
-Comparing the two published tables line by line, this is the **only cell that
-differs between the two Regions for any Anthropic model** — input, output,
-batch and both cache-write rates are identical throughout. It looks enough like
-an anomaly to be worth re-checking, but it is what AWS publishes.
+**1. Prompt cache reads: the 2026-09-29 "$0.20 in `us-west-2`" figure is not
+in the AWS Price List.** The 2026-09-29 re-check recorded $0.20 / 1M, against
+$0.10 in `us-east-1`, and called it the only cell that differs between Regions
+for any Anthropic model. On 2026-11-02 the AWS Price List
+(`AmazonBedrockFoundationModels`, `us-west-2`, version `20261012084008`, rates
+effective 2026-09-01) lists Haiku 4.5 cache reads at **$0.10 on the global
+profile and $0.11 on the `us.` profile**, with no $0.20 line. The builder's
+2026-11-01 read of the pricing page agrees. What the 2026-09-29 read saw cannot
+be reconstructed, so the old figure is withdrawn, not explained. It changes no
+cost: nothing enables caching (correction 3).
 
-**2. A provider's own pricing page is not a proxy for Bedrock's.** Anthropic's
-documentation lists Haiku 4.5 cache hits at $0.10 / MTok, which matches
-`us-east-1` and is wrong for Oregon. Every other figure agrees. The lesson is
-narrow but sharp: the provider page is fine for orientation and unsafe for a
-budget number. The same caution applies to lifecycle dates — see
+**2. A provider's own pricing page is not a proxy for Bedrock's.** This was
+first illustrated by Anthropic's $0.10 / MTok cache-hit rate looking wrong for
+Oregon. That example is withdrawn (correction 1): the Price List agrees with
+Anthropic's figure. The general caution stands, because Bedrock rates differ by
+route and Bedrock serves models a provider lists as retired, but cite a
+Bedrock source for any budget number. The same applies to lifecycle dates — see
 [[Source-Bedrock-Model-Lifecycle]].
 
 **3. Both cache rates are currently unreachable, so neither is load-bearing.**
@@ -140,13 +156,13 @@ asks for no caching at all: `BedrockModel` is constructed with only `modelId`
 and `maxTokens`, and the agent source contains zero occurrences of
 `cachePoint`, `cachePrompt` or `cacheControl`.
 
-So the practical answer to "does Oregon cost us more?" is **no** — the only
-Region-dependent rate is one we do not currently pay, on a feature we do not
-enable, with a prompt that may be too small to use it.
+So the practical answer to "does Oregon cost us more?" is **no** — the
+cache-read rate is the same $0.10 either way, and we do not pay it on a feature
+we do not enable, with a prompt that may be too small to use it.
 
-All three corrections are tracked as issue **#49**, which also carries the
-remaining job: `research.md` § R0 still holds the $0.10 figure, and the open
-question of whether system prompt plus tool definitions clear 4,096 together.
+Issue **#49** tracked these corrections; its `research.md` § R0 job is moot
+because R0's $0.10 figure is correct. The open question is whether system
+prompt plus tool definitions clear 4,096 together.
 If they do not, the caching line should be struck from the cost model rather
 than carried forward as an optimisation nobody can take.
 
@@ -203,16 +219,18 @@ the implemented decision; it does not amend the constitution.
 Rates and lifecycle re-verified against the AWS model card and the Bedrock
 pricing page on **2026-09-29**, in both `us-east-1` and `us-west-2`. The
 selection itself is unchanged; three cost-model details were corrected above.
-On **2026-10-11** spec 003's plan found that the Free plan cannot invoke the
-selected ID at all. On **2026-10-29** spike S0 showed it can in practice, but the
-builder chose not to rely on that, and left Nova Lite v1 as the only eligible
-replacement. The replacement is still a spec 003 decision, not yet made. On
-**2026-10-30** the builder ruled that the temporary Free plan rejects nothing
-([[Decision-AWS-Account-Plan]]), so the candidate set reopens.
+On **2026-10-11** spec 003's plan found that the Free plan documents no
+cross-Region inference, so it could not invoke the selected ID. On
+**2026-10-29** spike S0 showed it can in practice. On **2026-10-30** the
+builder ruled that the temporary Free plan rejects nothing
+([[Decision-AWS-Account-Plan]]), and on **2026-11-02** (T144) the first
+deployment adopted this ID on the global profile, $1.00 / $5.00 against the
+`us.` profile's $1.10 / $5.50. The cache-read figure was corrected against the
+AWS Price List the same day.
 
 Re-check this page before changing [[Component-Agent-Runtime]] or the cost
 assumptions on [[Concept-Budget-Ceiling]]. The specific triggers to watch for
 are a **Legacy announcement** for Haiku 4.5 — which starts a three-month clock
 to a possible price rise, not a six-month one to removal — and any decision to
-actually enable prompt caching, which would make the Region-dependent cache
-rate real for the first time.
+actually enable prompt caching, which would make the cache-read rate real for
+the first time.
