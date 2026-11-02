@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: draft
-updated: 2026-10-30
+updated: 2026-11-02
 verified: 2026-10-11
 sources:
   - specs/003-architecture-review/spec.md@b3b2c23
@@ -9,7 +9,7 @@ sources:
   - specs/003-architecture-review/research.md@b3b2c23
   - specs/003-architecture-review/research.md@88812d1
   - specs/003-architecture-review/quickstart.md@b3b2c23
-related: [Source-Spec-001, Source-Constitution, Guide-Deployment, Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Gotchas]
+related: [Decision-AWS-Account-Plan, Source-AWS-New-Account-Experience, Source-Spec-001, Source-Constitution, Guide-Deployment, Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Component-Agent-Runtime, Component-Infra-Stacks, Gotchas]
 -->
 
 # Source Spec 003
@@ -54,6 +54,23 @@ that added the plan. Once the branch merges, the live
 
 Logs keep **14 days** everywhere, model-invocation logging stays off, and
 operations alarms go to their own topic in a new ops stack.
+
+## Changes since the plan
+
+The plan above dates from 2026-10-11 and its rows for Q0 and Q2 are out of
+date. Clarifications since then, from the spec's session entries:
+
+- **2026-11-02, first deployment model.** T144 adopted Claude Haiku 4.5 on the
+  `global.` profile for the first deployment, with no S1 run before deploy. S1
+  and the cheaper-candidate comparison move to a post-upgrade model review.
+  See [[Decision-LLM-Model-Selection]] and [[Decision-AWS-Account-Plan]].
+- **2026-11-02, ceiling raised to $20 (planned).** The hard cap, alarms
+  ($10/$16), soft-degrade ($16 − F), breaker ($20 − F) and gate-1 threshold
+  ($16) scale to $20, **only once constitution amendment A5 merges** (T153).
+  $20 is provisional until the SC-019 month is measured (T156). Tasks T153 to
+  T157 track the work. See [[Concept-Budget-Ceiling]].
+- **2026-11-02, account.** Staying on the classic account in `us-west-2`;
+  AWS's new account experience is not adopted ([[Source-AWS-New-Account-Experience]]).
 
 ## What the plan still waits on
 

@@ -207,21 +207,37 @@ turn's estimated cost to a monthly tally in a control table, and refuses a
 turn once the tally reaches a trip limit of $10 minus the projected fixed
 monthly cost. That is a plan, not code. See [[Source-Spec-003]].
 
-### AWS-enforced spend limits (new accounts only)
+## Planned: the ceiling moves to $20 (not yet in force)
 
-AWS's new account experience offers a per-project **spend limit** that pauses
-the project at the cap. The minimum is the greater of **$20/month** or AWS's
-conservative estimate, so it fits a $20 ceiling and cannot enforce $10. It is
-an AWS Budget underneath, counts pre-tax cost, warns at 50/75/90%, and can
-optionally stop new launches or pause top cost drivers (including Lambda and
-Bedrock) days before the limit. At the cap the whole project stops, and
-untouched for 90 days its data is deleted.
+On 2026-11-02 the builder decided to raise the monthly ceiling from $10 to
+**$20**, because nobody knows yet whether an AI agent can run for $10. Spec 003
+recorded the decision in its 2026-11-02 clarifications. **It takes effect only
+when constitution amendment A5 merges (task T153).** Until then P2 and gate 1
+as written ($10, $5/$8, an $8 gate) govern, and no threshold above $10 may go
+into code or infrastructure.
 
-It would give a real hard stop where `BudgetStack`'s does not work, but it needs
-a **new account pinned to `us-east-2`** and cannot coexist with choosing a
-Region. Enforcement latency is undocumented, so it does not replace the in-path
-breaker. Nothing is adopted, and P2 still says $10. See
-[[Source-AWS-New-Account-Experience]] and [[Decision-AWS-Account-Plan]].
+| Control | Today (constitution v1.5.0) | After A5 |
+| --- | --- | --- |
+| Ceiling | $10 hard cap | **$20 hard cap**; hard stop at 100%, a rule not a target |
+| Owner emails | $5 and $8 | $10 and $16 (50% and 80%) |
+| Soft-degrade | $8 − F | $16 − F |
+| In-path breaker trip | $10 − F | $20 − F |
+| Gate 1 mitigation threshold | $8 | $16 |
+
+F is the projected fixed monthly cost, still unsized (spec 003 T005a, T138). The
+gate-1 projection for conversation lines alone, before F, is $9.56 for the
+average case and $16.52 for the full case, so the average case passes the new
+gate and the full case still needs a mitigation plan
+([[Decision-LLM-Model-Selection]]).
+
+**$20 is provisional.** After the measured month (SC-019) the gross spend is
+recorded, and if it fits under $10 the builder proposes lowering P2 back by
+amendment (T156). There is **no mandatory voice cut**, but the unused viseme
+call (#47) must be settled before the first deployment (T154).
+
+AWS's own spend limit (new accounts only, minimum $20, pauses the project at the
+cap) is not being adopted: see [[Source-AWS-New-Account-Experience]] and
+[[Decision-AWS-Account-Plan]].
 
 ### The voice path is free, but on a timer
 
