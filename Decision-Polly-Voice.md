@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-09-30
+updated: 2026-11-02
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -96,6 +96,46 @@ evaluates a different speech architecture rather than changing this path.
 | ElevenLabs | Much more expensive and raises voice-cloning/IP concerns. |
 | Google Cloud TTS | More expensive than Polly Neural in the cited comparison. |
 | Amazon Nova Sonic | Not a like-for-like alternative — it is speech-to-speech, so it would replace speech input and the text model too. Researched 2026-09-29, not evaluated as a decision; see [[Source-Nova-Sonic]]. |
+
+## Open problem: written stutters are spelled out
+
+Recorded 2026-11-02, from the builder listening to the greeting MP3s. Nothing is
+fixed and the probe below has **not** been run.
+
+**Symptom.** Max says "b b ball" (letter names) instead of "buh-buh-ball".
+
+**Cause (read from the code, not yet reproduced in isolation).** Stutters reach
+Polly as literal hyphenated text, and Polly reads a lone letter as its name.
+The hand-tuned greeting SSML (`packages/frontend/scripts/greetingSsml.ts`) has
+`b-b-buffering`, `L-l-ladies`, `p-pixels`. `systemPrompt.ts` tells the model to
+write `M-m-m-Max` and `W-w-welcome`, and `stutterInjection.ts` injects the same
+forms. The planned server-side Polly path (spec 003 T029) would inherit the
+problem on every reply.
+
+**Speech marks are not the fix.** Marks are timing and mouth-shape output. They
+never change how the audio sounds. They also bill like speech, roughly
+doubling Polly's per-reply cost (see [[Concept-Budget-Ceiling]]).
+
+**Proposed fix.** One tested function, for example `stutterToSsml`, rewrites
+`X-x-word` into phonetic onsets, shared by the greeting generator and T029:
+
+- `<phoneme alphabet="ipa" ph="bə">b</phoneme>`, or
+- `<sub alias="buh">b</sub>`.
+
+Alternatively or additionally, the browser's `stutterProcessor.ts` worklet
+replays about 50 ms of audio and needs no extra Polly call.
+
+**Probe first (about a cent).** Synthesize one greeting with each tag form on
+the Neural voice and listen. Unverified: that Neural accepts `<phoneme>`, that
+`<sub alias>` renders "buh" naturally, and the best IPA per onset consonant.
+Check Polly's SSML tag support for the voice before relying on either.
+
+**Process.** A bug fix to existing behavior: no new spec, no separate issue. It
+is tracked as spec 003 task **T158** and fixed on the `003-architecture-review`
+branch with the architecture refactor. TDD applies (a failing test for the
+transform first), then regenerate the greetings and listen. T081 deletes
+`pollyTts.ts`, which the greeting generator imports `wrapInSsml` from, so the
+shared transform must live elsewhere.
 
 ## Status/verification
 
