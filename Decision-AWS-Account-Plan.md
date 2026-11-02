@@ -1,14 +1,15 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-30
+updated: 2026-11-02
 verified: 2026-10-30
 sources:
+  - https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html
   - https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html
   - https://docs.aws.amazon.com/accounts/latest/reference/upgrade-account.html
   - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
   - specs/003-architecture-review/research.md
-related: [Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Source-Spec-003, Source-Amazon-Nova-Lite, Source-AgentCore-Long-Term-Memory, Source-AgentCore-Evaluations, Component-Infra-Stacks, Gotchas]
+related: [Source-AWS-New-Account-Experience, Concept-Budget-Ceiling, Decision-LLM-Model-Selection, Source-Spec-003, Source-Amazon-Nova-Lite, Source-AgentCore-Long-Term-Memory, Source-AgentCore-Evaluations, Component-Infra-Stacks, Gotchas]
 -->
 
 # Decision: AWS account plan
@@ -84,5 +85,36 @@ The plan artifacts (`research.md` Q0 and Q2, the S0 probe contract and its
 runner) still describe the in-Region-only plan, and need updating to match.
 The monthly ceiling is unchanged, at P2's $10, and the builder will decide on
 it later. See [[Source-Spec-003]].
+
+## Open: a new-experience account offers an enforced cap, at a price
+
+On 2026-11-02 the builder found AWS's new account experience, which adds
+**spend limits that pause a project at the cap, starting at $20/month**. The
+builder wants the monthly ceiling at $20, and the minimum matches. Full facts
+and sources are on [[Source-AWS-New-Account-Experience]]. Nothing is decided.
+
+- **Existing accounts do not convert.** Using it means a *new* account, and
+  AWS is rolling it out to a subset of new customers, so it may not be offered
+  yet.
+- **Region is pinned.** A US contact address gets `us-east-2` (Ohio). The
+  managed SCP leaves `us-west-2` Bedrock inference calls only. Our design is in
+  `us-west-2`, so adopting it means re-planning for Ohio.
+- **Cap and Region choice are mutually exclusive.** Activating advanced
+  features, the only way to pick a Region, removes spend limits permanently.
+- **What it would replace.** A pausing cap would stand in for the `BudgetStack`
+  hard stop, which does not work as written ([[Component-Infra-Stacks]]). It
+  does not remove the need for the in-path breaker unless its enforcement
+  latency is shown to be short, and AWS does not document that.
+- **The pause is an outage.** Friends see signal-lost, and a project paused for
+  90 days is deleted. A cap that *stops* the product is a different failure
+  mode than a breaker that degrades it.
+
+**Which account type is this one?** The builder confirmed on 2026-11-02 that
+it is a **classic** account in `us-west-2`, not the new experience. So the
+"Free plan documents no cross-Region inference" finding above, which cites
+`supported-services-sign-up-new.html`, a page for the *new* account type only,
+never applied to it. The general Free-plan guide lists no such limit, and S0
+showed the `global.` profile works. No documented rule forbids it; the
+residual risk is undocumented enforcement, which T152 re-checks.
 
 See also: [[Gotchas]], [[Index]].

@@ -1,9 +1,10 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-11-01
+updated: 2026-11-02
 verified: 2026-10-01
 sources:
+  - https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html
   - .specify/memory/constitution.md
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
@@ -14,7 +15,7 @@ sources:
   - https://docs.aws.amazon.com/help-panel/cost-management/latest/console/hp-budgets-overview-table.html
   - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-best-practices.html
   - https://repost.aws/knowledge-center/organizations-no-cost-allocation-tags
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Component-Infra-Stacks, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs, Source-Spec-003]
+related: [Source-AWS-New-Account-Experience, Source-Constitution, Concept-Cloud-Only-Inference, Concept-Credential-Hygiene, Component-Infra-Stacks, Source-AgentCore-Pricing, Source-AWS-Pricing-Calculator, Component-Agent-Runtime, Source-Amazon-Polly, Source-Bedrock-Model-Lifecycle, Source-Amazon-Nova-Lite, Source-Strands-Harness-Docs, Source-Spec-003]
 -->
 
 # Budget Ceiling
@@ -205,6 +206,22 @@ Spec 003 plans an **in-path breaker** for all three. The runtime adds each
 turn's estimated cost to a monthly tally in a control table, and refuses a
 turn once the tally reaches a trip limit of $10 minus the projected fixed
 monthly cost. That is a plan, not code. See [[Source-Spec-003]].
+
+### AWS-enforced spend limits (new accounts only)
+
+AWS's new account experience offers a per-project **spend limit** that pauses
+the project at the cap. The minimum is the greater of **$20/month** or AWS's
+conservative estimate, so it fits a $20 ceiling and cannot enforce $10. It is
+an AWS Budget underneath, counts pre-tax cost, warns at 50/75/90%, and can
+optionally stop new launches or pause top cost drivers (including Lambda and
+Bedrock) days before the limit. At the cap the whole project stops, and
+untouched for 90 days its data is deleted.
+
+It would give a real hard stop where `BudgetStack`'s does not work, but it needs
+a **new account pinned to `us-east-2`** and cannot coexist with choosing a
+Region. Enforcement latency is undocumented, so it does not replace the in-path
+breaker. Nothing is adopted, and P2 still says $10. See
+[[Source-AWS-New-Account-Experience]] and [[Decision-AWS-Account-Plan]].
 
 ### The voice path is free, but on a timer
 
