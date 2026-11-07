@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-09-30
+updated: 2026-11-07
 verified: 2026-09-30
 sources:
   - README.md
@@ -45,6 +45,29 @@ not a current deploy path; see [[Guide-Deployment]].
 
 That trap is indexed from [[Gotchas]] because adding Corepack would be redundant
 and can age badly as Node distributions change.
+
+Notes moved here from the README on 2026-11-07, where version numbers and
+platform tips would have gone stale:
+
+- pnpm 11's [`pmOnFail`](https://pnpm.io/settings/cli#pmonfail) setting
+  (default `download`) is the built-in equivalent of Corepack: it fetches and
+  runs the version declared in `packageManager`.
+- `.npmrc` sets `engine-strict=true`, so a system Node older than the engine
+  range makes `pnpm install` fail outright instead of warning.
+- `.nvmrc` pins the Node major for `nvm`/`fnm` and for CI's
+  `actions/setup-node`; the toolchain test keeps it in step with
+  `devEngines.runtime`. The system `node -v` and `pnpm exec node -v` may
+  legitimately differ, because scripts run on the pinned Node.
+- On Windows, pnpm recommends installing it via npm: Microsoft Defender
+  sometimes blocks the standalone installer. On macOS and Linux,
+  `curl -fsSL https://get.pnpm.io/install.sh | sh -` also works.
+- If you manage toolchains with asdf, mise or Volta, set `pmOnFail: ignore` and
+  `runtimeOnFail: ignore` in your local `pnpm-workspace.yaml` so pnpm defers to
+  your version manager.
+- If the editor's Vitest extension reports "Vitest not found" right after
+  cloning, that is expected before `pnpm install`; install, then reload the
+  window. Do not run the `pnpm add -D vitest` it suggests, because vitest is
+  already a declared dependency.
 
 ## Clone and install
 
