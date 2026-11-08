@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-29
+updated: 2026-11-07
 verified: 2026-10-29
 sources:
   - .specify/memory/constitution.md
@@ -46,9 +46,15 @@ requirement, **not yet implemented**: `CognitoStack` still creates an
 unauthenticated identity pool.
 
 IAM permissions must be least-privilege, scoped by action and, where supported,
-by `aws:RequestedRegion` and service conditions such as `polly:Engine` or
-`polly:VoiceId`. This applies to runtime roles and to build-time or one-shot
-asset-generation identities.
+by `aws:RequestedRegion` and service conditions. This applies to runtime roles
+and to build-time or one-shot asset-generation identities.
+
+**Correction, 2026-11-07:** AWS's Polly service authorization reference supports
+no `polly:Engine` or `polly:VoiceId` condition keys. P11 cites them as examples,
+but its **where supported** qualification governs. Region-scope the synthesis
+grant and treat voice/engine as application settings, not IAM restrictions.
+The constitution was not amended. [[Source-Amazon-Polly]] records the primary
+source and the disagreement with the frozen spec 001 policy example.
 
 Application secrets, such as API keys, belong in SSM SecureString or
 environment variables, never in source.

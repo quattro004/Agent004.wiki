@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-11
+updated: 2026-11-07
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/polly/latest/dg/what-is.html
@@ -9,6 +9,9 @@ sources:
   - https://docs.aws.amazon.com/polly/latest/dg/speechmarks.html
   - https://aws.amazon.com/polly/faqs
   - https://docs.aws.amazon.com/polly/latest/dg/long-form-voices.html
+  - https://docs.aws.amazon.com/service-authorization/latest/reference/list_polly.html
+  - https://docs.aws.amazon.com/polly/latest/dg/voice-speed-change-vip.html
+  - https://docs.aws.amazon.com/polly/latest/dg/prosody-tag.html
   - specs/003-architecture-review/research.md@b3b2c23
 related: [Decision-Polly-Voice, Contract-Polly-TTS, Component-Audio-Chain, Concept-Budget-Ceiling, Source-Nova-Sonic, Source-Spec-003]
 -->
@@ -103,6 +106,38 @@ feature rather than a general TTS feature — which is why it recurs as a
 constraint whenever replacing Polly comes up.
 
 ## Agent takeaway
+
+### Speech-rate control — checked 2026-11-07
+
+AWS's [voice-speed page](https://docs.aws.amazon.com/polly/latest/dg/voice-speed-change-vip.html)
+supports percentage rates and `x-slow`, `slow`, `medium`, `fast`, `x-fast`
+presets. Actual timing is approximate and depends on the chosen voice.
+The [prosody page](https://docs.aws.amazon.com/polly/latest/dg/prosody-tag.html)
+confirms Neural supports `rate` and `volume`, not `pitch`; its full-sentence
+restriction applies to Generative voices, not Neural.
+
+T158 uses these controls for schwa greetings. The builder approved 115%
+normal speech with onset-only `x-fast`. Raising the onset `rate` to 180% or
+200% saved only 240 and 360 ms on greeting-015, while removing the inserted
+`<break>` gaps saved about 2.5 s, so `rapid` (no gaps) shipped. Whether a
+nested `prosody` rate is relative to the outer rate is unverified. No final
+duration or naturalness follows from the tags alone; generate,
+measure and listen. See [[Decision-Polly-Voice]] and [[Source-Audio-Plan]].
+
+### IAM restriction correction — checked 2026-11-07
+
+AWS's service authorization reference lists no `polly:Engine` or
+`polly:VoiceId` IAM condition keys. Its Polly condition-key table contains only
+tag-related keys. For synthesis without a lexicon, use `Resource: "*"` and the
+global `aws:RequestedRegion` condition to restrict the Region. Neural and
+Matthew remain API settings, not IAM-enforceable restrictions.
+
+This contradicts P11's illustrative examples, the frozen spec 001 Polly
+contract and spec 003's original execution-role row. P11 requires service
+conditions only **where supported**, so the policy follows that rule; the
+constitution itself was not amended. The active runtime contract and plan
+have been corrected. See [[Concept-Credential-Hygiene]], [[Contract-Polly-TTS]]
+and [[Decision-Polly-Voice]].
 
 Three facts to carry forward:
 

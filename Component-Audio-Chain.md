@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-31
+updated: 2026-11-07
 verified: 2026-10-31
 sources:
   - packages/frontend/src/audio/audioChain.ts
@@ -11,6 +11,8 @@ sources:
   - packages/frontend/src/audio/stutterProcessor.ts
   - packages/frontend/src/audio/worklet.d.ts
   - packages/frontend/src/hooks/useAudio.ts
+  - packages/frontend/src/hooks/useGreeting.ts
+  - docs/audio-plan.md
   - packages/frontend/src/services/pollyTts.ts
   - packages/infra/lib/frontend-stack.ts
 related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation, Source-Nova-Sonic]
@@ -25,7 +27,7 @@ The audio chain is the browser-side Web Audio path for generated speech and TV s
 - `packages/frontend/src/audio/audioChain.ts` owns `AudioContext`, worklet registration, node graph, static playback, volume, mouth-open detection, and disposal.
 - `packages/frontend/src/audio/stutterProcessor.ts` replays a short ring buffer while stuttering.
 - `packages/frontend/src/audio/pitchProcessor.ts` pitch-shifts speech upward using a granular delay-line ring buffer.
-- `packages/frontend/src/audio/eqProcessor.ts` adds a boosted 4-6 kHz-ish band back into the dry signal.
+- `packages/frontend/src/audio/eqProcessor.ts` adds a fixed bandpass-filtered signal back into the dry signal; its coefficients, not the comments, determine the response.
 - `packages/frontend/src/audio/staticProcessor.ts` injects short white-noise bursts.
 - `packages/frontend/src/audio/worklet.d.ts` declares worklet globals for TypeScript.
 - `packages/frontend/src/hooks/useAudio.ts` subscribes to conversation completion, synthesizes TTS, plays audio, and polls mouth state.
@@ -86,6 +88,32 @@ There are no exported `AudioParam` maps from the worklets. Runtime controls are 
 | `playStatic()` source | `playStatic()` / `stopStatic()` | 1-second mono white-noise buffer, sample multiplier `STATIC_GAIN = 0.11` |
 | `AnalyserNode` | `getIsMouthOpen()` reads it | `fftSize = 256`, first 8 bins averaged, threshold `100` |
 | `GainNode` | `setVolume(level)` | level clamped to `[0, 1]`, 20 ms linear ramp |
+
+### Greeting playback and measurements — checked 2026-11-07
+
+`createUseGreeting()` calls `audioChain.play(greeting.audioBuffer)`, so greetings
+already use pitch/EQ. The pitch factor is **+5%**, not an increase in playback
+or speaking speed. `triggerStutter()` and `triggerStaticBurst()` have **no
+application call sites**: replay and noise bursts stay inactive during normal
+greetings. SSML supplies their current onset repetitions.
+
+The EQ comments and research R4 describe a roughly 5 kHz/+6 dB or 4-6 kHz
+treatment. Calculating the actual coefficients and `dry + 2 * filtered` mix
+gives a response peak near **3340 Hz / +9.54 dB at 44.1 kHz**. Frequency scales
+with sample rate; this is not a measured speech loudness boost.
+
+`docs/audio-plan.md` records raw and reconstructed DSP peak/RMS for the first
+T158 auditions and shipped greeting-015. The schwa clip is **16560 ms**; its
+raw peak is **-7.70 dBFS**, reconstructed DSP peak at 50% volume **-13.29 dBFS**.
+No tested clip exceeded full scale before volume or at 50%. The reconstruction
+used local Edge decoding at 44.1 kHz and current worklet code in 128-frame
+blocks, without looping TV noise or triggered bursts. It is **not LUFS, true
+peak, hardware-output capture or human listening**.
+
+A temporary local Vite/Edge check served the private schwa MP3 and started
+playback through the app's native worklet chain, then stopped both helpers.
+The builder defers adding greeting replay/static triggers until base pacing
+is accepted. No DSP settings or trigger wiring changed in this audition.
 
 ## Hook behavior
 

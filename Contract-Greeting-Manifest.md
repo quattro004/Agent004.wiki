@@ -1,7 +1,7 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-26
+updated: 2026-11-07
 verified: 2026-09-26
 sources:
   - specs/001-max-height-ai-character/contracts/greeting-manifest.md
@@ -95,3 +95,14 @@ interface Greeting {
 `packages/frontend/public/greetings/manifest.json` has 16 entries covering all 8 archetypes. `packages/frontend/public/greetings/audio/` contains `greeting-001.mp3` through `greeting-016.mp3`. `packages/frontend/src/services/greetingSelector.ts` implements no-repeat-within-3, pool-exhaustion fallback to one session, time-of-day preference, and weighted random selection.
 
 The current `packages/frontend/src/types/domain.ts` marks `videoPath`, `weight`, and `tags` as required, which is stricter than the source contract for `videoPath`. Do not add a build requirement for greeting MP4 files unless the deferred video feature is explicitly reactivated. See [[Contract-Polly-TTS]] and [[Contract-Re-Engagement-Manifest]].
+
+## Phonetic refresh — regenerated 2026-11-07
+
+T158's audition chose IPA schwa onsets with `rapid` pacing, and the builder
+regenerated all 16 production MP3s on `003-architecture-review`. The manifest's
+`audioDurationMs` values now span **8424–14736 ms**, inside the 1000–15000 ms
+bounds with no clamping (checked from `manifest.json` on 2026-11-07).
+Experiment clips stay isolated outside `public` and never recalibrate this
+manifest; the generator validates all measured durations before overwriting
+audio. In-app listening and the greeting-005 and non-`b` checks remain open.
+See [[Decision-Polly-Voice]] and [[Source-Audio-Plan]].

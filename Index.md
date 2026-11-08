@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-01
+updated: 2026-11-07
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -36,7 +36,7 @@ Every page on this wiki. Read this first; drill in from here.
 ## Components — what the code actually is
 
 - [[Component-Frontend-App]] — React + Vite app shell and routing of state.
-- [[Component-Audio-Chain]] — Web Audio worklets: stutter, EQ, pitch, static.
+- [[Component-Audio-Chain]] — pitch/EQ active; greeting replay/static need triggers; measured response differs from comments.
 - [[Component-Volume-Knob]] — the volume control component as it exists today.
 - [[Component-CRT-Presentation]] — CRT frame, shader, static, avatar cyclers.
 - [[Component-Speech-Input]] — microphone capture and speech recognition.
@@ -59,7 +59,7 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Decision-AWS-Account-Plan]] — Free plan is temporary (expires December 2026); rejects nothing
 - [[Decision-Strands-SDK]]
 - [[Decision-AgentCore-Runtime-V2]] — V2 CDK **target**, not yet constructed or constitutionally reconciled
-- [[Decision-Polly-Voice]]
+- [[Decision-Polly-Voice]] — schwa onsets with `rapid` pacing chosen and shipped; in-app listening still open
 - [[Decision-Testing-Strategy]]
 - [[Decision-Browser-TTS-Fallback]] — proposed browser speech; P1 conflict unresolved
 - [[Decision-Dependency-Refresh]]
@@ -94,7 +94,7 @@ reading the original, while keeping a citable link back.
 - [[Source-Initial-Plan]]
 - [[Source-Personality-Bible]]
 - [[Source-Infra-Plan]]
-- [[Source-Audio-Plan]]
+- [[Source-Audio-Plan]] — greeting audio provenance; `rapid` stutter pacing chosen and regenerated
 - [[Source-Image-Prompts]]
 - [[Source-LLM-Wiki-Plan]]
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
@@ -112,7 +112,7 @@ reading the original, while keeping a citable link back.
 - [[Source-AWS-Pricing-Calculator]] — whole-stack estimates; the public calculator excludes Free Tier, so it prices **gross**. In-console bill estimates cost $2 each after five a month, and share links expire after a year
 - [[Source-AgentCore-Long-Term-Memory]] — how extraction and consolidation work. The docs it links show **built-in strategies run inference cross-Region**, which conflicts with spec 003's in-Region rule. The INVALID-record claim is unconfirmed
 - [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool
-- [[Source-Amazon-Polly]] — the TTS service we use: engines, real rates, the **free-tier expiry**, speech marks
+- [[Source-Amazon-Polly]] — engines, rates, **free-tier expiry**, speech marks; voice/engine IAM condition keys are unsupported
 - [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted. Nova 2.5 Sonic (October 2026) is the same price, but has **no model card yet** and falls under the newer lifecycle policy
 - [[Source-Strands-Bidi-Agents]] — Strands' speech-to-speech `BidiAgent`, GA 2026-10-05: automates the 8-minute reconnect, echo cancellation and voice telemetry, but is **Python only**. The TypeScript SDK has none of it; **not adopted**
 - [[Source-Strands-Decider]] — a 2B **decision model** that scores options instead of generating text, from Strands Labs (October 2026). It reopens P5's live-judge question and is pitched for guardrails. The latency headline is GPU-only: about **1.6 s** on CPU. Python client only; **not adopted**

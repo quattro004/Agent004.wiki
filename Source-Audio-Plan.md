@@ -1,10 +1,11 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
+updated: 2026-11-07
 verified: 2026-09-26
 sources:
   - docs/audio-plan.md
+  - packages/frontend/scripts/greetingGenCore.ts
 related: [Component-Audio-Chain, Contract-Greeting-Manifest, Source-Personality-Bible, Guide-Deployment]
 -->
 
@@ -61,6 +62,43 @@ durations hid a contract violation. The fix was to throw an aggregated,
 actionable error instead of coercing data that would clip playback. One greeting
 was retuned to fit the existing ceiling rather than weakening the contract for
 all future greetings.
+
+The 2026-11-07 T158 preparation caught another duration hazard: the generator
+used to overwrite MP3s before rejecting out-of-range measurements, leaving
+audio mismatched with the old manifest. It now validates all selected durations
+before writing production recordings. [[Decision-Polly-Voice]] owns the trap.
+
+## Phonetic audition and faster pacing — production not regenerated
+
+On `003-architecture-review`, the existing generator has an isolated
+`--experiment --only <id>` mode with three pronunciation candidates. `--dry-run`
+previews the requests without AWS calls or writes; a live run writes gitignored
+clips outside `public`, leaving the production MP3s and manifest untouched.
+
+The builder requested stronger stutters with unchanged dialogue, then ran the
+first audition and chose **IPA schwa**. Its greeting-015 clip measures
+**16560 ms**, over the unchanged 15000 ms ceiling; alias and strut are also
+overlong. The builder found stutters and speech too slow.
+
+The second audition measured `pace-faster` at **15408 ms** and `pace-snappy` at
+**14976 ms**. The builder preferred snappy and approved normal speech speed,
+asking for faster stuttering only.
+
+A third pair (`pace-snappier`, `pace-rapid`) and then numeric onset rates
+(180% and 200%) showed that the `<break>` gaps, not the onset `rate`, set
+stutter speed. The builder chose **`pace-rapid`** (greeting-015: 12288 ms), and
+a 5 ms-gap trial was not better. `rapid` is now the default pacing and all 16
+production MP3s were regenerated, with manifest durations at 8424–14736 ms.
+The plan records every file duration, whole-dialogue WPM, raw peak/RMS and
+reconstructed DSP peak/RMS, with measurement limitations. None is a claim of
+subjective voice acceptance.
+
+T158 stays open for in-app listening through the playback chain and the
+greeting-005 and non-`b` checks. Its commands and listening checklist are in
+the source plan's T158 section. Greetings already
+use pitch/EQ, but replay/static triggers have no app callers; the builder
+defers wiring them until pacing is right. See [[Decision-Polly-Voice]],
+[[Component-Audio-Chain]] and [[Contract-Greeting-Manifest]].
 
 ## Remaining follow-up
 

@@ -1,7 +1,7 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-29
+updated: 2026-11-07
 verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/contracts/polly-tts.md
@@ -36,6 +36,13 @@ SSML wrapper:
 ```
 
 The contract source notes that Polly neural voices do not support `pitch` on `<prosody>`. Raised pitch and nasal tone are client-side DSP concerns, not SSML.
+
+**IAM correction (2026-11-07).** The frozen spec 001 contract's
+`polly:Engine`/`polly:VoiceId` conditions are unsupported by AWS. The voice
+configuration above is enforced by request construction, not IAM. Grant
+`polly:SynthesizeSpeech` on `*` with `aws:RequestedRegion = us-west-2`.
+[[Source-Amazon-Polly]] records the service authorization reference; spec 003's
+active execution-role contract has been corrected without editing spec 001.
 
 ## Request shapes
 

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-01
+updated: 2026-11-07
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -128,7 +128,9 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date | [[Source-AgentCore-Web-Search-Tool]] |
 | AgentCore Evaluations' **built-in evaluators route inference cross-Region** automatically, which the Free plan forbids until the upgrade. Only custom evaluators with an in-Region judge avoid it, and they bill model usage separately | [[Source-AgentCore-Evaluations]] |
 | A Lambda Web Function endpoint **stays publicly reachable behind CloudFront OAC**, and `ApplicationManaged` auth is open to anyone: the app must validate the token itself. There is also **no session affinity**, so in-memory per-session state (spec 003's Q8 history) does not survive | [[Source-Lambda-Web-Functions]] |
-| Polly reads a **lone letter as its name**, so written stutters like `b-b-ball` come out "b b ball", not "buh-buh-ball". The greeting SSML, the system prompt and `stutterInjection.ts` all use that form. Speech marks do not fix it; phonetic `<phoneme>` or `<sub alias>` onsets might (both are documented as supported on Neural, 2026-11-02; the sound is **unprobed**) | [[Decision-Polly-Voice]] |
+| Polly reads a **lone letter as its name**, so written stutters like `b-b-ball` come out "b b ball", not "buh-buh-ball". Speech marks do not fix it. Schwa won the pronunciation audition and `rapid` the pacing one (2026-11-07): 115% speech, onset-only `x-fast`, no inserted gaps; all 16 greetings regenerated at 8.4–14.7 seconds. Gaps, not onset `rate`, drive stutter speed | [[Decision-Polly-Voice]] |
+| Rejecting an overlong greeting **after overwriting its MP3** leaves new audio beside old manifest durations. The generator now validates the entire selected pool before writing production audio; isolated audition clips instead carry a re-tune warning | [[Decision-Polly-Voice]], [[Source-Audio-Plan]] |
+| **`polly:Engine` and `polly:VoiceId` are not IAM condition keys**, despite P11's illustrative examples and the frozen spec 001 policy. Region-scope synthesis with `aws:RequestedRegion`; voice and engine are application settings | [[Source-Amazon-Polly]], [[Concept-Credential-Hygiene]] |
 | The AWS **Free plan closes the account when it expires** (six months, or when credits run out). Content is kept 90 days; upgrading to the Paid plan restores it and carries over remaining credits. Ours expires in December 2026 | [[Decision-AWS-Account-Plan]] |
 | AWS's **new account experience** is a separate account type, not an upgrade: existing accounts do not convert. A US contact address pins the project to **`us-east-2`**, and the only way to choose a Region, "advanced features", is one-way and **permanently removes spend limits**. Our design is in `us-west-2` | [[Source-AWS-New-Account-Experience]] |
 | An AWS **spend limit pauses the whole project** at the cap (minimum **$20/month**), and a project left paused for **90 days has its data deleted**. It is a Budget underneath, with undocumented enforcement latency, so it does not by itself replace an in-path breaker | [[Source-AWS-New-Account-Experience]] |
@@ -150,6 +152,8 @@ obvious assumption is wrong.
 | Trap | Full story on |
 | --- | --- |
 | Volume lives in local `App.tsx` state, **not** in `voiceStore` — so it resets on reload | [[Component-Volume-Knob]] |
+| AudioWorklet nodes do not prove effects are active: greetings use pitch/EQ, but **no app callers trigger replay-stutter or static bursts**; current onset repeats come from SSML | [[Component-Audio-Chain]] |
+| EQ comments describe roughly **5 kHz/+6 dB**, but the fixed coefficients plus dry mix peak near **3.34 kHz/+9.54 dB at 44.1 kHz**; inspect the actual response before tuning | [[Component-Audio-Chain]] |
 | `TextInput` allows 2,000 characters; the Lambda rejects `user_message` text over **500** | [[Component-WebSocket-Transport]] |
 | Speech input is fully written but **not wired into `App.tsx`** — only `TextInput` renders | [[Component-Speech-Input]] |
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
