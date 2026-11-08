@@ -14,6 +14,7 @@ sources:
   - packages/frontend/src/hooks/useGreeting.ts
   - docs/audio-plan.md
   - packages/frontend/src/services/pollyTts.ts
+  - packages/frontend/src/services/browserTts.ts
   - packages/infra/lib/frontend-stack.ts
 related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation, Source-Nova-Sonic]
 -->
@@ -114,6 +115,33 @@ A temporary local Vite/Edge check served the private schwa MP3 and started
 playback through the app's native worklet chain, then stopped both helpers.
 The builder defers adding greeting replay/static triggers until base pacing
 is accepted. No DSP settings or trigger wiring changed in this audition.
+
+### Greetings get the DSP; replies do not — checked 2026-11-07
+
+A headless Edge probe of the Vite dev app instrumented `AudioNode.connect`
+and recorded `AudioBufferSourceNode -> stutter-processor` for the greeting:
+a 9.58 s mono buffer through all four worklets in a 48 kHz context. The
+tuning static went straight to `GainNode`, as designed.
+
+Replies take a different path. `synthesizeTurn()` returned `textOnly: true`
+because `new PollyClient({})` in `pollyTts.ts` has no region and throws
+**`Region is missing`** before any request. `useAudio` then falls back to
+`browserTts.speak()`, which uses `speechSynthesis` with **`pitch = 1.2`** and
+a browser-chosen voice. That path is outside Web Audio, so no stutter,
+pitch, EQ or analyser processing applies. Every current reply uses this
+fallback, locally and when deployed.
+
+The greeting's +5% pitch measured about **+0.9 semitone** in a sine test of
+the worklet code at 44.1 and 48 kHz. It is a subtle timbre shift, not an
+audible "pitch-shifted" voice. Next to fallback replies, which use a
+different voice and native pitch, greetings can sound unprocessed even
+though they are processed.
+
+Spec 003 retires this path: server-side Polly `audio` events (T029/T036),
+played by `useAudio` (T033/T041); T081 deletes browser TTS. Spec 003 never
+names the audio chain, so T033 should assert routing through
+`audioChain`. `play()` stops the current source on every call, so
+sequential segments need queuing rather than playback on arrival.
 
 ## Hook behavior
 

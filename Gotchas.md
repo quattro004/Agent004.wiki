@@ -154,6 +154,7 @@ obvious assumption is wrong.
 | Volume lives in local `App.tsx` state, **not** in `voiceStore` — so it resets on reload | [[Component-Volume-Knob]] |
 | AudioWorklet nodes do not prove effects are active: greetings use pitch/EQ, but **no app callers trigger replay-stutter or static bursts**; current onset repeats come from SSML | [[Component-Audio-Chain]] |
 | EQ comments describe roughly **5 kHz/+6 dB**, but the fixed coefficients plus dry mix peak near **3.34 kHz/+9.54 dB at 44.1 kHz**; inspect the actual response before tuning | [[Component-Audio-Chain]] |
+| Replies **never reach the DSP chain** today: `new PollyClient({})` throws `Region is missing`, so `useAudio` falls back to `speechSynthesis` (pitch 1.2, browser voice). Greetings are the only processed speech | [[Component-Audio-Chain]] |
 | `TextInput` allows 2,000 characters; the Lambda rejects `user_message` text over **500** | [[Component-WebSocket-Transport]] |
 | Speech input is fully written but **not wired into `App.tsx`** — only `TextInput` renders | [[Component-Speech-Input]] |
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
