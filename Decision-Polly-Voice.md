@@ -138,8 +138,9 @@ doubling Polly's per-reply cost (see [[Concept-Budget-Ceiling]]).
 - `<sub alias="buh">b</sub>`.
 
 Alternatively or additionally, the browser's `stutterProcessor.ts` worklet
-can replay about 50 ms of audio and needs no extra Polly call. It currently
-has no app trigger callers; see [[Component-Audio-Chain]].
+was meant to replay about 50 ms of audio, but its replay is broken and it has
+no app trigger callers. Playback replays now come from the glitch engine; see
+[[Component-Audio-Chain]].
 
 **Docs check (2026-11-02, re-read 2026-11-07, Polly Developer Guide).** Verified from AWS's pages, not
 by listening:

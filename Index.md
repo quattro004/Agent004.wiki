@@ -36,7 +36,7 @@ Every page on this wiki. Read this first; drill in from here.
 ## Components — what the code actually is
 
 - [[Component-Frontend-App]] — React + Vite app shell and routing of state.
-- [[Component-Audio-Chain]] — pitch/EQ active; greeting replay/static need triggers; measured response differs from comments.
+- [[Component-Audio-Chain]] — main-thread glitch episodes (pitch jumps, replays, wobble) plus EQ; stutter worklet broken; production builds fail to load worklets.
 - [[Component-Volume-Knob]] — the volume control component as it exists today.
 - [[Component-CRT-Presentation]] — CRT frame, shader, static, avatar cyclers.
 - [[Component-Speech-Input]] — microphone capture and speech recognition.

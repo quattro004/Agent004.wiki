@@ -42,7 +42,7 @@ asset set. The chosen approach:
 
 - Amazon Polly is the sole generation provider for these assets.
 - SSML is hand-tuned per greeting, but constrained by Polly Neural support.
-- Pitch character comes from playback DSP, not Polly SSML pitch.
+- Pitch character comes from playback DSP, not Polly SSML pitch: random glitch-episode jumps since 2026-11-07, not a fixed shift.
 - Duration calibration must measure MP3s and preserve manifest contract bounds.
 - Video is optional/deferred rather than required for MVP greetings.
 
@@ -95,10 +95,18 @@ subjective voice acceptance.
 
 T158 stays open for in-app listening through the playback chain and the
 greeting-005 and non-`b` checks. Its commands and listening checklist are in
-the source plan's T158 section. Greetings already
-use pitch/EQ, but replay/static triggers have no app callers; the builder
-defers wiring them until pacing is right. See [[Decision-Polly-Voice]],
+the source plan's T158 section. Playback glitching was added after the
+regeneration; see § Voice glitch episodes below. See [[Decision-Polly-Voice]],
 [[Component-Audio-Chain]] and [[Contract-Greeting-Manifest]].
+
+## Voice glitch episodes — built 2026-11-07
+
+The plan's § Voice glitch episodes records the builder's listening choice
+(Take K): random pitch jumps, syllable replays with a static tick, and tape
+wobble, in 6–10 s spells separated by 10–20 s of clean voice. The 1.05 pitch
+worklet was removed, so the base voice is unshifted Polly. It also records
+that production builds cannot load the worklets. [[Component-Audio-Chain]]
+owns the numbers and design.
 
 ## Remaining follow-up
 

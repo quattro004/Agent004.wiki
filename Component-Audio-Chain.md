@@ -2,11 +2,11 @@
 type: component
 status: current
 updated: 2026-11-07
-verified: 2026-10-31
+verified: 2026-11-07
 sources:
   - packages/frontend/src/audio/audioChain.ts
+  - packages/frontend/src/audio/glitchEngine.ts
   - packages/frontend/src/audio/eqProcessor.ts
-  - packages/frontend/src/audio/pitchProcessor.ts
   - packages/frontend/src/audio/staticProcessor.ts
   - packages/frontend/src/audio/stutterProcessor.ts
   - packages/frontend/src/audio/worklet.d.ts
@@ -21,13 +21,13 @@ related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores,
 
 # Component Audio Chain
 
-The audio chain is the browser-side Web Audio path for generated speech and TV static. It registers four `AudioWorkletProcessor`s, routes decoded speech through them, exposes volume control through a `GainNode`, and feeds mouth animation by sampling low-frequency analyser energy. It is created by [[Component-Frontend-App]] and updates [[Component-State-Stores]] through `voiceStore`.
+The audio chain is the browser-side Web Audio path for generated speech and TV static. It glitches each decoded clip on the main thread (pitch jumps, syllable replays, tape wobble), registers three `AudioWorkletProcessor`s, routes the result through them, exposes volume control through a `GainNode`, and feeds mouth animation by sampling low-frequency analyser energy. It is created by [[Component-Frontend-App]] and updates [[Component-State-Stores]] through `voiceStore`.
 
 ## Files
 
 - `packages/frontend/src/audio/audioChain.ts` owns `AudioContext`, worklet registration, node graph, static playback, volume, mouth-open detection, and disposal.
-- `packages/frontend/src/audio/stutterProcessor.ts` replays a short ring buffer while stuttering.
-- `packages/frontend/src/audio/pitchProcessor.ts` pitch-shifts speech upward using a granular delay-line ring buffer.
+- `packages/frontend/src/audio/glitchEngine.ts` owns the episode clock and the offline pitch-jump, replay and wobble effects; `GLITCH_CONFIG` holds every tuned number.
+- `packages/frontend/src/audio/stutterProcessor.ts` is meant to replay a short ring buffer while stuttering. It does not: its read pointer trails the write pointer by one sample, so "stuttering" outputs a one-sample delay. Nothing triggers it, so it is a passthrough.
 - `packages/frontend/src/audio/eqProcessor.ts` adds a fixed bandpass-filtered signal back into the dry signal; its coefficients, not the comments, determine the response.
 - `packages/frontend/src/audio/staticProcessor.ts` injects short white-noise bursts.
 - `packages/frontend/src/audio/worklet.d.ts` declares worklet globals for TypeScript.
@@ -37,7 +37,7 @@ The audio chain is the browser-side Web Audio path for generated speech and TV s
 
 - `interface AudioChain`
   - `init(): Promise<void>`
-  - `play(audioBuffer: AudioBuffer): void`
+  - `play(audioBuffer: AudioBuffer): number` — returns the played length in ms after glitching (0 before `init()`)
   - `stop(): void`
   - `setVolume(level: number): void`
   - `getIsMouthOpen(): boolean`
@@ -46,25 +46,25 @@ The audio chain is the browser-side Web Audio path for generated speech and TV s
   - `playStatic(durationMs?: number): void`
   - `stopStatic(): void`
   - `dispose(): void`
-- `createAudioChain(): AudioChain`
+- `createAudioChain(options?: { glitcher?: Glitcher }): AudioChain` — tests inject a seeded glitcher
+- `createGlitcher(random?: Random): Glitcher` and `applyGlitches(samples, sampleRate, mask, random)` in `glitchEngine.ts`
 - `interface UseAudioHandle { dispose: () => void; }`
 - `createUseAudio(audioChain: AudioChain, budget?: ReturnType<typeof createBudgetDegradation>): UseAudioHandle`
 
 The processor modules register names rather than exporting functions:
 
 - `registerProcessor('stutter-processor', StutterProcessor)`
-- `registerProcessor('pitch-processor', PitchProcessor)`
 - `registerProcessor('eq-processor', EqProcessor)`
 - `registerProcessor('static-processor', StaticProcessor)`
 
 ## Graph order
 
-`audioChain.init()` creates and connects:
+`audioChain.play()` first runs channel 0 through the glitch engine and builds a
+mono buffer from the result. `audioChain.init()` creates and connects:
 
 ```text
-AudioBufferSourceNode
+AudioBufferSourceNode (glitched clip)
   -> stutter-processor
-  -> pitch-processor
   -> eq-processor
   -> static-processor
   -> AnalyserNode
@@ -72,9 +72,9 @@ AudioBufferSourceNode
   -> AudioContext.destination
 ```
 
-`playStatic()` is separate: it creates a looping mono white-noise `AudioBufferSourceNode`, scales each sample by `STATIC_GAIN = 0.11`, and connects it directly to the `GainNode`. The static-only trim is applied before the shared volume gain, so the volume knob still controls both static and speech. Static does not pass through stutter, pitch, EQ, static burst, or analyser.
+`playStatic()` is separate: it creates a looping mono white-noise `AudioBufferSourceNode`, scales each sample by `STATIC_GAIN = 0.11`, and connects it directly to the `GainNode`. The static-only trim is applied before the shared volume gain, so the volume knob still controls both static and speech. Static does not pass through stutter, EQ, static burst, or analyser. Replay ticks (below) also connect straight to the `GainNode`, so they follow the volume knob but do not open the mouth.
 
-The `0.11` trim is an RMS-derived starting point from decoding the committed greetings in a browser. It is not a LUFS or post-worklet loudness match; speech EQ and pitch processing change the greeting output level, so the value may need subjective listening calibration.
+The `0.11` trim is an RMS-derived starting point from decoding the committed greetings in a browser. It is not a LUFS or post-worklet loudness match; speech EQ and glitch processing change the greeting output level, so the value may need subjective listening calibration.
 
 ## Parameters and control surfaces
 
@@ -82,15 +82,50 @@ There are no exported `AudioParam` maps from the worklets. Runtime controls are 
 
 | Node | Control exposed today | Fixed parameters in code |
 | --- | --- | --- |
-| `stutter-processor` | Port messages `{ type: 'stutter-start' }` and `{ type: 'stutter-stop' }` | 2,205-sample ring buffer, about 50 ms at 44.1 kHz |
-| `pitch-processor` | None | `pitchFactor = 1.05`, `RING_SIZE = 8192`, `GRAIN_SIZE = 1024` |
+| Glitch engine | `createAudioChain({ glitcher })` | `GLITCH_CONFIG`; see § Voice glitch episodes |
+| `stutter-processor` | Port messages `{ type: 'stutter-start' }` and `{ type: 'stutter-stop' }` | 2,205-sample ring buffer, about 50 ms at 44.1 kHz (replay broken, see Files) |
 | `eq-processor` | None | hard-coded biquad-like coefficients and `boostGain = 2.0` |
 | `static-processor` | Port message `{ type: 'burst' }` | 441-sample burst, `burstGain = 0.15` |
 | `playStatic()` source | `playStatic()` / `stopStatic()` | 1-second mono white-noise buffer, sample multiplier `STATIC_GAIN = 0.11` |
 | `AnalyserNode` | `getIsMouthOpen()` reads it | `fftSize = 256`, first 8 bins averaged, threshold `100` |
 | `GainNode` | `setVolume(level)` | level clamped to `[0, 1]`, 20 ms linear ramp |
 
-### Greeting playback and measurements — checked 2026-11-07
+### Voice glitch episodes — built 2026-11-07
+
+The builder heard no pitch shift in the greetings and asked for a more
+noticeable, random one, plus replays and speed changes. Four rounds of offline
+auditions rendered greeting-015 through the real worklets in headless Edge.
+The builder chose **Take K** by ear, and `glitchEngine.ts` implements it:
+
+| Setting | Value |
+| --- | --- |
+| Base pitch | 1.0 (the Polly voice; the 1.05 `pitch-processor` was removed) |
+| Glitch spell / clean gap | 6–10 s / 10–20 s, alternating, first spell at page load |
+| Effects per spell | random non-empty mix of pitch jumps, replays and wobble |
+| Pitch jumps | 1.2/s; 40 % down to 0.8–0.9, otherwise up to 1.25–1.6; 120–350 ms; 5 ms crossfade |
+| Replays | 0.7/s; last 60–120 ms plays 2–3 times in all; 2 ms fades; skips quiet slices (RMS < 0.02), the first 0.3 s, and 3 slices after each replay |
+| Tape wobble | 0.4/s; speed ±12–25 % on a raised cosine over 150–300 ms |
+| Replay tick | 441 samples of noise × 0.15 per repeat, scheduled on the `GainNode` |
+
+Design choices that matter when changing it:
+
+- **The clock counts played audio, not wall time.** One glitcher lives in each
+  `createAudioChain()`, so consecutive clips continue the same spell instead
+  of each restarting glitched. Page load starts glitched so the first greeting
+  shows the character.
+- **Clean voice is dry.** The granular shifter reads ahead, so a jump at
+  ratio 1.0 returns the exact input sample. Jumps fade in and out without a
+  seam, and the voice between them has no comb or latency. Take K ran the
+  shifter continuously at 1.0, which is slightly different.
+- **Effects run offline on the main thread**, once per clip, before the
+  buffer source starts. A 12 s clip at 48 kHz took about 26 ms with all
+  effects and 5 ms when clean. Replays and wobble change the clip's length, so
+  `play()` returns the played duration and `useGreeting` completes on it.
+
+These numbers were chosen by listening. Change them only after another
+listening round, not by reasoning about what sounds right.
+
+### Greeting playback and measurements — checked 2026-11-07, before the glitch engine
 
 `createUseGreeting()` calls `audioChain.play(greeting.audioBuffer)`, so greetings
 already use pitch/EQ. The pitch factor is **+5%**, not an increase in playback
@@ -131,7 +166,7 @@ a browser-chosen voice. That path is outside Web Audio, so no stutter,
 pitch, EQ or analyser processing applies. Every current reply uses this
 fallback, locally and when deployed.
 
-The greeting's +5% pitch measured about **+0.9 semitone** in a sine test of
+The greeting's +5% pitch (since removed) measured about **+0.9 semitone** in a sine test of
 the worklet code at 44.1 and 48 kHz. It is a subtle timbre shift, not an
 audible "pitch-shifted" voice. Next to fallback replies, which use a
 different voice and native pitch, greetings can sound unprocessed even
@@ -141,7 +176,25 @@ Spec 003 retires this path: server-side Polly `audio` events (T029/T036),
 played by `useAudio` (T033/T041); T081 deletes browser TTS. Spec 003 never
 names the audio chain, so T033 should assert routing through
 `audioChain`. `play()` stops the current source on every call, so
-sequential segments need queuing rather than playback on arrival.
+sequential segments need queuing rather than playback on arrival. Replies
+routed this way get the glitch engine too, since it runs inside `play()`.
+
+### Production builds cannot load the worklets — checked 2026-11-07
+
+`init()` loads each processor with
+`new URL('./xProcessor.ts', import.meta.url)`. In `vite build` this becomes a
+`data:video/mp2t;base64,…` URL holding the **raw TypeScript source**. The
+`.ts` extension is read as an MPEG transport stream, and the file is not
+compiled. Probed in headless Edge with the eq processor source:
+
+- as built, `addModule` fails with `AbortError: Failed to load worklet module script`;
+- with a JavaScript MIME type, it fails with `SyntaxError` on the `private` fields.
+
+So `init()` rejects in production. `App.tsx` logs it, `play()` then returns
+0, and greetings finish silently on the manifest timer. Only `pnpm run dev`
+compiles the worklets, which is why local listening works. This predates the
+glitch engine; the engine itself runs on the main thread but needs the chain
+to be heard.
 
 ## Hook behavior
 
@@ -175,8 +228,8 @@ and [[Concept-Cloud-Only-Inference]].
 Two properties worth knowing before any TTS provider is reconsidered, both
 visible in the graph above:
 
-- **The chain's input is a decoded `AudioBuffer`.** Nothing in stutter, pitch,
-  EQ or static knows where the audio came from. Max's voice character is
+- **The chain's input is a decoded `AudioBuffer`.** Nothing in the glitch
+  engine, stutter, EQ or static knows where the audio came from. Max's voice character is
   therefore portable to any source of PCM, not tied to Polly.
 - **Mouth animation reads the `AnalyserNode`, not viseme marks.** The MVP mouth
   is an energy threshold over the first 8 FFT bins. The viseme marks
@@ -190,6 +243,8 @@ character effects and the MVP mouth, and costs the V1 lip-sync path. See
 ## Gotchas
 
 - `createUseAudio()` starts mouth polling after `audioChain.play()`, but no callback from `AudioBufferSourceNode.onended` stops polling or resets `isSpeaking` when speech finishes. `dispose()` stops polling, and error/browser fallback paths reset speaking, but the successful audio-buffer path does not.
-- `audioChain.play()` is a no-op before `init()` has completed; callers must initialize first.
+- `audioChain.play()` is a no-op before `init()` has completed and returns 0; callers must initialize first.
+- Never time speech from a manifest or source duration. Glitches change the clip's length; use the ms that `play()` returns.
+- Production builds ship worklets as raw-TypeScript `data:` URLs that browsers reject (above).
 - `triggerStutter()` always schedules `stutter-stop` after 80 ms and also triggers a static burst.
 - `setVolume()` before initialization is buffered in `pendingVolume` and applied after nodes exist.
