@@ -1,13 +1,14 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-10-18
+updated: 2026-11-11
 verified: 2026-09-26
 sources:
   - specs/001-max-height-ai-character/research.md
   - specs/001-max-height-ai-character/plan.md
   - specs/001-max-height-ai-character/tasks.md
-related: [Concept-Testing-And-TDD, Guide-Validation-Gate, Component-Frontend-App, Component-Agent-Runtime]
+  - https://docs.aws.amazon.com/emulator/latest/userguide/fidelity.html
+related: [Concept-Testing-And-TDD, Guide-Validation-Gate, Component-Frontend-App, Component-Agent-Runtime, Source-AWS-Emulator]
 -->
 
 # Decision: Testing Strategy
@@ -66,6 +67,27 @@ The wiki itself is intentionally outside `pnpm run validate` because the local
 `wiki/` clone is optional and gitignored. Wiki pages still need linting through
 [[Guide-Wiki-Contributing]] and [[Guide-Validation-Gate]].
 
+## No AWS integration layer — reviewed 2026-11-11
+
+Every AWS call in the table above is **mocked**, so the suite asserts what we
+called, never that AWS would have accepted it. That gap was re-examined when AWS
+released [[Source-AWS-Emulator]], a free local emulator of the AWS APIs, on
+2026-11-11.
+
+**It was not adopted, and no test tooling changed.** The reasons are recorded in
+full on that page; the short form is that the things we most need confidence in
+are the ones the emulator explicitly cannot give:
+
+| What we test | Why the emulator does not help |
+| --- | --- |
+| The personality golden set | Scores what the model *says*; an emulated `Converse` returns an API-shaped response, not Max Height's voice |
+| Polly voice and pacing | Turns on how a clip *sounds* and how long it runs, not on response shape |
+| Least-privilege IAM and the budget hard stop | AWS states the emulator does not evaluate IAM and never denies its own key |
+| CDK stacks | CloudFormation scored 795/4206 (19%) at release `v1.0.322` — the worst of any service we use |
+
+If a spike ever happens, it is control-plane only, opt-in, and stays **outside**
+`pnpm run validate`, which cannot depend on a running daemon.
+
 ## Alternatives considered
 
 | Alternative | Rejected because |
@@ -74,6 +96,7 @@ The wiki itself is intentionally outside `pnpm run validate` because the local
 | Vitest for CDK | Not the AWS-supported path for CDK assertions. |
 | Cypress for E2E | Weaker fit for native WebSocket interception. |
 | Tests after implementation | Violates the mandatory TDD workflow and previously caused drift. |
+| AWS Emulator as a local integration layer | Reviewed 2026-11-11 and held; see the section above and [[Source-AWS-Emulator]]. |
 
 ## Status/verification
 

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-07
+updated: 2026-11-11
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -44,6 +44,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | eslint ignores `scripts/` and `*.mjs` — root scripts are silently unlinted and untested | [[Guide-Validation-Gate]] |
 | Logic in a root `package.json` script is invisible to lint, types and tests — `wiki:push` hid a short-circuit bug there for weeks | [[Guide-Validation-Gate]] |
 | Wrapping a tool that already works buys bugs, not safety — the three wiki-script bugs were all created by the wrappers; plain `git` had none of them. Ask whether the decision needs to exist before moving it into a package | [[Guide-Validation-Gate]] |
+| AWS Emulator's fidelity scores are **per release and move both ways**, and "an operation has fidelity tests" is not "the emulator is faithful on it". CloudFormation was 19% at `v1.0.322`, so `cdk deploy` against it proves nothing | [[Source-AWS-Emulator]] |
+| AWS Emulator **never denies a request signed with its own key** and does not evaluate IAM, resource or KMS policies — a passing emulator test says nothing about least privilege (P11) | [[Source-AWS-Emulator]] |
 | pnpm 11 reads dependency overrides **only** from `pnpm-workspace.yaml` | [[Concept-Supply-Chain-Discipline]] |
 | pnpm will not re-resolve a transitive dependency the lockfile already satisfies — and `pnpm update <pkg> -r` / `--depth Infinity` both **no-op** on one, reporting "Already up to date" while the vulnerable version stays put | [[Concept-Supply-Chain-Discipline]] |
 | A lockfile can keep an **optional peer** that a fresh install would never add (`@tobilu/qmd`, and with it unpatched `braces`). A `-` override only loosens the range to `'*'`, and remove/re-add re-resolves the parent's whole subtree | [[Concept-Supply-Chain-Discipline]] |
