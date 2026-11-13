@@ -53,11 +53,15 @@ Concrete source values:
 The implementation uses a dual-call architecture: audio MP3 plus viseme JSON,
 run with `Promise.all()`. Both calls are billed by character count.
 
-**The engine is under review (2026-11-13).** The builder is leaning toward
-Standard for the 4× saving, pending a listening test. AWS's voice table lists
-a Standard Matthew, so a switch might not change the voice. Nothing has
-changed yet: the constitution's tech table still names Polly Neural. See
-[[Source-Amazon-Polly]] § Voices by engine.
+**The engine changes to Standard (decided 2026-11-13, not yet built).** To
+bring the first deployment under budget, the builder chose **Polly Standard,
+voice Matthew**: $4 per 1M characters against Neural's $16. AWS's voice table
+lists a Standard Matthew, so the voice is kept. Spec 003 records it as
+constitution amendment A6 (1.7.0) on the `003-architecture-review` branch,
+which takes effect for `main` when that branch merges. Until then the shipped
+greetings and code are still Neural. Standard Matthew has not been heard: spec
+003's T158 probe is the first listen, and failing by ear reopens the choice.
+See [[Source-Amazon-Polly]] § Voices by engine.
 
 **IAM is not a voice selector.** Checked 2026-11-07 against AWS's service
 authorization reference: `polly:Engine` and `polly:VoiceId` are not supported

@@ -42,8 +42,8 @@ say. That is the distinction that matters when comparing it to
 
 | Engine | Price per 1M characters | Free tier |
 | --- | --- | --- |
-| Standard | $4.00 | 5M characters/month |
-| **Neural** (ours) | **$16.00** | **1M characters/month, first 12 months only** |
+| Standard (chosen 2026-11-13; see [[Decision-Polly-Voice]]) | $4.00 | 5M characters/month |
+| **Neural** (shipped today) | **$16.00** | **1M characters/month, first 12 months only** |
 | Generative | $30.00 | 100K characters/month, first 12 months |
 | Long-form | $100.00 | 500K characters/month, first 12 months |
 

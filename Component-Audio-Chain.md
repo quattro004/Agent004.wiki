@@ -5,7 +5,7 @@ updated: 2026-11-07
 verified: 2026-11-07
 sources:
   - packages/frontend/src/audio/audioChain.ts
-  - packages/frontend/src/audio/glitchEngine.ts
+  - packages/frontend/src/audio/glitchEngine.ts@b8a8832
   - packages/frontend/src/audio/eqProcessor.ts
   - packages/frontend/src/audio/staticProcessor.ts
   - packages/frontend/src/audio/stutterProcessor.ts
@@ -26,7 +26,7 @@ The audio chain is the browser-side Web Audio path for generated speech and TV s
 ## Files
 
 - `packages/frontend/src/audio/audioChain.ts` owns `AudioContext`, worklet registration, node graph, static playback, volume, mouth-open detection, and disposal.
-- `packages/frontend/src/audio/glitchEngine.ts` owns the episode clock and the offline pitch-jump, replay and wobble effects; `GLITCH_CONFIG` holds every tuned number.
+- `packages/frontend/src/audio/glitchEngine.ts` (**not on `main` yet**: it ships in PR #78, `feat/voice-glitch-episodes`, pinned at `b8a8832`) owns the episode clock and the offline pitch-jump, replay and wobble effects; `GLITCH_CONFIG` holds every tuned number.
 - `packages/frontend/src/audio/stutterProcessor.ts` is meant to replay a short ring buffer while stuttering. It does not: its read pointer trails the write pointer by one sample, so "stuttering" outputs a one-sample delay. Nothing triggers it, so it is a passthrough.
 - `packages/frontend/src/audio/eqProcessor.ts` adds a fixed bandpass-filtered signal back into the dry signal; its coefficients, not the comments, determine the response.
 - `packages/frontend/src/audio/staticProcessor.ts` injects short white-noise bursts.
