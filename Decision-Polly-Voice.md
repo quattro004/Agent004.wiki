@@ -53,6 +53,12 @@ Concrete source values:
 The implementation uses a dual-call architecture: audio MP3 plus viseme JSON,
 run with `Promise.all()`. Both calls are billed by character count.
 
+**The engine is under review (2026-11-13).** The builder is leaning toward
+Standard for the 4× saving, pending a listening test. AWS's voice table lists
+a Standard Matthew, so a switch might not change the voice. Nothing has
+changed yet: the constitution's tech table still names Polly Neural. See
+[[Source-Amazon-Polly]] § Voices by engine.
+
 **IAM is not a voice selector.** Checked 2026-11-07 against AWS's service
 authorization reference: `polly:Engine` and `polly:VoiceId` are not supported
 IAM condition keys. The synthesis grant can be Region-scoped; Matthew/Neural

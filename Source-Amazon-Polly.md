@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-11-07
+updated: 2026-11-13
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/polly/latest/dg/what-is.html
@@ -12,6 +12,9 @@ sources:
   - https://docs.aws.amazon.com/service-authorization/latest/reference/list_polly.html
   - https://docs.aws.amazon.com/polly/latest/dg/voice-speed-change-vip.html
   - https://docs.aws.amazon.com/polly/latest/dg/prosody-tag.html
+  - https://docs.aws.amazon.com/polly/latest/dg/available-voices.html
+  - https://docs.aws.amazon.com/polly/latest/dg/standard-voices.html
+  - https://docs.aws.amazon.com/polly/latest/dg/supportedtags.html
   - specs/003-architecture-review/research.md@b3b2c23
 related: [Decision-Polly-Voice, Contract-Polly-TTS, Component-Audio-Chain, Concept-Budget-Ceiling, Source-Nova-Sonic, Source-Spec-003]
 -->
@@ -104,6 +107,33 @@ karaoke-style highlighting as the intended uses.
 project's only source of phoneme-accurate mouth timing, and it is a Polly
 feature rather than a general TTS feature — which is why it recurs as a
 constraint whenever replacing Polly comes up.
+
+## Voices by engine — checked 2026-11-13
+
+The builder asked whether Neural is worth four times Standard's price (spec
+003 research § Q1, open). That depends on which voices each engine offers, and
+**AWS's own pages disagree**:
+
+- The [available voices](https://docs.aws.amazon.com/polly/latest/dg/available-voices.html)
+  table marks **Matthew** as Standard **Yes**. Its adult US English males on
+  Standard are Joey and Matthew. Justin and Kevin are listed as child voices
+  and are Neural-only.
+- The [Standard voices](https://docs.aws.amazon.com/polly/latest/dg/standard-voices.html)
+  page lists only Joey and Kevin as US English Standard males, and omits
+  Matthew and Justin.
+
+An agent that read only the second page told the builder that Matthew had no
+Standard voice. The authoritative check is `DescribeVoices`, whose
+`SupportedEngines` lists each voice's engines; it has **not** been run for
+this project, so a Standard Matthew is documented but not yet heard.
+
+Standard also accepts SSML that Neural rejects
+([supported tags](https://docs.aws.amazon.com/polly/latest/dg/supportedtags.html)):
+every tag except the newscaster style, including `<prosody pitch>`,
+`<emphasis>` and `<amazon:effect vocal-tract-length>`. Matthew's newscaster
+style is Neural-only, and the project does not use it. Standard is
+concatenative, so it sounds less natural, which may not matter for a glitchy
+TV character whose audio goes through [[Component-Audio-Chain]] anyway.
 
 ## Agent takeaway
 
