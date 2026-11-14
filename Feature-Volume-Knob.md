@@ -1,8 +1,8 @@
 <!--meta
 type: feature
 status: draft
-updated: 2026-10-24
-verified: 2026-10-24
+updated: 2026-11-14
+verified: 2026-11-14
 sources:
   - specs/002-volume-knob-up-down/spec.md@d3cf582
   - specs/002-volume-knob-up-down/plan.md@d3cf582
@@ -42,13 +42,13 @@ Implemented today:
   "one louder".
 - The LED bar has 11 segments. Lit LEDs reflect the current step while enabled;
   all LEDs dim when disabled.
-- `App.tsx` holds `volume` in React state, defaults it to step 2
-  (`2 / 11` gain), calls the audio chain's `setVolume(volume)`, and passes
+- `App.tsx` holds `volume` in React state, defaults it to step 6
+  (`6 / 11` gain), calls the audio chain's `setVolume(volume)`, and passes
   `{ volume, onVolumeChange, disabled }` to `VolumeKnob`.
 - The indicator maps volume proportionally across the calibrated arc from
   -235 degrees at step 0 (bottom-left) to 45 degrees at step 11 (down-right).
-  Startup step 2 therefore places it at about 18% of the arc while keeping
-  audio audible.
+  Startup step 6 therefore places it at about 55% of the arc. TV power cycles
+  preserve any volume adjustment made with the knob.
 - `voiceStore.ts` does not own volume. It tracks speaking, mouth, mic, and
   greeting flags only.
 - The unit test suite still asserts the old wrap behavior.

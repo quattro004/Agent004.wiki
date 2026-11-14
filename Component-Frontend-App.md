@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-11-14
+verified: 2026-11-14
 sources:
   - packages/frontend/src/App.tsx
   - packages/frontend/src/main.tsx
@@ -72,7 +72,7 @@ The scene inside `CrtFrame` is ordered as background, avatar, broadcast text, se
 
 ## Gotchas
 
-- The visible volume is local `App` state (`useState(0.5)`), not `voiceStore` state; [[Component-Volume-Knob]] covers the current implementation.
+- The visible volume is local `App` state (`useState(6 / 11)`), not `voiceStore` state; TV power cycles preserve the selection. [[Component-Volume-Knob]] covers the current implementation.
 - `WS_URL` becomes `ws://invalid` when production URL resolution fails, but the hook is disabled with `enabled: false`; the invalid URL is a placeholder, not an attempted connection.
 - Channel change stops greeting audio and cycles avatar theme, but it does not reset conversation or connection stores.
 - Session terminal states power the TV off for `ENDED`, `BUDGET_CAPPED`, `RATE_LIMITED`, and `ERROR`, but not for `SIGNAL_LOST`; the signal-lost overlay is displayed while powered on.
