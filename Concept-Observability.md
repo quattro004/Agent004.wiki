@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-11-01
+updated: 2026-11-15
 verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
@@ -13,6 +13,15 @@ related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate,
 -->
 
 # Observability
+
+## Branch review qualification (2026-11-15)
+
+[[Source-Agent-Infra-Deployment-Review]] checks the architecture-review
+branch's application tracing: its timing records are JSON logs, not exported
+OpenTelemetry spans, and overlapping requests collide by span name. Provider,
+request context, exporter and live AgentCore visibility are release gates
+under P9. Node.js instrumentation still needs verification against the pinned
+SDK and AWS's setup; Python examples are not an implementation recipe here.
 
 Observability is constitution principle P9. If production behavior cannot be
 seen in traces, metrics, or logs, it must not ship.

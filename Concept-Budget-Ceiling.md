@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-11-02
+updated: 2026-11-15
 verified: 2026-10-01
 sources:
   - https://docs.aws.amazon.com/accounts/latest/reference/create-spend-limit.html
@@ -20,8 +20,9 @@ related: [Source-AWS-New-Account-Experience, Source-Constitution, Concept-Cloud-
 
 # Budget Ceiling
 
-Budget ceiling is constitution principle P2. The budget is not guidance, a
-target, or a monthly hope; it is a hard project rule.
+Budget ceiling is constitution principle P2. The budget is a hard project rule.
+For `003-architecture-review`, use [[Source-Agent-Infra-Deployment-Review]]: A5 applies there.
+The $5 headroom/$11-$15 profile is approved, but P2's amendment and concurrent-spend enforcement remain unfinished.
 
 The constitution sets the concrete limit at **$10/month** and requires automated
 enforcement:

@@ -1,14 +1,14 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-30
+updated: 2026-11-15
 verified: 2026-10-02
 sources:
   - packages/infra/lib/agent-stack.ts
   - packages/infra/lib/budget-stack.ts
   - packages/infra/lib/cognito-stack.ts
   - packages/infra/lib/frontend-stack.ts
-  - packages/infra/lib/handlers/websocket-handler.ts
+  - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
   - packages/frontend/src/hooks/useAudio.ts
   - packages/frontend/src/services/pollyTts.ts
   - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-sns-policy.html
@@ -21,6 +21,15 @@ related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget
 -->
 
 # Component Infra Stacks
+
+## Branch review qualification (2026-11-15)
+
+[[Source-Agent-Infra-Deployment-Review]] checks `98fadf7` on the unmerged
+architecture-review branch. The standalone JWT Runtime V2 construct and Data
+stack now exist there, but app composition still uses guest Cognito and the
+old budget path and does not instantiate the new runtime. Planned asset
+publication must be separated from bootstrap synthesis. The historical
+resource descriptions below do not establish that this branch is deployable.
 
 The infra package defines four CDK stacks: WebSocket/Lambda plumbing, monthly budget enforcement, Cognito guest identity, and static frontend hosting. It also contains the WebSocket Lambda handler described in [[Component-WebSocket-Transport]]. The CDK code read on 2026-09-26 does not define an AgentCore runtime construct and does not define an AgentCore Memory construct.
 

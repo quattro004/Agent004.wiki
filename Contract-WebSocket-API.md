@@ -1,7 +1,7 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-10-11
+updated: 2026-11-15
 verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/contracts/websocket-api.md
@@ -9,11 +9,16 @@ sources:
   - packages/frontend/src/types/messages.ts
   - packages/frontend/src/services/websocketManager.ts
   - packages/frontend/src/hooks/useWebSocket.ts
-  - packages/infra/lib/handlers/websocket-handler.ts
+  - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
 related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core, Source-Spec-001, Source-AgentCore-Bidirectional-Streaming]
 -->
 
 # Contract: WebSocket API
+
+**Branch qualification (2026-11-15):** the removed Lambda handler's source is
+pinned to the earlier plan revision. This remains a historical contract;
+[[Source-Agent-Infra-Deployment-Review]] points to spec 003's replacement
+and its deployment gates.
 
 This page mirrors `specs/001-max-height-ai-character/contracts/websocket-api.md`. It defines the transport frames between the browser and backend; the application turn semantics live in [[Contract-Message-Protocol]].
 

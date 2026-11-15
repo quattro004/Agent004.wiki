@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-02
+updated: 2026-11-15
 verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
@@ -30,6 +30,17 @@ related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Persona
 -->
 
 # Component Agent Runtime
+
+## Branch review qualification (2026-11-15)
+
+[[Source-Agent-Infra-Deployment-Review]] records code checked at `98fadf7`,
+not merged/deployed behavior. It supersedes this page's warm-up claim for that
+revision: serving requests do not reuse the separately warmed client.
+The T159-T162 branch batch (`ee4e458`) reads `invocationContext.usage`, not lifetime
+metrics, and makes control reads/session writes strongly consistent/conditional.
+It is undeployed and does not wire admission or cancelled/error settlement.
+Console timing records are still not exported traces. The remaining fixes are
+open; the historical walkthrough below is not proof of deployment readiness.
 
 The agent runtime is a Node HTTP server around the Strands SDK. It creates a Max Height agent with a Bedrock model and three tools, exposes `/ping` and `/invocations`, tracks short-lived sessions in memory, and includes separate modules for memory extraction/storage, personality checking, stutter injection, re-engagement, observability spans, and golden personality evaluation data. It connects conceptually to [[Component-WebSocket-Transport]] and deployment resources in [[Component-Infra-Stacks]].
 

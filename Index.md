@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-11
+updated: 2026-11-15
 verified: 2026-10-01
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -91,6 +91,7 @@ reading the original, while keeping a citable link back.
 - [[Source-Quickstart]]
 - [[Source-Spec-002]]
 - [[Source-Spec-003]]
+- [[Source-Agent-Infra-Deployment-Review]] — branch review, approved safety profile and committed foundation fixes; not deployed
 - [[Source-Initial-Plan]]
 - [[Source-Personality-Bible]]
 - [[Source-Infra-Plan]]

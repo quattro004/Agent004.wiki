@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-10-11
+updated: 2026-11-15
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
@@ -12,6 +12,17 @@ related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V
 -->
 
 # Guide: Deployment
+
+## Branch review qualification (2026-11-15)
+
+Do not run the historical commands below against the architecture-review
+branch as a current runbook. Its constitution now permits CDK-only deployment,
+but composition/enforcement remain unfinished.
+[[Source-Agent-Infra-Deployment-Review]] records the approved safety profile and remaining work:
+bootstrap must not require frontend assets, and actual JWT, spend protection,
+tracing and privacy behavior must be proved before invitation. Reconcile
+spec 003's quickstart and deploy only with approval; no deployment was
+performed for this review.
 
 **This is a target-state runbook, not a report of a successful deploy.** No
 deployed-account state was inspected for issue #57, and the runtime and Memory

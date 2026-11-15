@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-11
+updated: 2026-11-15
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -73,6 +73,12 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 
 | Trap | Full story on |
 | --- | --- |
+| A provider's `maxTokens` limits each call, and SDK invocation limits check between calls; neither is strict pre-spend admission | [[Source-Agent-Infra-Deployment-Review]] |
+| Reused Agents expose lifetime usage; adding successive `accumulatedUsage` readings double-counts earlier invocations | [[Source-Agent-Infra-Deployment-Review]] |
+| Strong control reads do not prevent unconditional session writes from losing concurrent updates | [[Source-Agent-Infra-Deployment-Review]] |
+| JSON "spans" are logs, not exported OpenTelemetry traces; a name-keyed span map also mixes concurrent requests | [[Source-Agent-Infra-Deployment-Review]] |
+| A separate warm-up client does not retain the serving model's credentials and connection pool | [[Source-Agent-Infra-Deployment-Review]] |
+| An unconditional frontend asset source can block even Budget synth before production build outputs exist | [[Source-Agent-Infra-Deployment-Review]] |
 | A `[x]` in `tasks.md` is a claim, not proof (deviations C4 **and C6** — it happened twice) | [[Source-Tasks-001]] |
 | ~~AgentCore Runtime V2 cannot be set by CDK or CloudFormation~~ — **no longer true (C7)**; CloudFormation gained `PlatformVersion` and the constructs graduated to stable `aws-cdk-lib/aws-bedrockagentcore` | [[Decision-AgentCore-Runtime-V2]] |
 | `platformVersion` is absent from the CDK L1 in 2.270.0 **and** 2.271.0, so it needs an untyped `addPropertyOverride` — a typo there **silently deploys V1 and looks like success** | [[Decision-AgentCore-Runtime-V2]] |

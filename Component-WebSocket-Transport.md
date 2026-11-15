@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-10-11
+updated: 2026-11-15
 verified: 2026-09-26
 sources:
   - packages/frontend/src/hooks/useWebSocket.ts
@@ -10,11 +10,16 @@ sources:
   - packages/frontend/src/services/errorRecovery.ts
   - packages/frontend/src/services/cognitoAuth.ts
   - packages/frontend/src/types/messages.ts
-  - packages/infra/lib/handlers/websocket-handler.ts
+  - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
 related: [Component-Frontend-App, Component-State-Stores, Contract-WebSocket-API, Contract-Message-Protocol]
 -->
 
 # Component WebSocket Transport
+
+**Branch qualification (2026-11-15):** the Lambda handler cited below has
+been removed on the architecture-review branch; its source is pinned to the
+earlier plan revision. [[Source-Agent-Infra-Deployment-Review]] records the
+remaining migration, not a working deployed replacement.
 
 The WebSocket transport is split between frontend serialization/hook code and an infra Lambda handler. The frontend hook is wired into [[Component-Frontend-App]]; the Cognito presigning, rate limiter, and error-recovery services exist but are not currently used by `useWebSocket.ts`. Message shapes should be compared with [[Contract-WebSocket-API]] and [[Contract-Message-Protocol]].
 

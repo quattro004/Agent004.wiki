@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: draft
-updated: 2026-11-02
+updated: 2026-11-15
 verified: 2026-10-11
 sources:
   - specs/003-architecture-review/spec.md@b3b2c23
@@ -56,6 +56,14 @@ Logs keep **14 days** everywhere, model-invocation logging stays off, and
 operations alarms go to their own topic in a new ops stack.
 
 ## Changes since the plan
+
+**2026-11-15 readiness review.** [[Source-Agent-Infra-Deployment-Review]]
+records seven safety/integration findings on `98fadf7`, the approved safety
+profile and foundation fixes at `ee4e458`. On this branch, A1/A5/A6 apply,
+but the new P2 amendment and code integration remain unfinished. Reconcile
+the artifacts non-destructively: the foundation tests prove conditional
+session writes and request usage, not complete distributed admission,
+cancelled/error settlement or exported tracing.
 
 The plan above dates from 2026-10-11 and its rows for Q0 and Q2 are out of
 date. Clarifications since then, from the spec's session entries:
