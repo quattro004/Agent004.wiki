@@ -65,6 +65,7 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Decision-Dependency-Refresh]]
 - [[Decision-Spec-Kit-Upgrade]] — upgraded to `v1.0.12`; `iterate` removed
 - [[Decision-Wiki-As-Knowledge-Base]]
+- [[Decision-Web-Search-Provider]] — `web_search` now calls AgentCore `InvokeWebSearch`; Google Custom Search dropped
 
 ## Features — current state of a capability
 
@@ -112,7 +113,7 @@ reading the original, while keeping a citable link back.
 - [[Source-AgentCore-Evaluations]] — managed LLM-as-judge agent evaluation; an alternative scorer for the golden set, **not adopted**
 - [[Source-AWS-Pricing-Calculator]] — whole-stack estimates; the public calculator excludes Free Tier, so it prices **gross**. In-console bill estimates cost $2 each after five a month, and share links expire after a year
 - [[Source-AgentCore-Long-Term-Memory]] — how extraction and consolidation work. The docs it links show **built-in strategies run inference cross-Region**, which conflicts with spec 003's in-Region rule. The INVALID-record claim is unconfirmed
-- [[Source-AgentCore-Web-Search-Tool]] — managed MCP web search; an alternative to our Google CSE tool
+- [[Source-AgentCore-Web-Search-Tool]] — managed web search; adopted for `web_search` (see [[Decision-Web-Search-Provider]])
 - [[Source-Amazon-Polly]] — engines, rates, **free-tier expiry**, speech marks; voice/engine IAM condition keys are unsupported
 - [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted. Nova 2.5 Sonic (October 2026) is the same price, but has **no model card yet** and falls under the newer lifecycle policy
 - [[Source-Strands-Bidi-Agents]] — Strands' speech-to-speech `BidiAgent`, GA 2026-10-05: automates the 8-minute reconnect, echo cancellation and voice telemetry, but is **Python only**. The TypeScript SDK has none of it; **not adopted**

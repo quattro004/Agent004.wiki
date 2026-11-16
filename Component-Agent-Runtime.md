@@ -94,7 +94,7 @@ Tools:
 
 - `newsToolSchema`, `fetchNews(input, fetchFn?)`
 - `weatherToolSchema`, `fetchWeather(input, fetchFn?)`
-- `webSearchToolSchema`, `fetchWebSearch(input, fetchFn?)`
+- `webSearchToolSchema`, `fetchWebSearch(input, { client, signal? })`
 
 Observability and evaluation:
 
@@ -203,5 +203,5 @@ findings about current code. The fixes are planned, not built. See
 - The TypeScript SDK applies a default `requestTimeout` of **120 000 ms** to the Bedrock client because the AWS SDK's own default is `0` (disabled). It measures **stream inactivity**, not total duration, so a long-thinking model or a quiet tool call can trip it with `Stream timed out because of no activity`.
 - Native invocation limits (`limits: { turns, outputTokens, totalTokens }` on `agent.invoke`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement. (Until 2026-10-01 this page named them `maxTurns` / `maxTotalTokens` / `maxOutputTokens`, which do not exist in 1.19.0.)
 - Even the 50-turn/20k-token/30-minute application limits only bind a cooperative client: `/invocations` trusts a caller-supplied `sessionId`, and omitting it creates a fresh budget each turn. The endpoint is not authenticated. #55 owns a binding cap; see [[Concept-Budget-Ceiling]].
-- `webSearchTool.ts` calls **Google Custom Search** with `SEARCH_API_KEY` and `SEARCH_ENGINE_ID`. AgentCore now offers a managed alternative whose queries never leave AWS. Its direct `InvokeWebSearch` API needs only IAM (no key, no gateway) and includes 5,000 free queries a month, then $7.00/1,000. Until 2026-11-16 this page called it far more expensive than the CSE free tier, which missed the free allowance. See [[Source-AgentCore-Web-Search-Tool]].
+- `webSearchTool.ts` calls AgentCore's **`InvokeWebSearch`** through an injected `BedrockAgentCoreClient`, signed with the runtime role, so it needs **no API key** and no SSM parameter. It replaced Google Custom Search on 2026-11-16 because Google's API is closed to new customers and ends 2027-01-01. The first 5,000 queries a month are free, then $7.00/1,000; the hard stop denies the action. Quality is untested, and citation display and metering are open. See [[Decision-Web-Search-Provider]] and [[Source-AgentCore-Web-Search-Tool]].
 - **Tool callbacks execute with the runtime process's permissions.** This runtime uses custom news, weather, and web-search callbacks that make outbound HTTP requests and read API-key variables from the environment; it does not register the quickstart's file editor or shell tools. Audit a new tool's filesystem, network, and shell behavior and keep credentials and IAM scope tight. See [[Concept-Credential-Hygiene]] and [[Source-AWS-Prescriptive-Guidance-Strands-Agents]].

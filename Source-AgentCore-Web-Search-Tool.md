@@ -84,7 +84,7 @@ target or other resource to create** ([AWS blog](https://aws.amazon.com/blogs/ma
 installed in `packages/agent` (the package depends on `^3.1167.0`) and has an
 `InvokeWebSearch` command, so adoption needs no new dependency and **no secret**:
 the two SSM parameters `SSM_PARAM_SEARCH_API_KEY` and `SSM_PARAM_SEARCH_ENGINE_ID`
-would go away.
+went away when it was adopted (2026-11-16).
 
 **Acceptable use** binds the output: show the source citations and links the API
 returns with each result in anything an end user sees, and do not extract, store
@@ -106,8 +106,9 @@ read 2026-10-11, says the API is discontinued on **January 1, 2027** and is
 - A builder without an existing key cannot get one at all, so whether the
   first deployment has web search depends on whether a key already exists.
 
-Spec 003 leaves the replacement out of scope and names this tool as the
-candidate, not adopted. See [[Source-Spec-003]].
+Spec 003 left the replacement out of scope. The builder adopted
+`InvokeWebSearch` on 2026-11-16 (spec 003 C46); see
+[[Decision-Web-Search-Provider]] and [[Source-Spec-003]].
 
 ## Alternatives considered (read 2026-11-16)
 
@@ -127,19 +128,21 @@ Vendor pages were read directly unless marked unverified.
 
 ## Where this leaves us
 
-`InvokeWebSearch` is the recommended replacement, **not yet decided**. Open:
+**Adopted on 2026-11-16** for the `web_search` tool; see
+[[Decision-Web-Search-Provider]]. What is still open:
 
 - **Quality is untested.** A live call is a billable probe (free inside the
-  5,000, but still needs approval) and has not been made.
+  5,000, but still needs approval) and has not been made (spec 003 T180).
 - **Free-plan eligibility** is unconfirmed. AWS says the free queries apply to
   "every AWS account"; whether that includes Free-plan accounts is not stated.
-- **Citation display** versus the persona's voice (acceptable use, above).
-- **A per-session search cap**, since beyond the free allowance each query costs
-  real budget. See [[Concept-Budget-Ceiling]].
+- **Citation display** versus the persona's voice (acceptable use, above;
+  T181).
+- **A per-session search cap and metering**, since beyond the free allowance
+  each query costs real budget and the breaker does not price searches yet.
+  See [[Concept-Budget-Ceiling]] and T181.
 
-Adopting it adds billable usage, so the cost-model rule applies: record a
-decision (a `Decision-*` page or a spec 003 clarification) before code. It also
-removes the search half of the runtime's hard start-up dependency on SSM
-parameters (spec 003 T178).
+The swap removed the search half of the runtime's hard start-up dependency on
+SSM parameters: only the weather and news parameters remain (T178b). The two
+`SSM_PARAM_SEARCH_*` parameters are no longer read.
 
 See also: [[Component-Agent-Runtime]], [[Source-AgentCore-Pricing]], [[Index]].

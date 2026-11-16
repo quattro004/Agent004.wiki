@@ -160,7 +160,7 @@ issue only with the builder's permission.
 | N1 | `extractUsage` reads `result.usage`, which does not exist, so every count falls back to a character estimate | [[Component-Agent-Runtime]] |
 | N2 | A fresh `Agent` is built per request, so there is no in-session history | [[Component-Agent-Runtime]] |
 | N3 | `handleDeleteMemory` takes a record ID with no ownership check | [[Component-Agent-Runtime]] |
-| N4 | The Google Custom Search JSON API is discontinued on 2027-01-01 | [[Source-AgentCore-Web-Search-Tool]] |
+| N4 | The Google Custom Search JSON API is discontinued on 2027-01-01. **Resolved 2026-11-16:** the tool now calls AgentCore `InvokeWebSearch` ([[Decision-Web-Search-Provider]]); #87 is superseded | [[Source-AgentCore-Web-Search-Tool]] |
 | N5 | AgentCore Memory long-term records have no TTL, so the 30-day window needs a pruner | [[Component-Agent-Runtime]] |
 | N6 | CloudFront `errorResponses` are distribution-wide and would rewrite the runtime's 403 into an HTML 200 | [[Component-Infra-Stacks]] |
 | N7 | Budgets sends an ACTUAL alert once per budget per period, so a mid-month recovery leaves no hard stop | [[Concept-Budget-Ceiling]] |
