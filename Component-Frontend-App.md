@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-14
+updated: 2026-11-16
 verified: 2026-11-14
 sources:
   - packages/frontend/src/App.tsx
@@ -51,7 +51,7 @@ The frontend app is a React + Vite single-page shell that renders the TV cabinet
 </StrictMode>
 ```
 
-`App` creates one `AudioChain` with `createAudioChain()`, passes it to `createUseAudio()` and `createUseGreeting()`, and disposes both on unmount. The visible TV has four power phases:
+`App` creates one `AudioChain` and one greeting player (`createUseGreeting()`) through lazy `useState` initializers, builds the voice player (`createUseAudio()`) in a mount effect, and disposes the player and the chain on unmount. The visible TV has four power phases:
 
 - `off`: screen and chat input disabled.
 - `tuning`: `TuningOverlay` and looping white noise run while greeting audio preloads.
@@ -66,12 +66,14 @@ The scene inside `CrtFrame` is ordered as background, avatar, broadcast text, se
 - `useConversationStore` supplies streaming `currentResponseText`, completed `fullText`, and `currentTurnIndex`.
 - `useVoiceStore` supplies `isMouthOpen` and `isGreeting` for avatar animation.
 - `useWebSocket({ url: WS_URL, sessionId, enabled: isTvOn && wsResolution.connect })` opens the socket only when the TV reaches `on`.
-- `handleSend(text)` sends `{ type: 'user_message', payload: { text, turnIndex: currentTurnIndex, inputMethod: 'text' } }` only when the trimmed message is non-empty and the session state is `ACTIVE` or `GREETING`.
+- `handleSend(text)` sends `{ type: 'user_message', payload: { text, turnIndex: currentTurnIndex, inputMethod: 'text' } }` only when the trimmed message is non-empty and the session state is not one of `SEND_BLOCKED_STATES` (`ENDED`, `BUDGET_CAPPED`, `RATE_LIMITED`, `DENIED`, `ERROR`; spec 003 FR-037). See the first Gotcha below for why it is not an `ACTIVE` check.
 
 `toOverlayState(state, isGreetingDone)` hides terminal overlays until greeting finishes, then maps `ENDED`, `BUDGET_CAPPED`, `RATE_LIMITED`, `SIGNAL_LOST`, and `ERROR` to `SessionStateOverlay`.
 
 ## Gotchas
 
+- **Never gate sending on `ACTIVE`.** Over SSE a session reaches `ACTIVE` only when the first `session` event arrives, which is a response to a send, so a gate on `ACTIVE` makes the first message unsendable. `App.test.tsx` once hid this by mocking the store as `ACTIVE`; the tests now use the real store from `INITIALIZING` and `SIGNAL_LOST`. A `SIGNAL_LOST` session can therefore retry by sending (found in the 2026-11-16 branch review).
+- **`useRef(createX())` re-runs `createX()` on every render**, because the argument is evaluated each time and only the first result is kept. `App` once did this for the audio chain, voice player and greeting player, orphaning a set of store subscribers per render. Use a lazy `useState(() => createX())`. The voice player is built in a mount effect instead, because `useAudio().dispose()` is **permanent** (it unsubscribes for good) and `<StrictMode>` simulates an unmount and remount, which a lazily initialized player would not survive. `AudioChain.dispose()` is re-initable, so it can live in a state initializer.
 - The visible volume is local `App` state (`useState(6 / 11)`), not `voiceStore` state; TV power cycles preserve the selection. [[Component-Volume-Knob]] covers the current implementation.
 - `WS_URL` becomes `ws://invalid` when production URL resolution fails, but the hook is disabled with `enabled: false`; the invalid URL is a placeholder, not an attempted connection.
 - Channel change stops greeting audio and cycles avatar theme, but it does not reset conversation or connection stores.

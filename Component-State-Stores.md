@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-09-26
+updated: 2026-11-16
 verified: 2026-09-26
 sources:
   - packages/frontend/src/stores/connectionStore.ts
@@ -109,4 +109,5 @@ Actions:
 
 - `visitorStore` reads `localStorage` during initial state creation, so it assumes a browser environment.
 - `voiceStore` does not own volume despite its audio-adjacent name; current volume is local state in `App.tsx`.
-- `connectionStore.sessionState` starts at `INITIALIZING`, but `App` only sends user messages when state is `ACTIVE` or `GREETING`; another path must transition the session before text sends become active.
+- `connectionStore.sessionState` starts at `INITIALIZING`, and over SSE `ACTIVE` arrives only with the first `session` event, after a send. `App` therefore blocks sending only in terminal and refusal states (`SEND_BLOCKED_STATES`), not until `ACTIVE`. This page's earlier claim that `App` sends only when state is `ACTIVE` or `GREETING` described a bug, fixed 2026-11-16; see [[Component-Frontend-App]].
+- Audio clips are numbered **per turn**: the server restarts each turn's segment `seq` at 0. `voiceStore` stamps every queued clip with `audioTurn`, which `beginAudioTurn()` advances when `useAgentStream` starts a non-capture exchange, and `useAudio` resets its duplicate-drop `seq` when the turn changes. A player that remembers the highest `seq` it has ever played drops every later turn's audio, so the voice goes silent after the first reply (fixed 2026-11-16).

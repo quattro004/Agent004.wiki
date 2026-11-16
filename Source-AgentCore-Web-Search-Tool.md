@@ -1,12 +1,18 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-11
+updated: 2026-11-16
 verified: 2026-09-29
 sources:
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-web-search-tool.html
+  - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/web-search-api.html
+  - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html
+  - https://aws.amazon.com/blogs/machine-learning/introducing-the-web-search-api-on-amazon-bedrock-agentcore/
   - https://aws.amazon.com/bedrock/agentcore/pricing/
   - https://developers.google.com/custom-search/v1/overview
+  - https://brave.com/search/api/
+  - https://exa.ai/pricing
+  - https://docs.tavily.com/documentation/api-credits
   - specs/003-architecture-review/research.md@b3b2c23
 related: [Component-Agent-Runtime, Concept-Budget-Ceiling, Source-AgentCore-Pricing, Source-AgentCore-Platform-2026, Source-Spec-003, Index]
 -->
@@ -46,15 +52,48 @@ Our current tool calls **Google Custom Search** with `SEARCH_API_KEY` and
 | Egress | Third-party | **Queries never leave AWS** |
 | Credentials | Two secrets we hold and rotate | IAM, via the Gateway |
 | Integration | Hand-written tool | MCP discovery |
-| Cost | Free tier, then Google's rates | **$7.00 / 1,000 queries** |
+| Cost | 100/day free, then $5 / 1,000 (existing customers only) | **First 5,000 / month free, then $7.00 / 1,000** |
 | Result quality | Raw CSE results | Semantic snippet extraction |
 
 The first two rows are the constitution P11 argument: fewer third-party
 dependencies, fewer long-lived secrets in our custody.
 
-The cost row is the counter-argument, and it is a strong one. At
-[[Concept-Budget-Ceiling]]'s $10/month, **1,000 searches would consume 70% of
-the entire budget**. Google CSE's free tier currently costs us nothing.
+Until 2026-11-16 this page called the cost row a strong counter-argument
+("1,000 searches would consume 70% of the entire budget"). That was the
+**list price without the free allowance** and is corrected below: the first
+5,000 queries each month are free.
+
+## A direct API: `InvokeWebSearch` (read 2026-11-16)
+
+The Gateway is no longer the only route. AWS now exposes the same index as the
+`InvokeWebSearch` operation on the `bedrock-agentcore` data plane: one
+SigV4-signed call from the AWS SDKs, authorised by IAM alone, with **no gateway,
+target or other resource to create** ([AWS blog](https://aws.amazon.com/blogs/machine-learning/introducing-the-web-search-api-on-amazon-bedrock-agentcore/),
+[AgentCore guide](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/web-search-api.html)).
+
+| | |
+| --- | --- |
+| IAM | `bedrock-agentcore:InvokeWebSearch` on `arn:aws:bedrock-agentcore:<Region>:aws:tool/web-search.v1`; the account field is the literal `aws` |
+| Request | `webSearchId: 'web-search.v1'`, `searchQuery` ≤ 200 characters, `maxResults` 1–25 (default 25), `filters.domainFilter`, `filters.publishedDateFilter` |
+| Result | `text` extract, plus `title`, `url` and `publishedAt` when indexed |
+| Regions | us-east-1, us-east-2, **us-west-2**, ap-southeast-2, ap-northeast-1, eu-west-1 |
+| Quota | 10 requests per second per Region by default |
+| Price | **First 5,000 queries per month free** per AWS account (shared across Regions and between the API and the Gateway connector), then $7.00 / 1,000 ([release notes](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/release-notes.html), [pricing](https://aws.amazon.com/bedrock/agentcore/pricing/)) |
+
+**We already carry the client.** `@aws-sdk/client-bedrock-agentcore` 3.1169.0 is
+installed in `packages/agent` (the package depends on `^3.1167.0`) and has an
+`InvokeWebSearch` command, so adoption needs no new dependency and **no secret**:
+the two SSM parameters `SSM_PARAM_SEARCH_API_KEY` and `SSM_PARAM_SEARCH_ENGINE_ID`
+would go away.
+
+**Acceptable use** binds the output: show the source citations and links the API
+returns with each result in anything an end user sees, and do not extract, store
+or reproduce results in bulk or build a competing index. A persona that speaks
+results aloud needs a decision on how it cites.
+
+At the free allowance the cost is $0. Beyond it, each further 1,000 queries is
+70% of [[Concept-Budget-Ceiling]]'s $10/month. `TURN_MAX_TOOL_EXECUTIONS`
+bounds tool calls per turn; a per-session search cap has not been decided.
 
 ## The Google API is closing (spec 003 finding N4)
 
@@ -70,13 +109,37 @@ read 2026-10-11, says the API is discontinued on **January 1, 2027** and is
 Spec 003 leaves the replacement out of scope and names this tool as the
 candidate, not adopted. See [[Source-Spec-003]].
 
-## Not a recommendation
+## Alternatives considered (read 2026-11-16)
 
-This page records an option, not a decision. The trade is a real one — better
-privacy posture and less credential handling, against a materially worse cost
-profile for a friends-and-family project whose whole budget is $10.
+Vendor pages were read directly unless marked unverified.
 
-Any switch needs a per-session search cap decided first, which makes it spec
-work rather than a refactor. See [[Concept-Budget-Ceiling]].
+| Option | Price | Credential | Note |
+| --- | --- | --- | --- |
+| **AgentCore `InvokeWebSearch`** | 5,000/month free, then $7 / 1,000 | none (IAM) | Leading candidate: no new dependency, no secret, queries stay in AWS |
+| AgentCore Gateway connector | same | none, plus a gateway and an MCP client | Same index with more moving parts; worth it only to share one policy across agents |
+| Brave Search API | $5 / 1,000; $5 free credit a month (about 1,000 queries); card required | one key | Own index, no Google or Bing fallback. Storing results needs a custom plan. The page banner says "up to $20", the plan card says $5; unreconciled |
+| Exa | Search from $4 / 1,000; $10 free credit a month (2,500 Lite searches), no card | one key | Neural search; behaviour on news and fact queries untested |
+| Tavily | 1,000 credits free a month, no card; $0.008 / credit after | one key | Built for agent grounding |
+| Serper, SerpApi | per vendor | one key | **Avoid.** They scrape Google. Brave's page says this violates Google's terms (a competitor's claim); Google's DMCA suit against SerpApi is reported only by secondary sources and is unverified |
+| Vertex AI Search | per Google | Google Cloud | Site search over at most 50 domains, not whole-web, and a new cloud |
+| Bing Search APIs | n/a | n/a | Retired, per Brave's page (unverified by us) |
+| Google CSE JSON API | 100/day free | key and engine ID | Closed to new customers; ends 2027-01-01 |
+
+## Where this leaves us
+
+`InvokeWebSearch` is the recommended replacement, **not yet decided**. Open:
+
+- **Quality is untested.** A live call is a billable probe (free inside the
+  5,000, but still needs approval) and has not been made.
+- **Free-plan eligibility** is unconfirmed. AWS says the free queries apply to
+  "every AWS account"; whether that includes Free-plan accounts is not stated.
+- **Citation display** versus the persona's voice (acceptable use, above).
+- **A per-session search cap**, since beyond the free allowance each query costs
+  real budget. See [[Concept-Budget-Ceiling]].
+
+Adopting it adds billable usage, so the cost-model rule applies: record a
+decision (a `Decision-*` page or a spec 003 clarification) before code. It also
+removes the search half of the runtime's hard start-up dependency on SSM
+parameters (spec 003 T178).
 
 See also: [[Component-Agent-Runtime]], [[Source-AgentCore-Pricing]], [[Index]].

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-15
+updated: 2026-11-16
 verified: 2026-10-04
 sources:
   - docs/llm-wiki-plan.md@3de6dca
@@ -133,7 +133,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | AgentCore Memory **short-term pricing changed on 2026-10-06**: billed per GB with a 12 KB minimum per event, not per 1,000 events. AWS's $42.50 worked example predates it and is now $18.97 | [[Source-AgentCore-Pricing]] |
 | AgentCore Memory's **built-in strategies route inference cross-Region** (`us-west-2` can run in `us-east-1` or `us-east-2`), which the Free plan forbids until the upgrade. AWS charges nothing extra for it. Overrides avoid it, but bill model usage separately, need an execution role, and cannot override summary extraction | [[Source-AgentCore-Long-Term-Memory]] |
 | AgentCore Memory's `eventExpiryDuration` covers **short-term events only**; extracted long-term records never expire, so a retention window needs a pruner | [[Component-Agent-Runtime]] |
-| Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date | [[Source-AgentCore-Web-Search-Tool]] |
+| Google's **Custom Search JSON API ends on 2027-01-01 and takes no new customers**, so `webSearchTool.ts` has a hard end date. AgentCore's direct `InvokeWebSearch` (IAM only, 5,000 free queries a month) is the leading replacement | [[Source-AgentCore-Web-Search-Tool]] |
 | AgentCore Evaluations' **built-in evaluators route inference cross-Region** automatically, which the Free plan forbids until the upgrade. Only custom evaluators with an in-Region judge avoid it, and they bill model usage separately | [[Source-AgentCore-Evaluations]] |
 | A Lambda Web Function endpoint **stays publicly reachable behind CloudFront OAC**, and `ApplicationManaged` auth is open to anyone: the app must validate the token itself. There is also **no session affinity**, so in-memory per-session state (spec 003's Q8 history) does not survive | [[Source-Lambda-Web-Functions]] |
 | Polly reads a **lone letter as its name**, so written stutters like `b-b-ball` come out "b b ball", not "buh-buh-ball". Speech marks do not fix it. Schwa won the pronunciation audition and `rapid` the pacing one (2026-11-07): 115% speech, onset-only `x-fast`, no inserted gaps; all 16 greetings regenerated at 8.4–14.7 seconds. Gaps, not onset `rate`, drive stutter speed | [[Decision-Polly-Voice]] |
@@ -199,5 +199,11 @@ obvious assumption is wrong.
 | The Strands TypeScript quickstart's optional coding-assistant MCP server uses `uvx`/stdio; it is not a runtime dependency or a repo-shared config entry | [[Source-AWS-Prescriptive-Guidance-Strands-Agents]], [[Guide-MCP-Servers]] |
 | The AWS open-protocols article's runnable examples are Python; verify protocol APIs against the pinned TypeScript SDK and project code before assuming they are integrated | [[Source-AWS-Open-Protocols-Strands-Agents-SDK]] |
 | AgentCore Runtime **v2 costs more than v1** (+42% CPU, +79% memory); the choice was made without pricing it | [[Source-AgentCore-Pricing]] |
+| A Strands turn that is cancelled **returns** `stopReason: 'cancelled'` instead of throwing, so abort handling in `catch` alone misses every cancel and deadline: the turn is under-metered, sends `done` and writes a partial reply to memory. Treat that result as an abort (fixed 2026-11-16) | [[Component-Agent-Runtime]], [[Source-Strands-Harness-SDK-Docs]] |
+| An error after a response has started cannot be answered with `res.writeHead(500)` — it throws `ERR_HTTP_HEADERS_SENT` in an unawaited promise and **kills the Node process**, leaking leases that never expire. End the response instead (fixed 2026-11-16) | [[Component-Agent-Runtime]] |
+| `boundModelInput` must cut on a genuine user message and never drop the turn in progress: Bedrock Converse rejects an assistant-first history or a `toolResult` with no `toolUse`. Not yet run against live Bedrock (T179) | [[Component-Agent-Runtime]] |
+| `useRef(createX())` re-runs `createX()` **every render**; `App` once rebuilt its audio chain and players that way. Use a lazy `useState`, and build `useAudio` in a mount effect, because its `dispose()` is permanent and `<StrictMode>` remounts | [[Component-Frontend-App]] |
+| Gating sends on `sessionState === 'ACTIVE'` makes the **first message unsendable** over SSE, because `ACTIVE` arrives only after a send. Tests that mock the store as `ACTIVE` hid it | [[Component-Frontend-App]], [[Component-State-Stores]] |
+| Each turn's audio segments are numbered from **0**, so a player that remembers the highest `seq` it ever played goes silent after the first reply. Clips carry their turn | [[Component-State-Stores]] |
 
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].

@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-14
+updated: 2026-11-16
 verified: 2026-11-14
 sources:
   - packages/frontend/src/components/VolumeKnob.tsx
@@ -18,7 +18,7 @@ The volume knob is an invisible clickable hit area over the TV artwork plus an 1
 ## Files
 
 - `packages/frontend/src/components/VolumeKnob.tsx` renders the control and converts continuous gain to discrete steps.
-- `packages/frontend/src/App.tsx` owns `[volume, setVolume] = useState(6 / 11)`, passes props into `VolumeKnob`, and calls `audioChainRef.current.setVolume(volume)`.
+- `packages/frontend/src/App.tsx` owns `[volume, setVolume] = useState(6 / 11)`, passes props into `VolumeKnob`, and calls `audioChain.setVolume(volume)` (the chain is a lazy `useState` value, not a ref).
 - `packages/frontend/src/App.css` positions `.volume-knob-wrapper`, styles `.volume-knob`, `.volume-led-bar`, `.volume-led`, `.volume-led--lit`, `.volume-led--dim`, and `.volume-led--max`.
 - `packages/frontend/src/stores/voiceStore.ts` was checked because it is related voice state, but it does not contain volume state today.
 
