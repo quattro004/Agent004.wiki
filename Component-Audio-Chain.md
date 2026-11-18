@@ -1,8 +1,8 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-07
-verified: 2026-11-07
+updated: 2026-11-16
+verified: 2026-11-16
 sources:
   - packages/frontend/src/audio/audioChain.ts
   - packages/frontend/src/audio/glitchEngine.ts@b8a8832
@@ -10,11 +10,12 @@ sources:
   - packages/frontend/src/audio/staticProcessor.ts
   - packages/frontend/src/audio/stutterProcessor.ts
   - packages/frontend/src/audio/worklet.d.ts
+  - packages/frontend/tests/audio/workletAssets.test.ts
   - packages/frontend/src/hooks/useAudio.ts
   - packages/frontend/src/hooks/useGreeting.ts
   - docs/audio-plan.md
-  - packages/frontend/src/services/pollyTts.ts
-  - packages/frontend/src/services/browserTts.ts
+  - packages/frontend/src/services/pollyTts.ts@06ce20c
+  - packages/frontend/src/services/browserTts.ts@06ce20c
   - packages/infra/lib/frontend-stack.ts
 related: [Component-Frontend-App, Component-Volume-Knob, Component-State-Stores, Component-CRT-Presentation, Source-Nova-Sonic]
 -->
@@ -179,9 +180,9 @@ names the audio chain, so T033 should assert routing through
 sequential segments need queuing rather than playback on arrival. Replies
 routed this way get the glitch engine too, since it runs inside `play()`.
 
-### Production builds cannot load the worklets — checked 2026-11-07
+### Production builds could not load the worklets — fixed 2026-11-16
 
-`init()` loads each processor with
+Until `2da4328`, `init()` loaded each processor with
 `new URL('./xProcessor.ts', import.meta.url)`. In `vite build` this becomes a
 `data:video/mp2t;base64,…` URL holding the **raw TypeScript source**. The
 `.ts` extension is read as an MPEG transport stream, and the file is not
@@ -195,6 +196,23 @@ So `init()` rejects in production. `App.tsx` logs it, `play()` then returns
 compiles the worklets, which is why local listening works. This predates the
 glitch engine; the engine itself runs on the main thread but needs the chain
 to be heard.
+
+**The fix** (spec 003 T177, #76): `audioChain.ts` imports each processor as
+`./xProcessor.ts?worker&url`. Vite then bundles it as a separate entry and
+emits a compiled IIFE at `/assets/xProcessor-<hash>.js`. That URL is
+same-origin, so CSP `script-src 'self'` allows it.
+`packages/frontend/tests/audio/workletAssets.test.ts` runs a real
+production build and fails if any output holds a `data:video/mp2t` URL or a
+`.ts` file, or if any of the three processors is missing as its own compiled,
+referenced script. It failed first for exactly those reasons. It has not yet
+been heard in a deployed browser (T174).
+
+Two traps for anyone touching this:
+
+- A bare `new URL('./x.ts', import.meta.url)` looks right and works in dev.
+  Only the production build reveals the problem.
+- Do not put a test in a `tests/build/` folder: the repo `.gitignore` ignores
+  every `build` directory, so `git add` silently skips it.
 
 ## Hook behavior
 
@@ -245,6 +263,6 @@ character effects and the MVP mouth, and costs the V1 lip-sync path. See
 - `createUseAudio()` starts mouth polling after `audioChain.play()`, but no callback from `AudioBufferSourceNode.onended` stops polling or resets `isSpeaking` when speech finishes. `dispose()` stops polling, and error/browser fallback paths reset speaking, but the successful audio-buffer path does not.
 - `audioChain.play()` is a no-op before `init()` has completed and returns 0; callers must initialize first.
 - Never time speech from a manifest or source duration. Glitches change the clip's length; use the ms that `play()` returns.
-- Production builds ship worklets as raw-TypeScript `data:` URLs that browsers reject (above).
+- Worklets must be imported with `?worker&url`. A bare `new URL('./x.ts', import.meta.url)` ships raw-TypeScript `data:` URLs that browsers reject (above).
 - `triggerStutter()` always schedules `stutter-stop` after 80 ms and also triggers a static burst.
 - `setVolume()` before initialization is buffered in `pendingVolume` and applied after nodes exist.

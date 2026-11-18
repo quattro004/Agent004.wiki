@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-11-15
+updated: 2026-11-16
 verified: 2026-10-11
 sources:
   - .specify/memory/constitution.md
@@ -22,6 +22,23 @@ OpenTelemetry spans, and overlapping requests collide by span name. Provider,
 request context, exporter and live AgentCore visibility are release gates
 under P9. Node.js instrumentation still needs verification against the pinned
 SDK and AWS's setup; Python examples are not an implementation recipe here.
+
+**ADOT review (2026-11-16, spec 003 T168b, research.md § R-obs).**
+
+- Under `node --require …/register`, spans from our ESM code reach ADOT's
+  `NodeTracerProvider`. Only its `require()`-patching auto-instrumentation is
+  lost. AWS's Node guide says ESM makes ADOT "silently fail", which is true
+  of that auto-instrumentation only.
+- Two findings block adopting it as-is:
+  - With `AGENT_OBSERVABILITY_ENABLED`, it defaults GenAI **message-content
+    capture on**, and logs and metrics exporters on.
+  - 0.13.0 pins exact OpenTelemetry versions carrying 4 high and 14 moderate
+    advisories, which would fail `Audit`.
+- Trace export (T169b) waits on a builder decision between overriding those
+  pins, a small exporter we own (upstream OTLP plus SigV4), or accepting the
+  advisories.
+- Transaction Search is account-wide and one-time, and no deploy step enables
+  it yet.
 
 Observability is constitution principle P9. If production behavior cannot be
 seen in traces, metrics, or logs, it must not ship.

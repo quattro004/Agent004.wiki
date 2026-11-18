@@ -165,7 +165,7 @@ obvious assumption is wrong.
 | EQ comments describe roughly **5 kHz/+6 dB**, but the fixed coefficients plus dry mix peak near **3.34 kHz/+9.54 dB at 44.1 kHz**; inspect the actual response before tuning | [[Component-Audio-Chain]] |
 | Replies **never reach the DSP chain** today: `new PollyClient({})` throws `Region is missing`, so `useAudio` falls back to `speechSynthesis` (pitch 1.2, browser voice). Greetings are the only processed speech | [[Component-Audio-Chain]] |
 | Glitches change a clip's length, so a manifest or source duration is not the played duration. Time speech from the ms `audioChain.play()` returns | [[Component-Audio-Chain]] |
-| `vite build` ships each worklet as a `data:video/mp2t` URL of **raw TypeScript**; browsers reject it, so the chain never initializes in production and greetings are silent. Only `pnpm run dev` works | [[Component-Audio-Chain]] |
+| Worklets must be imported as `./xProcessor.ts?worker&url`. A bare `new URL('./x.ts', import.meta.url)` makes `vite build` ship a `data:video/mp2t` URL of **raw TypeScript**, which browsers reject. Fixed 2026-11-16 and guarded by a production-build test. A `tests/build/` folder is gitignored, so do not put tests there | [[Component-Audio-Chain]] |
 | `TextInput` allows 2,000 characters; the Lambda rejects `user_message` text over **500** | [[Component-WebSocket-Transport]] |
 | Speech input is fully written but **not wired into `App.tsx`** — only `TextInput` renders | [[Component-Speech-Input]] |
 | `Avatar2D` and `crtShader.ts` exist but are unused; the live path is `AvatarFrameCycler` | [[Component-CRT-Presentation]] |
