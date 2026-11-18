@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-01
-verified: 2026-09-30
+updated: 2026-11-16
+verified: 2026-11-16
 sources:
   - README.md
   - AGENTS.md
@@ -58,6 +58,24 @@ All five must pass before work is considered done. See
 
 CI runs the same quality stages as separate steps, plus a separate dependency
 audit job. A locally green `validate` does not replace CI's audit.
+
+## Deprecated APIs fail lint
+
+Since 2026-11-16 (main-repo `15e855c`), `@typescript-eslint/no-deprecated` is
+an error for every TypeScript file under `packages/`. The builder asked for it
+after a deprecated CDK `addDependency` call reached new code.
+
+The rule needs type information. Each package's `tsconfig.json` excludes its
+tests or configs, so each package also has an ESLint-only
+`tsconfig.eslint.json` that includes `**/*.ts` and `**/*.tsx`. Lint now takes
+about 14 seconds.
+
+### Trap: a file outside `tsconfig.eslint.json` is not checked
+
+ESLint's `projectService` reported 57 files as "not found" and skipped them,
+so the config uses `parserOptions.project` with the per-package eslint
+tsconfigs instead. A new TypeScript file in a path those tsconfigs exclude
+(`dist`, `build`, `cdk.out`, `coverage`) gets no deprecation check.
 
 ## The gate is enforced on `main`, not merely recommended
 

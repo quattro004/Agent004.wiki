@@ -2,10 +2,13 @@
 type: concept
 status: current
 updated: 2026-11-16
-verified: 2026-10-11
+verified: 2026-11-16
 sources:
   - .specify/memory/constitution.md
   - packages/infra/lib/agent-stack.ts
+  - packages/infra/lib/ops-stack.ts
+  - packages/agent/Dockerfile
+  - pnpm-workspace.yaml
   - packages/infra/lib/budget-stack.ts
   - https://aws.amazon.com/blogs/compute/optimizing-your-aws-lambda-costs-part-2/
   - specs/003-architecture-review/research.md@b3b2c23
@@ -39,6 +42,41 @@ SDK and AWS's setup; Python examples are not an implementation recipe here.
   advisories.
 - Transaction Search is account-wide and one-time, and no deploy step enables
   it yet.
+
+**Adopted (2026-11-16, T169b, main-repo `f05485f`).** The builder chose ADOT
+with scoped overrides.
+
+- `packages/agent` depends on
+  `@aws/aws-distro-opentelemetry-node-autoinstrumentation@0.13.0`, and the
+  Dockerfile starts `node --require …/register dist/index.js`.
+- `pnpm-workspace.yaml` carries 12 overrides scoped to ADOT's edges, which
+  lift the vulnerable OpenTelemetry pins to patched versions. `pnpm audit` is
+  clean. A local console-exporter run proved the patched set still works.
+  Remove the overrides when an ADOT release ships those versions.
+- `RUNTIME_CONFIG` in `agent-stack.ts` sets five variables:
+  - `AGENT_OBSERVABILITY_ENABLED=true`
+  - `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=false`, because
+    friends' messages are personal data.
+  - `OTEL_LOGS_EXPORTER=none` and `OTEL_METRICS_EXPORTER=none`.
+  - `UNIFIED_TRACES_DESTINATION_ENABLED=false`. With `true`, spans go to the
+    runtime's own log group, which needs `logs:PutResourcePolicy`.
+
+  A test in `agent-stack.test.ts` pins all five.
+- **Transaction Search is now in CDK** (`5417448`).
+  `OpsStack.enableTransactionSearch()` creates the X-Ray resource policy, then
+  `CfnTransactionSearchConfig`, then a `LogRetention` that keeps `aws/spans`
+  for 14 days. Deleting the stack turns Transaction Search off but keeps the
+  log group.
+- **Still unverified until T174 runs live:** that AgentCore Runtime's injected
+  `OTEL_*` variables do not override ours, and that spans reach X-Ray.
+
+### Trap: do not declare the `aws/spans` log group
+
+X-Ray creates `aws/spans` itself when Transaction Search is enabled, and
+enabling fails if the group already exists. Set its retention with
+`LogRetention` *after* the config, rather than declaring an `AWS::Logs::LogGroup`.
+That `LogRetention` adds a Lambda, which is why the feature lives in
+`OpsStack`: `AgentStack` asserts it has no Lambda functions.
 
 Observability is constitution principle P9. If production behavior cannot be
 seen in traces, metrics, or logs, it must not ship.

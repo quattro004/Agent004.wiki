@@ -77,10 +77,17 @@ relies on search:
 - **Free-plan eligibility** of the free queries is unconfirmed. AWS says "every
   AWS account". Per [[Decision-AWS-Account-Plan]], this is not grounds to
   reject the option.
-- **Citation display.** The persona may relay a result without its link, and
-  the terms require showing it (T181).
-- **Metering.** The breaker prices model, voice, memory and runtime but not
-  searches, and no per-session search cap exists. `TURN_MAX_TOOL_EXECUTIONS`
-  bounds one turn only (T181).
+
+Closed by T181 (main-repo `84e15a0`, builder decisions of 2026-11-16):
+
+- **Citation display.** The agent emits a `sources` SSE event carrying each
+  result's title and URL, and the UI shows the links. The terms are met
+  whatever the persona says.
+- **Metering.** Each search is priced at 7,000 µUSD ($7.00 per 1,000, ignoring
+  the free allowance) and reserved before the call. A session may make at most
+  10 searches.
+- **Known limitation.** Searches in a cancelled or failed turn are not added
+  to the session's `webSearches` count. The spend reservation still covers
+  them.
 
 See also: [[Component-Agent-Runtime]], [[Concept-Budget-Ceiling]], [[Gotchas]], [[Index]].
