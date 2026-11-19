@@ -1,15 +1,15 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-04
+updated: 2026-11-19
 verified: 2026-10-04
 sources:
   - https://aws.amazon.com/blogs/opensource/open-protocols-with-the-strands-agents-sdk/
   - https://www.npmjs.com/package/@strands-agents/sdk/v/1.19.0
   - packages/agent/package.json
   - packages/agent/src/index.ts
-  - packages/frontend/src/types/messages.ts
-  - packages/frontend/src/services/websocketManager.ts
+  - packages/frontend/src/types/messages.ts@5ef08b8
+  - packages/frontend/src/services/websocketManager.ts@5ef08b8
   - specs/001-max-height-ai-character/contracts/websocket-api.md
 related: [Decision-Strands-SDK, Component-Agent-Runtime, Contract-WebSocket-API, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Index]
 -->

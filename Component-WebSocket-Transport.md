@@ -1,15 +1,15 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-15
+updated: 2026-11-19
 verified: 2026-09-26
 sources:
-  - packages/frontend/src/hooks/useWebSocket.ts
-  - packages/frontend/src/services/websocketManager.ts
+  - packages/frontend/src/hooks/useWebSocket.ts@5ef08b8
+  - packages/frontend/src/services/websocketManager.ts@5ef08b8
   - packages/frontend/src/services/rateLimiter.ts
   - packages/frontend/src/services/errorRecovery.ts
-  - packages/frontend/src/services/cognitoAuth.ts
-  - packages/frontend/src/types/messages.ts
+  - packages/frontend/src/services/cognitoAuth.ts@06ce20c
+  - packages/frontend/src/types/messages.ts@5ef08b8
   - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
 related: [Component-Frontend-App, Component-State-Stores, Contract-WebSocket-API, Contract-Message-Protocol]
 -->

@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-15
+updated: 2026-11-19
 verified: 2026-10-02
 sources:
   - packages/infra/lib/agent-stack.ts
@@ -10,7 +10,7 @@ sources:
   - packages/infra/lib/frontend-stack.ts
   - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
   - packages/frontend/src/hooks/useAudio.ts
-  - packages/frontend/src/services/pollyTts.ts
+  - packages/frontend/src/services/pollyTts.ts@06ce20c
   - https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-sns-policy.html
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-budgets-budget-notificationwithsubscribers.html
   - https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_CustomErrorResponse.html

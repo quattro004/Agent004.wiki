@@ -1,14 +1,14 @@
 <!--meta
 type: feature
 status: current
-updated: 2026-09-30
+updated: 2026-11-19
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/spec.md
   - specs/001-max-height-ai-character/tasks.md
   - specs/001-max-height-ai-character/data-model.md
   - packages/frontend/src/App.tsx
-  - packages/frontend/src/hooks/useWebSocket.ts
+  - packages/frontend/src/hooks/useWebSocket.ts@5ef08b8
   - packages/frontend/public/greetings/manifest.json
   - packages/frontend/public/greetings/re-engagements/re-engagement-manifest.json
   - packages/agent/src/index.ts

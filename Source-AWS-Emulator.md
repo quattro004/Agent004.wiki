@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-11-11
-verified: 2026-11-11
+updated: 2026-11-19
+verified: 2026-11-19
 sources:
   - https://aws.amazon.com/blogs/aws/test-your-applications-against-aws-locally-with-aws-emulator/
   - https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html
@@ -13,7 +13,12 @@ sources:
   - https://docs.aws.amazon.com/emulator/latest/userguide/check-project.html
   - https://github.com/aws/aws-emulator (release v1.0.322, scores.json.gz, read 2026-11-11)
   - https://github.com/aws/aws-emulator-evaluation-suite (manifest.jsonl, read 2026-11-11)
-related: [Decision-Testing-Strategy, Concept-Testing-And-TDD, Concept-Credential-Hygiene, Concept-Budget-Ceiling, Concept-Supply-Chain-Discipline, Concept-Personality-Gate, Component-Infra-Stacks, Guide-Validation-Gate, Source-Lambda-Web-Functions]
+  - https://github.com/aws/aws-emulator/releases/tag/v1.0.523
+  - https://builder.aws.com/content/3MJOsEjcXmEP323LVTF3Se60a9o/where-aws-emulator-matches-real-aws-and-where-it-doesnt-a-look-at-its-own-fidelity-scores
+  - https://github.com/aws/aws-emulator-evaluation-suite/blob/abd08117ad242c3e244125df9d525c41eb6f7d91/behavioral/fis/check_e2e_experiment_create_start_observe_stop_teardown.py
+  - https://github.com/aws/aws-emulator-evaluation-suite/blob/abd08117ad242c3e244125df9d525c41eb6f7d91/behavioral/ssm/check_automation_execute_aws_api_reaches_success.py
+  - https://github.com/aws/aws-emulator-evaluation-suite/blob/abd08117ad242c3e244125df9d525c41eb6f7d91/behavioral/bedrock-agentcore/check_deploy_agent_runtime_invokable_via_cfn.py
+related: [Decision-Testing-Strategy, Concept-Testing-And-TDD, Concept-Credential-Hygiene, Concept-Budget-Ceiling, Concept-Supply-Chain-Discipline, Concept-Personality-Gate, Component-Infra-Stacks, Guide-Validation-Gate, Source-Lambda-Web-Functions, Source-AWS-AgentCore-Resilience-Testing]
 -->
 
 # Source: AWS Emulator
@@ -163,12 +168,34 @@ and neither is the same as usefulness — see below.
    [[Wiki-Conventions]] it is wiki-plus-issues, not Spec Kit — unless adoption
    changes the validation gate, which is a conversation first.
 
+The 2026-11-19 review in [[Source-AWS-AgentCore-Resilience-Testing]] identifies
+a separate possible emulator spike for the FIS/SSM/AgentCore workflow. It is
+not part of this earlier control-plane recommendation and remains unverified;
+no adoption has been made.
+
+## Update: FIS, SSM and AgentCore coverage (2026-11-19)
+
+The latest release is now `v1.0.523`; the fidelity table above remains the
+historical `v1.0.322` snapshot, not a current scorecard. The current evaluation
+suite has separate tests for FIS experiment lifecycle, SSM Automation and
+Parameter Store, and deploying/invoking a small AgentCore runtime. An AWS
+Builder Center analysis reports Systems Manager at 180/309 tests (58.3%) for
+`v1.0.500`, but that is an older service-wide score, not a score for the latest
+release or any particular API sequence.
+
+These tests make the emulator a more plausible local integration spike than
+the launch snapshot alone suggested. They do not prove the combined
+FIS -> SSM Automation -> Parameter Store -> AgentCore workflow in
+[[Source-AWS-AgentCore-Resilience-Testing]]; no such combined test was found in
+the reviewed suite. The latest release's exact scores for the operations in
+that workflow have not been independently checked.
+
 ## Open questions
 
-- Does an emulated **AgentCore** control plane (31%) reach far enough to catch
-  the `platformVersion` class of mistake recorded in
-  [[Decision-AgentCore-Runtime-V2]]? Unknown; that trap is a silent V1 deploy,
-  which an emulator may well reproduce silently too.
+- Does the current emulator catch the `platformVersion` class of mistake
+  recorded in [[Decision-AgentCore-Runtime-V2]]? The original AgentCore
+  control-plane score (31%) was for `v1.0.322`; the suite now includes a
+  deploy-and-invoke runtime test, but that test does not verify this property.
 - Would the `aws-emulator` agent skill's project check give a cheaper answer
   than a spike? It reads the fidelity manifest, which is already summarized
   above, so probably not for the services we use.

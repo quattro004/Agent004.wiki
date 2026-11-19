@@ -1,13 +1,13 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-16
+updated: 2026-11-19
 verified: 2026-11-14
 sources:
   - packages/frontend/src/App.tsx
   - packages/frontend/src/main.tsx
   - packages/frontend/src/config/constants.ts
-  - packages/frontend/src/config/wsUrl.ts
+  - packages/frontend/src/config/wsUrl.ts@5ef08b8
   - packages/frontend/src/components/ErrorBoundary.tsx
   - packages/frontend/src/App.css
 related: [Component-Audio-Chain, Component-CRT-Presentation, Component-State-Stores, Component-WebSocket-Transport]

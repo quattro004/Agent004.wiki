@@ -1,13 +1,13 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-09-30
+updated: 2026-11-19
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/contracts/message-protocol.md
   - specs/001-max-height-ai-character/contracts/websocket-api.md
   - packages/frontend/src/App.tsx
-  - packages/frontend/src/hooks/useWebSocket.ts
+  - packages/frontend/src/hooks/useWebSocket.ts@5ef08b8
   - packages/agent/src/index.ts
   - packages/agent/src/handlers/sessionManager.ts
 related: [Contract-WebSocket-API, Contract-Polly-TTS, Contract-Greeting-Manifest, Contract-Re-Engagement-Manifest, Feature-Max-Height-Core]

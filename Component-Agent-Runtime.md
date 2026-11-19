@@ -1,7 +1,7 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-16
+updated: 2026-11-19
 verified: 2026-10-11
 sources:
   - packages/agent/src/index.ts
@@ -26,7 +26,7 @@ sources:
   - packages/agent/src/types/index.ts
   - specs/003-architecture-review/research.md@b3b2c23
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-create-a-memory-store.html
-related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool, Decision-LLM-Model-Selection, Source-Spec-003]
+related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool, Source-AWS-AgentCore-Resilience-Testing, Decision-LLM-Model-Selection, Source-Spec-003]
 -->
 
 # Component Agent Runtime
@@ -125,6 +125,15 @@ no incremental model tokens and the first-token span ends after the full
 invocation. #45 owns the streaming change, not this documentation update.
 `checkPersonality()` and `injectStutters()` are not called on the response;
 #42 owns the processing decision.
+
+## Resilience-testing reference
+
+[[Source-AWS-AgentCore-Resilience-Testing]] describes a Python
+`chaos_plugins()` integration controlled by FIS and SSM. The current
+`createMaxHeightAgent()` registers its tools without a `plugins` option, and
+the pinned Strands dependency is the TypeScript SDK; the blog's implementation
+is not a drop-in for this runtime. No FIS/SSM fault-injection integration is
+present in the inspected application code.
 
 ## Protocol integration status
 

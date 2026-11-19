@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-11-16
+updated: 2026-11-19
 verified: 2026-11-16
 sources:
   - .specify/memory/constitution.md
@@ -11,8 +11,9 @@ sources:
   - pnpm-workspace.yaml
   - packages/infra/lib/budget-stack.ts
   - https://aws.amazon.com/blogs/compute/optimizing-your-aws-lambda-costs-part-2/
+  - https://aws.amazon.com/blogs/architecture/resilience-testing-your-agents-on-amazon-bedrock-agentcore/
   - specs/003-architecture-review/research.md@b3b2c23
-related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate, Source-Spec-003]
+related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate, Source-Spec-003, Source-AWS-AgentCore-Resilience-Testing]
 -->
 
 # Observability
@@ -77,6 +78,17 @@ enabling fails if the group already exists. Set its retention with
 `LogRetention` *after* the config, rather than declaring an `AWS::Logs::LogGroup`.
 That `LogRetention` adds a Lambda, which is why the feature lives in
 `OpsStack`: `AgentStack` asserts it has no Lambda functions.
+
+### Tool faults can look healthy
+
+AWS's [[Source-AWS-AgentCore-Resilience-Testing]] reports an experiment where
+tool calls failed or returned corrupted data while CloudWatch error metrics
+stayed at zero and every runtime invocation returned HTTP 200. Availability
+signals alone therefore cannot show whether a tool-dependent answer used valid
+data. For such paths, observe tool outcomes, output validation, and task
+success as well as transport and runtime status. This is source guidance; it
+does not claim those signals are currently implemented for every Max Height
+tool.
 
 Observability is constitution principle P9. If production behavior cannot be
 seen in traces, metrics, or logs, it must not ship.

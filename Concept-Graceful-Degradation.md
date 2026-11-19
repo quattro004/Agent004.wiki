@@ -1,11 +1,12 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-09-26
+updated: 2026-11-19
 verified: 2026-09-26
 sources:
   - .specify/memory/constitution.md
-related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-IP-And-Legal-Posture]
+  - https://aws.amazon.com/blogs/architecture/resilience-testing-your-agents-on-amazon-bedrock-agentcore/
+related: [Source-Constitution, Concept-Cloud-Only-Inference, Concept-IP-And-Legal-Posture, Concept-Observability, Source-AWS-AgentCore-Resilience-Testing]
 -->
 
 # Graceful Degradation
@@ -37,6 +38,16 @@ work:
 This principle does not permit unapproved local AI fallbacks. If the cloud is
 unavailable, the answer is an in-character unavailable state, not browser-side
 inference. That boundary is owned by [[Concept-Cloud-Only-Inference]].
+
+## Tool-result integrity
+
+A tool can return a successful response with missing or corrupted data. That is
+not the same as a cloud outage: the agent may still answer confidently from
+invalid results or from training data. For tool-dependent behavior, test both
+failed calls and success-shaped but invalid results, and make the safe response
+visible to the user. A failure-handling prompt can help, but it is not proof of
+safe behavior. [[Source-AWS-AgentCore-Resilience-Testing]] describes these
+scenarios; it does not establish that Max Height currently handles every one.
 
 Graceful degradation also supports [[Concept-IP-And-Legal-Posture]] because the
 app is meant for a small trusted audience across ordinary devices, not for a

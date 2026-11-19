@@ -1,14 +1,14 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-11-15
+updated: 2026-11-19
 verified: 2026-09-27
 sources:
   - specs/001-max-height-ai-character/contracts/websocket-api.md
   - .specify/memory/constitution.md
-  - packages/frontend/src/types/messages.ts
-  - packages/frontend/src/services/websocketManager.ts
-  - packages/frontend/src/hooks/useWebSocket.ts
+  - packages/frontend/src/types/messages.ts@5ef08b8
+  - packages/frontend/src/services/websocketManager.ts@5ef08b8
+  - packages/frontend/src/hooks/useWebSocket.ts@5ef08b8
   - packages/infra/lib/handlers/websocket-handler.ts@b3b2c23
 related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core, Source-Spec-001, Source-AgentCore-Bidirectional-Streaming]
 -->

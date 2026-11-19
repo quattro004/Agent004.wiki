@@ -1,12 +1,12 @@
 <!--meta
 type: contract
 status: current
-updated: 2026-11-07
+updated: 2026-11-19
 verified: 2026-09-29
 sources:
   - specs/001-max-height-ai-character/contracts/polly-tts.md
-  - packages/frontend/src/services/pollyTts.ts
-  - packages/frontend/src/services/browserTts.ts
+  - packages/frontend/src/services/pollyTts.ts@06ce20c
+  - packages/frontend/src/services/browserTts.ts@06ce20c
   - packages/frontend/src/services/budgetDegradation.ts
   - packages/frontend/src/audio/audioChain.ts
 related: [Contract-Message-Protocol, Contract-Greeting-Manifest, Feature-Max-Height-Core, Source-Amazon-Polly]
