@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-07
-verified: 2026-09-29
+updated: 2026-11-19
+verified: 2026-11-19
 sources:
   - docs/llm-wiki-plan.md@3de6dca
 related: [Home, Wiki-Conventions, Log]
@@ -122,5 +122,6 @@ resolved — see [[Wiki-Conventions]].
 | 102 | 2026-11-16 | **Recorded ADOT adoption, Transaction Search in CDK, T181 and the deprecation lint gate.** [[Concept-Observability]]: the builder chose ADOT with 12 scoped overrides (main-repo `f05485f`, `pnpm audit` clean), five tracing variables that turn content capture, logs and metrics off, and Transaction Search in `OpsStack` (`5417448`). New trap: never declare `aws/spans`. Live span delivery is unverified until T174. [[Decision-Web-Search-Provider]]: citation display and metering are closed by T181 (`84e15a0`): a `sources` SSE event, 7,000 µUSD per search and a cap of 10 per session. [[Guide-Validation-Gate]]: `no-deprecated` is now a lint error over per-package `tsconfig.eslint.json` files (`15e855c`), added at the builder's request after a deprecated `addDependency` reached new code. [[Gotchas]] gains two rows. No AWS calls. |
 | 103 | 2026-11-19 | **Ingested AWS's AgentCore resilience-testing post and checked its local-emulator fit.** New [[Source-AWS-AgentCore-Resilience-Testing]] records FIS/SSM pre-tool and post-tool faults, the reported gap between healthy HTTP/CloudWatch signals and corrupted agent answers, and why the Python example is not a drop-in for Max Height's TypeScript agent. Updated [[Concept-Graceful-Degradation]], [[Concept-Observability]], [[Component-Agent-Runtime]], and [[Decision-Testing-Strategy]]. [[Source-AWS-Emulator]] now records that the latest release is `v1.0.523`, the suite has separate FIS, SSM Automation/Parameter Store, and sample AgentCore-runtime tests, and the exact combined workflow remains unverified. No code, AWS resources, experiments, or emulator run; publication waits for approval. |
 | 104 | 2026-11-19 | **Repaired 15 stale source citations across eight wiki pages.** The current branch retired the frontend WebSocket client and browser Polly/Cognito clients, so their references now point to the last commits that contained them (`5ef08b8` for WebSocket files, `06ce20c` for Polly/Cognito files) rather than unrelated replacement files. |
+| 105 | 2026-11-19 | **Made local frontend UI work independent of provider sign-in without opening the agent path.** `pnpm run dev` now skips the client sign-in gate, while tokenless agent requests remain refused and deployed builds retain Cognito sign-in. Updated [[Guide-Local-Setup]] to distinguish UI preview from live agent/E2E testing. |
 
 See also: [[Index]], [[Home]].

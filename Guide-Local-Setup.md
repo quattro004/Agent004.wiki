@@ -1,14 +1,16 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-07
-verified: 2026-09-30
+updated: 2026-11-19
+verified: 2026-11-19
 sources:
   - README.md
   - AGENTS.md
   - .github/copilot-instructions.md
   - specs/001-max-height-ai-character/quickstart.md
   - package.json
+  - packages/frontend/src/App.tsx
+  - packages/frontend/src/hooks/useAgentStream.ts
   - packages/infra/test/toolchain.test.ts
 related: [Guide-Validation-Gate, Guide-Deployment, Guide-MCP-Servers, Source-Quickstart]
 -->
@@ -99,9 +101,13 @@ cd packages/frontend
 pnpm run dev
 ```
 
-The frontend dev server runs the browser app with hot reload. Local UI work can
-use mock backend behavior; AWS credentials are not required just to iterate on
-the app shell.
+The frontend dev server runs the browser app with hot reload and skips the
+provider sign-in gate so the UI can be developed without a deployed Cognito
+app client. This is UI-only: it does not mint an access token or mock the
+agent. `useAgentStream` still refuses requests without a real token, and the
+app shows its signal-lost state if a local interaction needs the agent.
+Production builds keep the sign-in gate. Live agent and full deployment E2E
+testing still require deployment.
 
 ### Agent
 
