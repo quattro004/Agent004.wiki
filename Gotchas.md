@@ -206,6 +206,7 @@ obvious assumption is wrong.
 | `boundModelInput` must cut on a genuine user message and never drop the turn in progress: Bedrock Converse rejects an assistant-first history or a `toolResult` with no `toolUse`. Not yet run against live Bedrock (T179) | [[Component-Agent-Runtime]] |
 | `useRef(createX())` re-runs `createX()` **every render**; `App` once rebuilt its audio chain and players that way. Use a lazy `useState`, and build `useAudio` in a mount effect, because its `dispose()` is permanent and `<StrictMode>` remounts | [[Component-Frontend-App]] |
 | Gating sends on `sessionState === 'ACTIVE'` makes the **first message unsendable** over SSE, because `ACTIVE` arrives only after a send. Tests that mock the store as `ACTIVE` hid it | [[Component-Frontend-App]], [[Component-State-Stores]] |
+| Request-only SSE does not establish startup readiness; migrating from an auto-opening WebSocket can leave `INITIALIZING` through the greeting. `App` now runs a no-model `runtime.ready` action when TV power reaches `on`, uses greeting completion as the deadline, and aborts late probe work on power-off | [[Component-Frontend-App]], [[Component-WebSocket-Transport]] |
 | Each turn's audio segments are numbered from **0**, so a player that remembers the highest `seq` it ever played goes silent after the first reply. Clips carry their turn | [[Component-State-Stores]] |
 
 See also: [[Index]], [[Wiki-Conventions]], [[Log]].
