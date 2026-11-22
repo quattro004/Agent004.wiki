@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-16
-verified: 2026-10-04
+updated: 2026-11-22
+verified: 2026-11-22
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -75,6 +75,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Trap | Full story on |
 | --- | --- |
 | A provider's `maxTokens` limits each call, and SDK invocation limits check between calls; neither is strict pre-spend admission | [[Source-Agent-Infra-Deployment-Review]] |
+| A model-input byte limit is **not** proven unless it includes system prompt, tool specifications and messages; trimming messages alone can leave the static prompt/tools over the ceiling | [[Component-Agent-Runtime]] |
+| Cognito control-table authorization reads need DynamoDB `ConsistentRead: true`, and operational read/write failures must log locally then return the constant `DENIED` to the callback | [[Component-Infra-Stacks]], [[Component-Agent-Runtime]] |
 | Reused Agents expose lifetime usage; adding successive `accumulatedUsage` readings double-counts earlier invocations | [[Source-Agent-Infra-Deployment-Review]] |
 | Strong control reads do not prevent unconditional session writes from losing concurrent updates | [[Source-Agent-Infra-Deployment-Review]] |
 | JSON "spans" are logs, not exported OpenTelemetry traces; a name-keyed span map also mixes concurrent requests | [[Source-Agent-Infra-Deployment-Review]] |
