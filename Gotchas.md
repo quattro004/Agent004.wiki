@@ -79,6 +79,10 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | Cognito control-table authorization reads need DynamoDB `ConsistentRead: true`, and operational read/write failures must log locally then return the constant `DENIED` to the callback | [[Component-Infra-Stacks]], [[Component-Agent-Runtime]] |
 | Reused Agents expose lifetime usage; adding successive `accumulatedUsage` readings double-counts earlier invocations | [[Source-Agent-Infra-Deployment-Review]] |
 | Strong control reads do not prevent unconditional session writes from losing concurrent updates | [[Source-Agent-Infra-Deployment-Review]] |
+| A fixed-window rate write is spend-adjacent work: consume it only after admission and every pre-admission/session refusal succeeds; otherwise a breaker, busy, cap or allowlist refusal has consumed an allowance it never earned | [[Component-Agent-Runtime]], [[Source-Spec-003]] |
+| A 60-second deadline is `turn_deadline`, not `session_cap_exceeded`: it is retryable and must leave the counted session active | [[Component-Agent-Runtime]], [[Contract-Message-Protocol]] |
+| Settlement starts at the admitted reservation, not zero or a retrieval-only cost; missing usage and cancellation retain the full reservation | [[Component-Agent-Runtime]], [[Source-Spec-003]] |
+| Web-search claims must be persisted against `SESSION#<sub>` before outbound execution; an in-memory turn count alone loses cancelled/failed claims and a final write must not add that count twice | [[Component-Agent-Runtime]], [[Source-AgentCore-Web-Search-Tool]] |
 | JSON "spans" are logs, not exported OpenTelemetry traces; a name-keyed span map also mixes concurrent requests | [[Source-Agent-Infra-Deployment-Review]] |
 | A separate warm-up client does not retain the serving model's credentials and connection pool | [[Source-Agent-Infra-Deployment-Review]] |
 | An unconditional frontend asset source can block even Budget synth before production build outputs exist | [[Source-Agent-Infra-Deployment-Review]] |
