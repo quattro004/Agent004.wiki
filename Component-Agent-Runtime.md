@@ -25,7 +25,6 @@ sources:
   - packages/agent/src/evaluations/personality-gate.ts
   - packages/agent/src/types/index.ts
   - specs/003-architecture-review/research.md@b3b2c23
-  - docs/tdd-plans/Adversarial-Findings-Four-Fixes-TDD-Plan.md
   - https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/memory-create-a-memory-store.html
 related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Personality-Gate, Concept-Credential-Hygiene, Contract-Message-Protocol, Decision-AgentCore-Runtime-V2, Concept-Budget-Ceiling, Source-Strands-Harness-SDK-Docs, Source-AWS-Prescriptive-Guidance-Strands-Agents, Source-AWS-Open-Protocols-Strands-Agents-SDK, Source-AgentCore-Web-Search-Tool, Source-AWS-AgentCore-Resilience-Testing, Decision-LLM-Model-Selection, Source-Spec-003]
 -->

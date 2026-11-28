@@ -152,7 +152,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | An AWS **spend limit pauses the whole project** at the cap (minimum **$20/month**), and a project left paused for **90 days has its data deleted**. It is a Budget underneath, with undocumented enforcement latency, so it does not by itself replace an in-path breaker | [[Source-AWS-New-Account-Experience]] |
 | `supported-services-sign-up-new.html` describes the **new** account type only. We cited it for "the Free plan documents no cross-Region inference"; the general Free-plan guide lists no such limit, and the builder's account is classic (confirmed 2026-11-02), so that page never applied to it | [[Decision-AWS-Account-Plan]] |
 | The golden set has **65 cases, not 50**. The constitution, spec 001 and older docs still say 50 | [[Concept-Personality-Gate]] |
-| Never declare the `aws/spans` log group: X-Ray creates it and enabling Transaction Search fails if it exists. Set retention with `LogRetention` afterwards | [[Concept-Observability]] |
+| Never declare or create the `aws/spans` log group: X-Ray creates it, and names beginning with `aws/` are reserved for AWS. Set retention with a retention-only `PutRetentionPolicy` call after enabling Transaction Search | [[Concept-Observability]] |
 
 ## Product and UI
 

@@ -65,19 +65,19 @@ with scoped overrides.
   A test in `agent-stack.test.ts` pins all five.
 - **Transaction Search is now in CDK** (`5417448`).
   `OpsStack.enableTransactionSearch()` creates the X-Ray resource policy, then
-  `CfnTransactionSearchConfig`, then a `LogRetention` that keeps `aws/spans`
-  for 14 days. Deleting the stack turns Transaction Search off but keeps the
-  log group.
+  `CfnTransactionSearchConfig`, then a retention-only SDK call that keeps
+  `aws/spans` for 14 days. Deleting the stack turns Transaction Search off but
+  keeps the log group.
 - **Still unverified until T174 runs live:** that AgentCore Runtime's injected
   `OTEL_*` variables do not override ours, and that spans reach X-Ray.
 
 ### Trap: do not declare the `aws/spans` log group
 
 X-Ray creates `aws/spans` itself when Transaction Search is enabled, and
-enabling fails if the group already exists. Set its retention with
-`LogRetention` *after* the config, rather than declaring an `AWS::Logs::LogGroup`.
-That `LogRetention` adds a Lambda, which is why the feature lives in
-`OpsStack`: `AgentStack` asserts it has no Lambda functions.
+enabling fails if the group already exists. Names beginning with `aws/` are
+reserved for AWS, so do not declare an `AWS::Logs::LogGroup` or use
+`LogRetention`, whose provider calls `CreateLogGroup`. Set retention with
+`PutRetentionPolicy` after the config instead.
 
 ### Tool faults can look healthy
 
