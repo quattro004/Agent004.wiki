@@ -1,10 +1,11 @@
 <!--meta
 type: component
 status: current
-updated: 2026-11-19
-verified: 2026-10-02
+updated: 2026-11-29
+verified: 2026-11-29
 sources:
   - packages/infra/lib/agent-stack.ts
+  - packages/infra/test/agent-stack.test.ts
   - packages/infra/lib/budget-stack.ts
   - packages/infra/lib/cognito-stack.ts
   - packages/infra/lib/frontend-stack.ts
@@ -15,7 +16,8 @@ sources:
   - https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-properties-budgets-budget-notificationwithsubscribers.html
   - https://docs.aws.amazon.com/cloudfront/latest/APIReference/API_CustomErrorResponse.html
   - https://docs.aws.amazon.com/accounts/latest/reference/supported-services-sign-up-new.html
-  - specs/003-architecture-review/research.md@b3b2c23
+  - specs/003-architecture-review/research.md
+  - specs/003-architecture-review/contracts/runtime-config.md
   - specs/003-architecture-review/contracts/csp-and-hosting.md@b3b2c23
 related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget-Ceiling, Concept-Credential-Hygiene, Source-Spec-003]
 -->
@@ -79,7 +81,28 @@ Current resources:
 - Grants the Lambda `execute-api:ManageConnections` for the WebSocket API.
 - Outputs the WebSocket endpoint, live alias ARN, and expected SSM parameter names.
 
-Important verification: no AgentCore runtime resource and no AgentCore Memory resource are constructed in `agent-stack.ts`. There is no `CfnMemory`, memory ID output, memory policy, or AgentCore memory wiring in the stack code read.
+## Geographic US inference-profile IAM
+
+The deployed runtime uses `us.anthropic.claude-haiku-5-5`. A geographic `us.`
+profile uses a different IAM shape from a `global.` profile:
+
+1. Allow the adopted inference profile ARN in the source Region
+   (`us-west-2`).
+2. Allow the same foundation model in each US destination Region (`us-east-1`,
+   `us-east-2`, and `us-west-2`).
+3. Condition every destination-model grant on
+   `bedrock:InferenceProfileArn`, so the role cannot invoke those model ARNs
+   directly.
+
+The 2026-11-28 deployment retained the earlier three-statement global-policy
+shape. Runtime and startup were healthy, but the first model call routed to
+`us-east-1` and was denied. The correction is pinned by
+`agent-stack.test.ts`; a redeployed live invocation is still required before
+T174 can close.
+
+Important verification: this section describes the current deployed Runtime
+V2 stack. The older branch-review text above is historical and does not prove
+the deployment's live IAM state.
 
 ## `BudgetStack`
 

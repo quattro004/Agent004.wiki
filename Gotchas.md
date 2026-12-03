@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-22
-verified: 2026-11-22
+updated: 2026-11-29
+verified: 2026-11-29
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -131,6 +131,7 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | The AWS **Free plan documents no global or geographic cross-Region inference**, yet our `global.` Haiku 4.5 model ID works on it (spike S0, 2026-10-29), and the first deployment adopts it (spec 003 T144, 2026-11-02). The Free plan is temporary and rejects nothing ([[Decision-AWS-Account-Plan]]); the residual risk is that AWS starts enforcing the documented rule, which the post-upgrade model review (T152) re-checks | [[Decision-LLM-Model-Selection]] |
 | **Nova 2 Lite is cross-Region only**, so it is unusable on the Free plan until the upgrade; Nova Lite v1 (`amazon.nova-lite-v1:0`) is the in-Region option | [[Source-Amazon-Nova-Lite]] |
 | A model card's **bare model ID is not an in-Region path**. Check the card's *In-Region endpoint URL* column: Haiku 5.5's reads N/A on `bedrock-runtime`, so only its `us.` and `global.` profiles apply, and S0-4 probed the wrong path. Haiku 4.5 on mantle and Haiku 5.5's bare ID both return **"not available for this account"**; spec 003's S0-9 re-probes Haiku 5.5 through its `us.` profile | [[Decision-LLM-Model-Selection]] |
+| A geographic Bedrock **`us.` profile is not interchangeable with a `global.` profile**. Its IAM policy needs the adopted profile ARN plus the foundation-model ARN in **every** US destination Region, currently `us-east-1`, `us-east-2`, and `us-west-2`, conditioned by `bedrock:InferenceProfileArn`; the global route's Region-less ARN does not cover it | [[Component-Infra-Stacks]] |
 | Setting **`AWS_BEARER_TOKEN_BEDROCK` switches every Bedrock SDK call to API-key auth**, not just the ones you meant it for, and bearer calls need the separate IAM action `bedrock:CallWithBearerToken` | [[Concept-Credential-Hygiene]] |
 | **Lambda@Edge is unsupported on the Free plan**, until the upgrade; CloudFront Functions are cheaper for edge rewrites anyway | [[Component-Infra-Stacks]] |
 | An AWS budget **counts credits by default** (`CostTypes.IncludeCredit` is `true`). On a credit-funded account it sees almost no spend and never fires | [[Concept-Budget-Ceiling]] |
