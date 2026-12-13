@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-15
+updated: 2026-12-13
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
@@ -141,6 +141,28 @@ endpoints in the wiki.
 After create/update, poll runtime status until it reaches a terminal or ready
 state. The infra plan notes that V2 operations can return while creation is
 still in progress; updating or deleting too early can conflict.
+
+### A runtime update reaches only new sessions
+
+Updating the runtime — a console edit to an environment variable such as
+`MODEL_ID`, or a `cdk deploy` — creates a new version and moves `DEFAULT` to
+it, but **sessions already running keep their old configuration until they
+end** ([AWS: how AgentCore Runtime works](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html)).
+The browser pins its session: `useAgentStream.ts` keeps the
+`X-Amzn-Bedrock-AgentCore-Runtime-Session-Id` value in `sessionStorage`
+(`maxHeight.runtimeSessionId`), so an open tab keeps routing to the old
+session until it idles out (`idleRuntimeSessionTimeout`, 1800 s) or the tab
+closes.
+
+On 2026-12-13, after `MODEL_ID` was switched from Haiku 5.5 back to 4.5, a
+turn from the open tab still failed with
+`anthropic.claude-haiku-5-5 is not available for this account` even though
+`DEFAULT` pointed at the 4.5 version. Reopening the app in a **new tab**
+fixed it.
+
+**After any runtime update, test from a new tab.** A pass on an old tab
+proves nothing about the new version, and a failure there may be the old
+version's.
 
 ## Frontend publish
 
