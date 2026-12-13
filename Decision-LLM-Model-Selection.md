@@ -1,7 +1,7 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-11-02
+updated: 2026-12-13
 verified: 2026-11-02
 sources:
   - specs/001-max-height-ai-character/research.md
@@ -116,6 +116,13 @@ eligible again, and whether Haiku 5.5 or mantle open up needs a re-probe. Cost
 still separates the candidates: Haiku 4.5 costs about 17x Nova Lite v1 for
 input and 21x for output. Revising Q2's candidate set is a spec 003
 clarification.
+
+**Measured, 2026-12-06.** A golden-set smoke run (55 cases) priced Nova 2 Lite
+through its `us.` profile at about $0.06 against Haiku 4.5's $0.22, but Haiku
+held the character better. Switching is still a T152 decision, and a
+non-Haiku-class model needs constitution amendment A2 (T097), IAM for the
+profile's destination Regions, new `PRICE_MODEL_*` values and a CDK deployment,
+not a console edit. See [[Source-Golden-Set-Smoke-Runs]].
 
 **Haiku 4.5 is not end-of-life.** Its model card, read 2026-10-29, shows
 lifecycle **Active** with no EOL date. Its "EOL no sooner than" floor,

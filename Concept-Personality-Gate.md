@@ -1,7 +1,7 @@
 <!--meta
 type: concept
 status: current
-updated: 2026-10-30
+updated: 2026-12-13
 verified: 2026-10-18
 sources:
   - .specify/memory/constitution.md
@@ -43,6 +43,13 @@ managed alternative. Its custom evaluators could hold the six rubric dimensions
 and a Lambda could run the auto-fail checks. But it is a new AWS service, and
 it is not adopted. Its built-in evaluators run cross-Region, which matters only
 until the Free plan ends ([[Decision-AWS-Account-Plan]]).
+
+**The first live evidence came from a smoke run, not S1.** On 2026-12-06 the
+builder sent 55 golden-set cases straight to Bedrock from CloudShell. It found
+the prompt's length rule did not hold (40 of 55 Haiku replies hit the token
+cap), drove the shorter prompt in PR #118, and showed the deterministic checks
+both miss stutters and flag in-character lines. A count from them needs a human
+read before it gates anything. See [[Source-Golden-Set-Smoke-Runs]].
 
 For implementation work, this means:
 

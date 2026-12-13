@@ -1,8 +1,8 @@
 <!--meta
 type: source
 status: current
-updated: 2026-09-26
-verified: 2026-09-26
+updated: 2026-12-13
+verified: 2026-12-13
 sources:
   - docs/max-personality-bible.md
 related: [Concept-Personality-Gate, Feature-Max-Height-Core, Source-Initial-Plan, Concept-IP-And-Legal-Posture]
@@ -45,8 +45,10 @@ threatening.
   sparing caps for emphasis.
 - Avoid generic assistant wording such as customer-service openers, flat
   apologies, and "as an AI" style helplessness.
-- Keep most prose under the bible's response-type ceilings; long answers need a
-  show-style interruption.
+- Keep replies short: §2.2a was tightened on 2026-12-06 to under 80 words
+  (refusals 20–40; 150 only for a requested story, rant or code), after the
+  old 200-word ceiling let most replies hit the output-token cap. See
+  [[Source-Golden-Set-Smoke-Runs]].
 
 ## Editorial sandwich
 
@@ -78,7 +80,7 @@ Rules:
 
 The bible defines familiarity, not mood changes:
 
-- Early turns: full presenter mode and high catchphrase density.
+- Early turns: full presenter mode, one or two catchphrases per reply.
 - Middle turns: more direct second-person address and possible nickname.
 - Later turns: callbacks, slightly settled signal, and possible vulnerability
   cracks.

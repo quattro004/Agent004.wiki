@@ -1,7 +1,7 @@
 <!--meta
 type: source
 status: current
-updated: 2026-10-30
+updated: 2026-12-13
 verified: 2026-10-29
 sources:
   - https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-nova-2-lite.html
@@ -163,6 +163,14 @@ Cost is the easy part. The risk is the **character**, which is the actual
 product. The personality gate in `packages/agent/src/evaluations/` encodes what
 "sounding like Max Height" means, and it was tuned against Claude. A model swap
 has to clear that gate, not just the budget.
+
+**First character evidence (2026-12-06).** A golden-set smoke run on the `us.`
+Nova 2 Lite profile cost about 3.7x less than Haiku 4.5 for the same 55 cases
+and, with the shorter v3 prompt, never hit the 250-token cap. It was weaker in
+character: it copied the prompt's example wording, overused stutters, opened
+most replies the same way, and gave thin technical answers. See
+[[Source-Golden-Set-Smoke-Runs]]. That is input to the model review (T152),
+not a verdict.
 
 Two further unknowns before this could be taken seriously:
 

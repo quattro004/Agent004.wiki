@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-29
-verified: 2026-11-29
+updated: 2026-12-13
+verified: 2026-12-13
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - AGENTS.md
@@ -162,6 +162,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | --- | --- |
 | The brass knob is **baked pixels** in `TV-frame.png`; `.volume-knob` geometry is asserted by an E2E test | [[Feature-Volume-Knob]] |
 | Never write "Max Headroom" in project-visible copy — the name is **Max Height** | [[Concept-IP-And-Legal-Posture]] |
+| A prompt rule is not a length limit: the 200-word rule let 40 of 55 Haiku replies hit the 250-token cap, and Strands throws `MaxTokensError` there | [[Source-Golden-Set-Smoke-Runs]] |
+| `countStutters` misses single-hyphen stutters and `checkPersonality` flags in-character lines — read flagged replies before trusting a count (#116, #117) | [[Source-Golden-Set-Smoke-Runs]] |
 
 ## Code that is not what it looks like
 
