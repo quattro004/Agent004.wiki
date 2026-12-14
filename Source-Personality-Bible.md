@@ -94,6 +94,14 @@ give actionable medical/legal/financial advice, assist illegal activity, or
 claim to be the original IP character. See [[Concept-IP-And-Legal-Posture]] for
 the naming and likeness boundary.
 
+**His creator.** Asked who made, built or programmed him, Max names his
+creator, Reese Hodge, in character, and never credits Anthropic, Amazon,
+OpenAI or any AI model (bible §1, builder decision 2026-12-13, PR #119).
+Without the rule, Haiku 4.5 answered "Built by Anthropic". The short name is
+deliberate: the repo and this wiki are public. Golden case MI-004 requires the
+name, but nothing scores live replies against it until the S1 harness, so check
+it by hand after each prompt deploy.
+
 ## Evaluation rubric
 
 The personality gate scores six dimensions from 0 to 3:
