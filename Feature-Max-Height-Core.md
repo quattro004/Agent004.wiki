@@ -19,7 +19,7 @@ related: [Source-Spec-001, Source-Tasks-001, Contract-WebSocket-API, Contract-Me
 
 # Feature: Max Height Core
 
-Max Height is the core interactive TV experience: a visitor powers on a CRT-style set, receives a pre-generated in-character greeting, then interacts by text and, where available, voice. The source spec defines the MVP as text + voice + personality + 2D placeholder avatar; 3D avatar, full memory continuity, install/offline behavior, and some production deployment details remain V1 or unfinished work. See [[Source-Spec-001]] for the distilled requirements and [[Source-Tasks-001]] for task status.
+Max Height is the core interactive TV experience: a visitor powers on a CRT-style set, receives a pre-generated in-character greeting, then interacts by text and, where available, voice. The source spec defines the MVP as text + voice + personality + 2D placeholder avatar; 3D avatar, full memory continuity, install/offline behavior, and some production deployment details remain V1 or unfinished work. See `specs/001-max-height-ai-character/spec.md` for the distilled requirements and `specs/001-max-height-ai-character/tasks.md` for task status.
 
 ## What is built and verified in code
 

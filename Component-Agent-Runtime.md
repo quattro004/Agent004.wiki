@@ -166,7 +166,7 @@ Spec 003 plans to replace this regex extraction with AgentCore's built-in strate
 
 Spec 003's plan read this runtime against the first deployment. These are
 findings about current code. The fixes are planned, not built. See
-[[Source-Spec-003]].
+`specs/003-architecture-review/`.
 
 - **D1: the model ID's Free-plan status (resolved for the first deployment).**
   `index.ts:96` uses the `global.` Claude Haiku 4.5 profile. AWS documents no

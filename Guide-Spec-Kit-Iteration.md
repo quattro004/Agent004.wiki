@@ -95,7 +95,7 @@ Its contract is unusually strict, and worth trusting:
   than producing partial output.
 
 This makes it the right default for the exact situation this project keeps
-hitting: a task marked `[x]` that was never fully built. See [[Source-Tasks-001]]
+hitting: a task marked `[x]` that was never fully built. See `specs/001-max-height-ai-character/tasks.md`
 for the drift this repo already carries.
 
 ## Approaches, in order of preference
@@ -158,5 +158,5 @@ but your real artifacts are never at risk.
   `specify init --here --force`. Neither command ever touches `specs/`. Full
   detail on [[Decision-Spec-Kit-Upgrade]].
 
-See also: [[Decision-Spec-Kit-Upgrade]], [[Gotchas]], [[Source-Initial-Plan]],
+See also: [[Decision-Spec-Kit-Upgrade]], [[Gotchas]], `docs/initial-plan.md`,
 [[Index]].

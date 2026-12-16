@@ -80,7 +80,7 @@ vanishing without a diff.
 
 The new `/speckit.converge` command assesses drift between the codebase and its
 spec, plan and tasks, which is the capability this project actually wanted from
-`iterate`. See [[Source-Tasks-001]] for the drift this repo already carries, and
+`iterate`. See `specs/001-max-height-ai-character/tasks.md` for the drift this repo already carries, and
 [[Guide-Spec-Kit-Iteration]] for its append-only contract and when to reach for
 it.
 

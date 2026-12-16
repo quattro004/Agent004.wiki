@@ -102,7 +102,7 @@ at $0.25 per 1,000, but bill their extraction and consolidation model usage to
 your account. Built-in strategies also route inference cross-Region, which
 may push spec 003 toward overrides. See [[Source-AgentCore-Long-Term-Memory]].
 Memory sizing stays a first-class design constraint, now that spec 003 plans
-to ship Memory in the first deployment (see [[Source-Spec-003]]).
+to ship Memory in the first deployment (see `specs/003-architecture-review/`).
 
 ## Evaluations
 

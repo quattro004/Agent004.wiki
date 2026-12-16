@@ -71,4 +71,4 @@ graceful degradation.
 When a fallback needs telemetry, wire it through [[Concept-Observability]] so
 future failures are diagnosable.
 
-See also: [[Source-Constitution]], [[Concept-Testing-And-TDD]].
+See also: `.specify/memory/constitution.md`, [[Concept-Testing-And-TDD]].

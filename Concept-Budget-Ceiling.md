@@ -206,7 +206,7 @@ activation takes up to 24 more (AWS re:Post).
 Spec 003 plans an **in-path breaker** for all three. The runtime adds each
 turn's estimated cost to a monthly tally in a control table, and refuses a
 turn once the tally reaches a trip limit of $10 minus the projected fixed
-monthly cost. That is a plan, not code. See [[Source-Spec-003]].
+monthly cost. That is a plan, not code. See `specs/003-architecture-review/`.
 
 ## Planned: the ceiling moves to $20 (not yet in force)
 
@@ -295,5 +295,5 @@ One leak that used to sit here is now closed: the runtime cancels the
 invocation when a guest disconnects, so an abandoned turn no longer bills to
 completion. See [[Component-Agent-Runtime]].
 
-See also: [[Source-Constitution]], [[Concept-Observability]],
+See also: `.specify/memory/constitution.md`, [[Concept-Observability]],
 [[Source-AgentCore-Pricing]], [[Source-Amazon-Polly]].

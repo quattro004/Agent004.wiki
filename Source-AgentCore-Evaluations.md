@@ -111,7 +111,7 @@ The pricing table was **human-read on 2026-10-18** and matches
    question of cost and fit only, and item 2 already says they do not fit.
 2. **Built-in evaluators do not measure the character.** Helpfulness and
    Correctness reward a generic assistant, which is the opposite of the
-   personality bar ([[Source-Personality-Bible]]). The six-dimension rubric
+   personality bar (`docs/max-personality-bible.md`). The six-dimension rubric
    would need custom evaluators either way.
 3. **What it could replace in S1.** A trace-level custom evaluator per rubric
    dimension, on a 0–3 numerical scale, could replace the judge-script call.
@@ -141,4 +141,4 @@ The pricing table was **human-read on 2026-10-18** and matches
 - The Simulation and Online pages were not read.
 
 See also: [[Source-AgentCore-Platform-2026]], [[Concept-Observability]],
-[[Source-Spec-003]].
+`specs/003-architecture-review/`.

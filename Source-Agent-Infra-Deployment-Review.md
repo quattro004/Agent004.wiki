@@ -69,7 +69,7 @@ still need verification; do not copy Python setup into this TypeScript agent.
 
 ## Follow-up
 
-The follow-up extends [[Source-Spec-003]], not a second specification.
+The follow-up extends `specs/003-architecture-review/`, not a second specification.
 It puts foundation safety before reuse, verified identity and spend admission
 before access, real tracing before release, then streaming/Memory/frontend
 integration and bootstrap-safe publication.

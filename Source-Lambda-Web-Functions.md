@@ -24,7 +24,7 @@ AWS announced **Lambda Web Functions** in a blog post and a documentation set,
 read 2026-10-22. A Web Function runs an ordinary port-listening Node.js HTTP
 server on Lambda, with no event-handler adapter. **Nothing here is adopted.**
 The "What it could change" section is analysis, and the page's open questions
-decide whether it is worth a spike for [[Source-Spec-003]]. Rates were added
+decide whether it is worth a spike for `specs/003-architecture-review/`. Rates were added
 2026-10-22.
 
 ## What it is
@@ -121,7 +121,7 @@ dearer than V1 on CPU and 40% dearer on memory. The comparison is of rates, not 
 
 Spec 003's Q4 picks CloudFront → AgentCore Runtime V2 over SSE, with a **Lambda
 streaming proxy as the fallback if the first-deploy probe (V-02) fails**
-([[Source-Spec-003]]). Web Functions touch both halves of that.
+(`specs/003-architecture-review/`). Web Functions touch both halves of that.
 
 ### As the Q4 fallback: a clear improvement
 
@@ -177,4 +177,4 @@ endpoint. The break-even against AgentCore still needs measured traffic.
 4. Replacing the runtime trips two Spec Kit triggers (a changed cost model, a constitution amendment),
    so it needs `/speckit.clarify` against spec 003, not a pull request.
 
-See [[Source-Spec-003]] for the plan this is measured against.
+See `specs/003-architecture-review/` for the plan this is measured against.

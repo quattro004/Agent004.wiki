@@ -26,7 +26,7 @@ related: [Source-Spec-002, Component-Volume-Knob, Gotchas, Wiki-Conventions, Fea
 The volume knob is specified to become a bidirectional control, but that work is
 not built yet. Current-state truth now lives here under the hybrid rule in
 [[Wiki-Conventions]]; the Spec Kit source is frozen at permalink `d3cf582` and
-distilled on [[Source-Spec-002]].
+distilled on `specs/002-volume-knob-up-down/spec.md`.
 
 ## Current state
 

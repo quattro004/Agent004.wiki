@@ -115,7 +115,7 @@ means rehoming those, and they are exactly the controls P2 depends on.
 
 ### The audio angle
 
-This is the part that connects to [[Source-Audio-Plan]]. The current design is
+This is the part that connects to `docs/audio-plan.md`. The current design is
 pre-rendered greeting MP3s plus Polly for replies. Nova Sonic over a
 bidirectional socket is a different shape entirely: real-time speech-to-speech
 with native interruption, which is the feature our `interrupt` frame currently
@@ -156,4 +156,4 @@ footnotes. Nothing here has been decided, nothing has been deployed, and
 adopting it needs a spec first.
 
 See also: [[Contract-WebSocket-API]], [[Decision-AgentCore-Runtime-V2]],
-[[Source-Audio-Plan]], [[Concept-Budget-Ceiling]], [[Gotchas]], [[Index]].
+`docs/audio-plan.md`, [[Concept-Budget-Ceiling]], [[Gotchas]], [[Index]].

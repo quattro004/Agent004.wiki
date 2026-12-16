@@ -114,4 +114,4 @@ probes, but it changes more than it looks. Verified 2026-10-29 during spec
 
 Clear the variable when the probe is done, as with any temporary credential.
 
-See also: [[Source-Constitution]], [[Concept-Supply-Chain-Discipline]].
+See also: `.specify/memory/constitution.md`, [[Concept-Supply-Chain-Discipline]].

@@ -76,6 +76,6 @@ endpoints, or project-visible forbidden copy. The metadata and link rules in
 ## Status/verification
 
 Current as of 2026-09-26, verified against `docs/llm-wiki-plan.md`. See
-[[Source-LLM-Wiki-Plan]] for the distilled source, [[Source-LLM-Wiki-Pattern]]
+`docs/llm-wiki-plan.md@3de6dca` for the distilled source, [[Source-LLM-Wiki-Pattern]]
 for the originating idea and how this implementation diverges from it, and
 [[Guide-Wiki-Contributing]] for the operational workflow.

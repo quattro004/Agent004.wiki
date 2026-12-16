@@ -35,7 +35,7 @@ shows the charge.
 | Nova 2 Lite, v3 prompt | 0 | 39–65 (category avgs) | 139,078 / 4,512 | $0.0583 |
 
 **v3** is what PR #118 ships: a hard under-80-word rule (150 only for a
-requested story, rant or code), the four [[Source-Personality-Bible]] §7
+requested story, rant or code), the four `docs/max-personality-bible.md` §7
 examples as in-prompt demonstrations, an opener-variety line, and "one or two
 catchphrases per reply". Two intermediate variants (a length table; the table
 plus examples) cut truncations only to 17 and 14.
@@ -71,4 +71,4 @@ plus examples) cut truncations only to 17 and 14.
   a prompt that contains them must skip those cases.
 
 See also: [[Concept-Personality-Gate]], [[Source-Amazon-Nova-Lite]],
-[[Source-Spec-003]].
+`specs/003-architecture-review/`.

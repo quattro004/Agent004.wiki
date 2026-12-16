@@ -19,7 +19,7 @@ instantiation to differ.
 This page exists because the attribution previously lived only in
 `docs/llm-wiki-plan.md`. When that plan was retired the credit would have gone
 with it, leaving the wiki unable to explain where its own design came from. See
-[[Source-LLM-Wiki-Plan]].
+`docs/llm-wiki-plan.md@3de6dca`.
 
 ## The pattern in brief
 

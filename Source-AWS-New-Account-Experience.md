@@ -161,4 +161,4 @@ wiki's claim is withdrawn and the sentence stays only as history.
   Treat credits as onboarding help, not a budget input.
 
 See also: [[Decision-AWS-Account-Plan]], [[Concept-Budget-Ceiling]],
-[[Source-Spec-003]], [[Index]].
+`specs/003-architecture-review/`, [[Index]].

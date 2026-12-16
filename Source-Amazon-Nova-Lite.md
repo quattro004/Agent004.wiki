@@ -66,7 +66,7 @@ the evaluation for #50 moved to it. After S0 it is the **only** eligible
 candidate: both Claude in-Region paths returned "not available for this
 account". It still has to clear the personality gate,
 and adopting it needs a constitution amendment, because it is not Haiku-class.
-Its prices were not read here. See [[Source-Spec-003]].
+Its prices were not read here. See `specs/003-architecture-review/`.
 
 **This eligibility is temporary.** The Free plan expires in December 2026,
 and the builder ruled on 2026-10-30 that it rejects nothing

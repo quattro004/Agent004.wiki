@@ -295,4 +295,4 @@ updates make that bump routinely. For such a package, the review of a bump is a
 configuration that does not depend on the version — for the harness, explicit
 `builtinTools` and `builtinPlugins` lists.
 
-See also: [[Gotchas]], [[Source-Constitution]].
+See also: [[Gotchas]], `.specify/memory/constitution.md`.

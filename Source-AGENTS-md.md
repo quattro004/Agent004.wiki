@@ -62,7 +62,7 @@ started inside `packages/infra`, not in one started at the repo root. Other
 agents may behave differently.
 
 The format's precedence rule also sits beside, not above, this project's own:
-[[Source-Constitution]] is supreme, and a user may decline a methodology only
+`.specify/memory/constitution.md` is supreme, and a user may decline a methodology only
 explicitly and with a recorded reason. A chat instruction can direct the work.
 It does not amend the constitution.
 

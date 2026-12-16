@@ -84,7 +84,7 @@ Spec 003 was clarified on 2026-10-30 (`spec.md` session 2026-10-30, commit
 The plan artifacts (`research.md` Q0 and Q2, the S0 probe contract and its
 runner) still describe the in-Region-only plan, and need updating to match.
 The monthly ceiling is unchanged, at P2's $10, and the builder will decide on
-it later. See [[Source-Spec-003]].
+it later. See `specs/003-architecture-review/`.
 
 ## Considered: a new-experience account offers an enforced cap, at a price
 
@@ -94,7 +94,7 @@ builder declined to pursue the new experience. It means a new account pinned to
 existing account cannot convert, and AWS's docs describe no path (checked
 2026-11-02). The monthly ceiling goes to **$20** instead, pending constitution
 amendment A5 (spec 003, T153); see [[Concept-Budget-Ceiling]] and
-[[Source-Spec-003]]. The analysis behind the decision follows.
+`specs/003-architecture-review/`. The analysis behind the decision follows.
 
 On 2026-11-02 the builder found AWS's new account experience, which adds
 **spend limits that pause a project at the cap, starting at $20/month**. The

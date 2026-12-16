@@ -105,4 +105,4 @@ bounds with no clamping (checked from `manifest.json` on 2026-11-07).
 Experiment clips stay isolated outside `public` and never recalibrate this
 manifest; the generator validates all measured durations before overwriting
 audio. In-app listening and the greeting-005 and non-`b` checks remain open.
-See [[Decision-Polly-Voice]] and [[Source-Audio-Plan]].
+See [[Decision-Polly-Voice]] and `docs/audio-plan.md`.

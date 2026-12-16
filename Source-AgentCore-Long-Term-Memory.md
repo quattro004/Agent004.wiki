@@ -25,7 +25,7 @@ AWS's Machine Learning blog post *Building smarter AI agents: AgentCore
 long-term memory deep dive* (October 2025), read on 2026-10-30. It explains
 how AgentCore Memory turns short-term events into long-term records. It was
 ingested because spec 003 ships AgentCore Memory, with built-in strategies, in
-the first deployment ([[Source-Spec-003]], Q8). This page records what the post
+the first deployment (`specs/003-architecture-review/`, Q8). This page records what the post
 says and what the AWS documentation confirms. The documentation matters more.
 
 **Status: research.** Nothing is adopted or changed here. Its most important

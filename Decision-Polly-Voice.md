@@ -217,7 +217,7 @@ they never update production durations.
 Use `docs/audio-plan.md` § T158 for commands, the conservative spend estimate
 and listening checklist. Listen through the existing pitch/EQ audio chain,
 then check the near-ceiling greeting-005 and a non-`b` greeting before accepting
-delivery. See [[Source-Audio-Plan]] and [[Contract-Greeting-Manifest]].
+delivery. See `docs/audio-plan.md` and [[Contract-Greeting-Manifest]].
 T158 stays open until that work and final regeneration finish.
 
 Measured greeting-015 durations are **16992 ms alias, 16560 ms schwa, 16344 ms
@@ -258,7 +258,7 @@ inference from durations, not checked by speech marks or listening. A final
 stays. Whether a nested `prosody` rate is relative to the 115% outer rate or
 absolute is also unverified. Still open: in-app listening through the playback
 chain and the greeting-005 and non-`b` checks. See [[Source-Amazon-Polly]] for
-voice-dependent rate controls and [[Source-Audio-Plan]] for the commands.
+voice-dependent rate controls and `docs/audio-plan.md` for the commands.
 
 ## Status/verification
 

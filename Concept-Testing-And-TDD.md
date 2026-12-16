@@ -84,4 +84,4 @@ change executable examples or documented commands. Production code changes do.
 When a targeted test is available, run it during the RED and GREEN steps, then
 run the full validation gate before completion.
 
-See also: [[Guide-Validation-Gate]], [[Source-Constitution]].
+See also: [[Guide-Validation-Gate]], `.specify/memory/constitution.md`.

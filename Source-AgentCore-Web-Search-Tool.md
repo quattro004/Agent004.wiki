@@ -108,7 +108,7 @@ read 2026-10-11, says the API is discontinued on **January 1, 2027** and is
 
 Spec 003 left the replacement out of scope. The builder adopted
 `InvokeWebSearch` on 2026-11-16 (spec 003 C46); see
-[[Decision-Web-Search-Provider]] and [[Source-Spec-003]].
+[[Decision-Web-Search-Provider]] and `specs/003-architecture-review/`.
 
 ## Alternatives considered (read 2026-11-16)
 

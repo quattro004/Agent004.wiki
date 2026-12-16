@@ -73,4 +73,4 @@ Those are client capabilities, not inference.
 If a proposed package blurs that line, evaluate it under
 [[Concept-Supply-Chain-Discipline]] and the constitution before adding it.
 
-See also: [[Source-Constitution]], [[Concept-Observability]].
+See also: `.specify/memory/constitution.md`, [[Concept-Observability]].

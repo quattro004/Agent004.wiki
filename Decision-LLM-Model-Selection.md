@@ -107,7 +107,7 @@ builder requires the adopted model to support them. Nova Lite v1 was the only
 in-Region candidate. Its provisional adoption (T096) was superseded on
 2026-11-02 by T144's choice of Haiku 4.5; Nova Lite v1 is compared at the
 post-upgrade model review (T152). See
-[[Source-Spec-003]] and [[Source-Amazon-Nova-Lite]].
+`specs/003-architecture-review/` and [[Source-Amazon-Nova-Lite]].
 
 **The Free-plan premise no longer holds (builder, 2026-10-30).** The Free plan
 expires in December 2026, and nothing is to be rejected because of it. See

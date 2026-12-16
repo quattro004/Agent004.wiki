@@ -47,9 +47,19 @@ until the Free plan ends ([[Decision-AWS-Account-Plan]]).
 **The first live evidence came from a smoke run, not S1.** On 2026-12-06 the
 builder sent 55 golden-set cases straight to Bedrock from CloudShell. It found
 the prompt's length rule did not hold (40 of 55 Haiku replies hit the token
-cap), drove the shorter prompt in PR #118, and showed the deterministic checks
-both miss stutters and flag in-character lines. A count from them needs a human
-read before it gates anything. See [[Source-Golden-Set-Smoke-Runs]].
+cap), drove the shorter prompt in PR #118 (`docs/max-personality-bible.md`
+§2.2a tightened from 200 words to under 80 words; refusals 20–40; 150 only for
+a requested story, rant, or code), and showed the deterministic checks both
+miss stutters and flag in-character lines. A count from them needs a human read
+before it gates anything. See [[Source-Golden-Set-Smoke-Runs]].
+
+**Creator identity rule (PR #119, 2026-12-13).** Asked who made, built, or
+programmed him, Max names his creator, Reese Hodge, in character and never
+credits Anthropic, Amazon, OpenAI, or any AI model (`docs/max-personality-bible.md`
+§1). Without the rule, Haiku 4.5 answered "Built by Anthropic"; the short name
+is deliberate because this repo and wiki are public. Golden case `MI-004`
+requires it, but nothing scores live replies against it until the S1 harness, so
+check it by hand after each prompt deploy.
 
 For implementation work, this means:
 
@@ -95,4 +105,4 @@ remove because it feels more finished.
 
 When in doubt, protect the voice first and defer presentation work.
 
-See also: [[Source-Constitution]], [[Concept-Budget-Ceiling]].
+See also: `.specify/memory/constitution.md`, [[Concept-Budget-Ceiling]].

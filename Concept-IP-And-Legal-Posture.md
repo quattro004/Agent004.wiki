@@ -79,4 +79,4 @@ If a proposed feature needs public registration, abuse handling, monetization,
 or growth analytics, it belongs in a new spec and constitution review before
 code is written.
 
-See also: [[Source-Constitution]], [[Concept-Graceful-Degradation]].
+See also: `.specify/memory/constitution.md`, [[Concept-Graceful-Degradation]].

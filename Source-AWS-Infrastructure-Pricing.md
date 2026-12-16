@@ -129,4 +129,4 @@ SNS, SSM/KMS and any additional deployment costs were not priced in this pass.
 Human confirmation remains pending under the current spec.
 
 See also: [[Concept-Budget-Ceiling]], [[Concept-Observability]],
-[[Source-Spec-003]], [[Index]].
+`specs/003-architecture-review/`, [[Index]].

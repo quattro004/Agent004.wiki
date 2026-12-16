@@ -196,7 +196,7 @@ no `.` to `/index.html`. Two constraints shaped it:
   (`aws-cloudfront/lib/function.d.ts:88`, `aws-cdk-lib` 2.272.0), so the plan
   sets `FunctionRuntime.JS_2_0` explicitly.
 
-This is a plan; the stack still has `errorResponses`. See [[Source-Spec-003]].
+This is a plan; the stack still has `errorResponses`. See `specs/003-architecture-review/`.
 
 ## Gotchas
 

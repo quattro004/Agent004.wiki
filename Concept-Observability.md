@@ -135,7 +135,7 @@ model-invocation logging. See [[Component-Infra-Stacks]].
 
 ### What spec 003's plan decided
 
-These are plan decisions, not deployed configuration (see [[Source-Spec-003]]):
+These are plan decisions, not deployed configuration (see `specs/003-architecture-review/`):
 
 - **14-day retention on every log group**, set explicitly in CDK, at level
   `INFO`, and friends' message text is never logged.
@@ -187,4 +187,4 @@ without rereading every transcript.
 If instrumentation would expose sensitive data, fix the data shape rather than
 dropping the telemetry.
 
-See also: [[Source-Constitution]], [[Concept-Graceful-Degradation]].
+See also: `.specify/memory/constitution.md`, [[Concept-Graceful-Degradation]].

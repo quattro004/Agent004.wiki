@@ -86,19 +86,7 @@ Every page on this wiki. Read this first; drill in from here.
 Each page summarizes one immutable source so an agent can absorb it without
 reading the original, while keeping a citable link back.
 
-- [[Source-Constitution]]
-- [[Source-Spec-001]]
-- [[Source-Tasks-001]]
-- [[Source-Quickstart]]
-- [[Source-Spec-002]]
-- [[Source-Spec-003]]
 - [[Source-Agent-Infra-Deployment-Review]] — branch review, approved safety profile and committed foundation fixes; not deployed
-- [[Source-Initial-Plan]]
-- [[Source-Personality-Bible]]
-- [[Source-Infra-Plan]]
-- [[Source-Audio-Plan]] — greeting audio provenance; `rapid` stutter pacing chosen and regenerated
-- [[Source-Image-Prompts]]
-- [[Source-LLM-Wiki-Plan]]
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
 - [[Source-AGENTS-md]] — the open `AGENTS.md` format: build commands belong in it; Copilot CLI reads it only at the git root and cwd
 - [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**

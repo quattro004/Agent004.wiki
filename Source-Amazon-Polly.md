@@ -86,7 +86,7 @@ receive Always Free offers and credits, not 12-month trials. If that holds,
 Neural's 12-month tier never applies here. It has **not** been verified
 against AWS on this wiki, so the conflict (spec 003's D5) stands. Spec 003's
 cost model resolves it conservatively and counts no Polly free tier. See
-[[Source-Spec-003]].
+`specs/003-architecture-review/`.
 
 ## Speech marks
 
@@ -152,7 +152,7 @@ normal speech with onset-only `x-fast`. Raising the onset `rate` to 180% or
 `<break>` gaps saved about 2.5 s, so `rapid` (no gaps) shipped. Whether a
 nested `prosody` rate is relative to the outer rate is unverified. No final
 duration or naturalness follows from the tags alone; generate,
-measure and listen. See [[Decision-Polly-Voice]] and [[Source-Audio-Plan]].
+measure and listen. See [[Decision-Polly-Voice]] and `docs/audio-plan.md`.
 
 ### IAM restriction correction — checked 2026-11-07
 
