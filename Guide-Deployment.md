@@ -18,7 +18,7 @@ related: [Guide-Local-Setup, Guide-Validation-Gate, Decision-AgentCore-Runtime-V
 Do not run the historical commands below against the architecture-review
 branch as a current runbook. Its constitution now permits CDK-only deployment,
 but composition/enforcement remain unfinished.
-[[Source-Agent-Infra-Deployment-Review]] records the approved safety profile and remaining work:
+[[Component-Agent-Runtime]] records the approved safety profile and remaining work:
 bootstrap must not require frontend assets, and actual JWT, spend protection,
 tracing and privacy behavior must be proved before invitation. Reconcile
 spec 003's quickstart and deploy only with approval; no deployment was

@@ -169,7 +169,7 @@ Nova 2 Lite profile cost about 3.7x less than Haiku 4.5 for the same 55 cases
 and, with the shorter v3 prompt, never hit the 250-token cap. It was weaker in
 character: it copied the prompt's example wording, overused stutters, opened
 most replies the same way, and gave thin technical answers. See
-[[Source-Golden-Set-Smoke-Runs]]. That is input to the model review (T152),
+[[Concept-Personality-Gate]]. That is input to the model review (T152),
 not a verdict.
 
 Two further unknowns before this could be taken seriously:

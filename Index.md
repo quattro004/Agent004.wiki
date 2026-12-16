@@ -86,7 +86,6 @@ Every page on this wiki. Read this first; drill in from here.
 Each page summarizes one immutable source so an agent can absorb it without
 reading the original, while keeping a citable link back.
 
-- [[Source-Agent-Infra-Deployment-Review]] — branch review, approved safety profile and committed foundation fixes; not deployed
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
 - [[Source-AGENTS-md]] — the open `AGENTS.md` format: build commands belong in it; Copilot CLI reads it only at the git root and cwd
 - [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
@@ -107,7 +106,6 @@ reading the original, while keeping a citable link back.
 - [[Source-Strands-Bidi-Agents]] — Strands' speech-to-speech `BidiAgent`, GA 2026-10-05: automates the 8-minute reconnect, echo cancellation and voice telemetry, but is **Python only**. The TypeScript SDK has none of it; **not adopted**
 - [[Source-Strands-Decider]] — a 2B **decision model** that scores options instead of generating text, from Strands Labs (October 2026). It reopens P5's live-judge question and is pitched for guardrails. The latency headline is GPU-only: about **1.6 s** on CPU. Python client only; **not adopted**
 - [[Source-Amazon-Nova-Lite]] — Amazon's own cheap text model; 3.3x cheaper than Haiku with built-in web grounding; Nova 2 Lite smoke-tested 2026-12-06, not yet reviewed (T152)
-- [[Source-Golden-Set-Smoke-Runs]] — first live golden-set runs (2026-12-06): reply length, Haiku vs Nova 2 Lite cost, noisy checks
 - [[Source-Bedrock-Model-Lifecycle]] — Active/Legacy/EOL, why "EOL no sooner than" is a floor, and how a Legacy model **gets more expensive**
 - [[Source-Lambda-Web-Functions]] — Lambda's new port-listening HTTP form factor (Node.js 24, Arm64, SSE, CloudFront OAC, **no session affinity**). A better Q4 fallback than a hand-built streaming proxy; as an AgentCore replacement it is simpler to deploy and priced like committed V2 (about 22% under on-demand), but memory bills for the whole life of a fixed 2 GB environment. **Not adopted**
 - [[Source-AWS-Emulator]] — AWS's free local emulator of the AWS APIs, GA 2026-11-11. Its `v1.0.322` scores are a historical snapshot; separate FIS, SSM Automation/Parameter Store, and sample AgentCore-runtime tests make a local resilience spike plausible, but the complete workflow is unverified. **Not adopted**

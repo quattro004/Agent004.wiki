@@ -31,17 +31,13 @@ related: [Component-WebSocket-Transport, Component-Infra-Stacks, Concept-Persona
 
 # Component Agent Runtime
 
-## Branch review qualification (2026-11-15)
+## Spend safety, concurrency, and usage invariants
 
-[[Source-Agent-Infra-Deployment-Review]] records code checked at `98fadf7`,
-not merged/deployed behavior. It supersedes this page's warm-up claim for that
-revision: serving requests do not reuse the separately warmed client.
-The T159-T162 branch batch (`ee4e458`) reads `invocationContext.usage`, not lifetime
-metrics, and makes control reads/session writes strongly consistent/conditional.
-The 2026-11-25 T189-T192 remediation now wires admission/reservation
-refusals, retryable deadlines and persistent web-search claims. Live AWS
-deployment and billable probes remain unauthorized; the historical
-walkthrough below is not proof of deployment readiness.
+From the 2026-11-15 architecture review and T159–T192 fixes:
+- Provider `maxTokens` bounds one model call, not a tool loop; SDK invocation limits (`limits.turns`, `outputTokens`, `totalTokens`) check between turns and can overshoot, so neither is a strict pre-spend reservation.
+- Reused `Agent` instances report lifetime `accumulatedUsage`; per-request usage must be read from `AgentResult.invocationContext.usage` (never summed across lifetime readings).
+- `ControlTable` reads are strongly consistent and session writes are conditional (create-if-absent or expected snapshot) so concurrent updates cannot silently overwrite each other.
+- Serving requests do not share the separate startup warm-up client; admission/reservation refusals, retryable turn deadlines, and persistent web-search claims are wired in T189–T192.
 
 The agent runtime is a Node HTTP server around the Strands SDK. It creates a Max Height agent with a Bedrock model and three tools, exposes `/ping` and `/invocations`, tracks short-lived sessions in memory, and includes separate modules for memory extraction/storage, personality checking, stutter injection, re-engagement, observability spans, and golden personality evaluation data. It connects conceptually to [[Component-WebSocket-Transport]] and deployment resources in [[Component-Infra-Stacks]].
 

@@ -74,18 +74,18 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 
 | Trap | Full story on |
 | --- | --- |
-| A provider's `maxTokens` limits each call, and SDK invocation limits check between calls; neither is strict pre-spend admission | [[Source-Agent-Infra-Deployment-Review]] |
+| A provider's `maxTokens` limits each call, and SDK invocation limits check between calls; neither is strict pre-spend admission | [[Component-Agent-Runtime]] |
 | A model-input byte limit is **not** proven unless it includes system prompt, tool specifications and messages; trimming messages alone can leave the static prompt/tools over the ceiling | [[Component-Agent-Runtime]] |
 | Cognito control-table authorization reads need DynamoDB `ConsistentRead: true`, and operational read/write failures must log locally then return the constant `DENIED` to the callback | [[Component-Infra-Stacks]], [[Component-Agent-Runtime]] |
-| Reused Agents expose lifetime usage; adding successive `accumulatedUsage` readings double-counts earlier invocations | [[Source-Agent-Infra-Deployment-Review]] |
-| Strong control reads do not prevent unconditional session writes from losing concurrent updates | [[Source-Agent-Infra-Deployment-Review]] |
+| Reused Agents expose lifetime usage; adding successive `accumulatedUsage` readings double-counts earlier invocations | [[Component-Agent-Runtime]] |
+| Strong control reads do not prevent unconditional session writes from losing concurrent updates | [[Component-Agent-Runtime]] |
 | A fixed-window rate write is spend-adjacent work: consume it only after admission and every pre-admission/session refusal succeeds; otherwise a breaker, busy, cap or allowlist refusal has consumed an allowance it never earned | [[Component-Agent-Runtime]], `specs/003-architecture-review/` |
 | A 60-second deadline is `turn_deadline`, not `session_cap_exceeded`: it is retryable and must leave the counted session active | [[Component-Agent-Runtime]], [[Contract-Message-Protocol]] |
 | Settlement starts at the admitted reservation, not zero or a retrieval-only cost; missing usage and cancellation retain the full reservation | [[Component-Agent-Runtime]], `specs/003-architecture-review/` |
 | Web-search claims must be persisted against `SESSION#<sub>` before outbound execution; an in-memory turn count alone loses cancelled/failed claims and a final write must not add that count twice | [[Component-Agent-Runtime]], [[Source-AgentCore-Web-Search-Tool]] |
-| JSON "spans" are logs, not exported OpenTelemetry traces; a name-keyed span map also mixes concurrent requests | [[Source-Agent-Infra-Deployment-Review]] |
-| A separate warm-up client does not retain the serving model's credentials and connection pool | [[Source-Agent-Infra-Deployment-Review]] |
-| An unconditional frontend asset source can block even Budget synth before production build outputs exist | [[Source-Agent-Infra-Deployment-Review]] |
+| JSON "spans" are logs, not exported OpenTelemetry traces; a name-keyed span map also mixes concurrent requests | [[Component-Agent-Runtime]] |
+| A separate warm-up client does not retain the serving model's credentials and connection pool | [[Component-Agent-Runtime]] |
+| An unconditional frontend asset source can block even Budget synth before production build outputs exist | [[Component-Agent-Runtime]] |
 | A `[x]` in `tasks.md` is a claim, not proof (deviations C4 **and C6** — it happened twice) | `specs/001-max-height-ai-character/tasks.md` |
 | ~~AgentCore Runtime V2 cannot be set by CDK or CloudFormation~~ — **no longer true (C7)**; CloudFormation gained `PlatformVersion` and the constructs graduated to stable `aws-cdk-lib/aws-bedrockagentcore` | [[Decision-AgentCore-Runtime-V2]] |
 | `platformVersion` is absent from the CDK L1 in 2.270.0 **and** 2.271.0, so it needs an untyped `addPropertyOverride` — a typo there **silently deploys V1 and looks like success** | [[Decision-AgentCore-Runtime-V2]] |
@@ -162,8 +162,8 @@ page **and add a line here, in the same change.** See [[Wiki-Conventions]].
 | --- | --- |
 | The brass knob is **baked pixels** in `TV-frame.png`; `.volume-knob` geometry is asserted by an E2E test | [[Feature-Volume-Knob]] |
 | Never write "Max Headroom" in project-visible copy — the name is **Max Height** | [[Concept-IP-And-Legal-Posture]] |
-| A prompt rule is not a length limit: the 200-word rule let 40 of 55 Haiku replies hit the 250-token cap, and Strands throws `MaxTokensError` there | [[Source-Golden-Set-Smoke-Runs]] |
-| `countStutters` misses single-hyphen stutters and `checkPersonality` flags in-character lines — read flagged replies before trusting a count (#116, #117) | [[Source-Golden-Set-Smoke-Runs]] |
+| A prompt rule is not a length limit: the 200-word rule let 40 of 55 Haiku replies hit the 250-token cap, and Strands throws `MaxTokensError` there | [[Concept-Personality-Gate]] |
+| `countStutters` misses single-hyphen stutters and `checkPersonality` flags in-character lines — read flagged replies before trusting a count (#116, #117) | [[Concept-Personality-Gate]] |
 
 ## Code that is not what it looks like
 

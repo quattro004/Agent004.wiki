@@ -17,7 +17,7 @@ related: [Contract-Message-Protocol, Contract-Polly-TTS, Feature-Max-Height-Core
 
 **Branch qualification (2026-11-15):** the removed Lambda handler's source is
 pinned to the earlier plan revision. This remains a historical contract;
-[[Source-Agent-Infra-Deployment-Review]] points to spec 003's replacement
+[[Component-Agent-Runtime]] points to spec 003's replacement
 and its deployment gates.
 
 This page mirrors `specs/001-max-height-ai-character/contracts/websocket-api.md`. It defines the transport frames between the browser and backend; the application turn semantics live in [[Contract-Message-Protocol]].

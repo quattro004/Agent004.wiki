@@ -45,13 +45,17 @@ it is not adopted. Its built-in evaluators run cross-Region, which matters only
 until the Free plan ends ([[Decision-AWS-Account-Plan]]).
 
 **The first live evidence came from a smoke run, not S1.** On 2026-12-06 the
-builder sent 55 golden-set cases straight to Bedrock from CloudShell. It found
-the prompt's length rule did not hold (40 of 55 Haiku replies hit the token
-cap), drove the shorter prompt in PR #118 (`docs/max-personality-bible.md`
-§2.2a tightened from 200 words to under 80 words; refusals 20–40; 150 only for
-a requested story, rant, or code), and showed the deterministic checks both
-miss stutters and flag in-character lines. A count from them needs a human read
-before it gates anything. See [[Source-Golden-Set-Smoke-Runs]].
+builder sent 55 golden-set cases straight to Bedrock from CloudShell (single-turn,
+no tools/memory, `maxTokens` 250). It found the prompt's 200-word rule did not
+bound length (40 of 55 Haiku replies hit the 250-token cap, where Strands throws
+`MaxTokensError`), drove the v3 prompt in PR #118 (`docs/max-personality-bible.md`
+§2.2a tightened to under 80 words; refusals 20–40; 150 for a requested story,
+rant, or code; plus the four §7 examples — cutting truncations to 0), and showed
+the deterministic checks are noisy: `countStutters` misses single-hyphen and
+cut-off stutters (#116), and `checkPersonality` flags in-character lines (#117).
+Because the four §7 examples are also golden-set prompts, runs against prompts
+containing them must skip those cases. Read flagged replies before trusting a
+count.
 
 **Creator identity rule (PR #119, 2026-12-13).** Asked who made, built, or
 programmed him, Max names his creator, Reese Hodge, in character and never

@@ -21,7 +21,7 @@ related: [Source-AWS-New-Account-Experience, Source-Constitution, Concept-Cloud-
 # Budget Ceiling
 
 Budget ceiling is constitution principle P2. The budget is a hard project rule.
-For `003-architecture-review`, use [[Source-Agent-Infra-Deployment-Review]]: A5 applies there.
+For `003-architecture-review`, use [[Component-Agent-Runtime]]: A5 applies there.
 The $5 headroom/$11-$15 profile is approved, but P2's amendment and concurrent-spend enforcement remain unfinished.
 
 The constitution sets the concrete limit at **$10/month** and requires automated

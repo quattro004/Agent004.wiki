@@ -26,7 +26,7 @@ related: [Component-Agent-Runtime, Component-WebSocket-Transport, Concept-Budget
 
 ## Branch review qualification (2026-11-15)
 
-[[Source-Agent-Infra-Deployment-Review]] checks `98fadf7` on the unmerged
+[[Component-Agent-Runtime]] checks `98fadf7` on the unmerged
 architecture-review branch. The standalone JWT Runtime V2 construct and Data
 stack now exist there, but app composition still uses guest Cognito and the
 old budget path and does not instantiate the new runtime. Planned asset

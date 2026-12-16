@@ -117,12 +117,14 @@ still separates the candidates: Haiku 4.5 costs about 17x Nova Lite v1 for
 input and 21x for output. Revising Q2's candidate set is a spec 003
 clarification.
 
-**Measured, 2026-12-06.** A golden-set smoke run (55 cases) priced Nova 2 Lite
-through its `us.` profile at about $0.06 against Haiku 4.5's $0.22, but Haiku
-held the character better. Switching is still a T152 decision, and a
-non-Haiku-class model needs constitution amendment A2 (T097), IAM for the
-profile's destination Regions, new `PRICE_MODEL_*` values and a CDK deployment,
-not a console edit. See [[Source-Golden-Set-Smoke-Runs]].
+**Measured, 2026-12-06 (PR #118).** A 55-case CloudShell smoke run priced Nova 2
+Lite (`us.` profile) at ~$0.058 vs Haiku 4.5's ~$0.215 on the v3 prompt (~3.7x
+cheaper), with ~2/3 of cost coming from resending the system prompt (making
+prompt caching, spike S2, the larger lever). Nova 2 Lite held the character
+worse (copied examples, overused stutters, thin technical answers). Switching
+remains a T152 decision, and a non-Haiku-class model needs constitution
+amendment A2 (T097), IAM for the profile's destination Regions, new
+`PRICE_MODEL_*` values and a CDK deployment, not a console edit.
 
 **Haiku 4.5 is not end-of-life.** Its model card, read 2026-10-29, shows
 lifecycle **Active** with no EOL date. Its "EOL no sooner than" floor,

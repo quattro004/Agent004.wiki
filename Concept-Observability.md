@@ -20,7 +20,7 @@ related: [Source-Constitution, Concept-Budget-Ceiling, Concept-Personality-Gate,
 
 ## Branch review qualification (2026-11-15)
 
-[[Source-Agent-Infra-Deployment-Review]] checks the architecture-review
+[[Component-Agent-Runtime]] checks the architecture-review
 branch's application tracing: its timing records are JSON logs, not exported
 OpenTelemetry spans, and overlapping requests collide by span name. Provider,
 request context, exporter and live AgentCore visibility are release gates
