@@ -1,11 +1,11 @@
 <!--meta
 type: decision
 status: current
-updated: 2026-11-01
-verified: 2026-09-26
+updated: 2026-12-16
+verified: 2026-12-16
 sources:
   - docs/llm-wiki-plan.md@3de6dca
-related: [Wiki-Conventions, Guide-Wiki-Contributing, Gotchas, Source-LLM-Wiki-Plan, Source-LLM-Wiki-Pattern]
+related: [Wiki-Conventions, Guide-Wiki-Contributing, Gotchas, Source-LLM-Wiki-Pattern]
 -->
 
 # Decision: Wiki as Knowledge Base
@@ -73,9 +73,24 @@ endpoints, or project-visible forbidden copy. The metadata and link rules in
 | Use GitHub Pages immediately | Unneeded at the current size; the wiki is far below the 5,000-file soft limit. |
 | Store knowledge only in agent memory/chat | Does not compound across contributors or sessions. |
 
+## 2026-12-16 cleanup (#121)
+
+The wiki had grown to 86 pages (~9,750 lines) by summarizing in-repo files,
+keeping `Source-*` pages for unadopted services, and accumulating multi-sentence
+`Log` and `Gotchas` entries. Issue #121 pulled it back to current-state truth:
+
+- **Earned-by-doing rule:** record what we learned by building and operating Max
+  Height, not summaries of repo files or general documentation.
+- **External-only `Source-*` pages:** keep `Source-*` only for active external
+  references with a URL (`source-external` lint rule); fold unadopted research
+  into the owning `Decision-*` or `Concept-*` page.
+- **Concise indexes:** new `Log` rows stay ≤ 300 characters (`log-row-length`
+  lint rule, frozen pre-2026-12-16) and `Gotchas` lists live traps one line each.
+- **Deletion is normal:** prune stale pages and update `Index` rather than
+  appending forever.
+
 ## Status/verification
 
-Current as of 2026-09-26, verified against `docs/llm-wiki-plan.md`. See
-`docs/llm-wiki-plan.md@3de6dca` for the distilled source, [[Source-LLM-Wiki-Pattern]]
-for the originating idea and how this implementation diverges from it, and
+Current as of 2026-12-16. See `docs/llm-wiki-plan.md@3de6dca` for the original
+plan, [[Source-LLM-Wiki-Pattern]] for the originating idea and adaptations, and
 [[Guide-Wiki-Contributing]] for the operational workflow.
