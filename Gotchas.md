@@ -37,6 +37,8 @@ is fixed or no longer applies. See [[Wiki-Conventions]].
 | ESLint ignores `scripts/` and `*.mjs`; put scripts with logic in `packages/repo-tools` | [[Guide-Validation-Gate]] |
 | `no-deprecated` only checks files covered by each package's `tsconfig.eslint.json` | [[Guide-Validation-Gate]] |
 | `main` requires `CI` and `Audit` by exact job name; renaming either blocks merges | [[Guide-Validation-Gate]] |
+| Vitest hid test console output in a piped shell (audit with `--silent=false`); `vi.waitFor` is not act-aware — use RTL `waitFor` | [[Guide-Validation-Gate]] |
+| Agent tests that skip mocking an AWS client call real AWS with live credentials; `tests/setup.ts` now fails them | [[Guide-Validation-Gate]] |
 | pnpm 11 reads overrides **only** from `pnpm-workspace.yaml` and will not re-resolve already-satisfied transitives (`pnpm update <pkg> -r` no-ops) | [[Concept-Supply-Chain-Discipline]] |
 | Advisory overrides are one-time nudges (remove once patched); convergence overrides (`"pkg@": x.y.z`) cannot span two major lines | [[Concept-Supply-Chain-Discipline]] |
 | A lockfile can retain an unreachable optional peer; prune it and verify with `pnpm install --frozen-lockfile` in a clean worktree | [[Concept-Supply-Chain-Discipline]] |

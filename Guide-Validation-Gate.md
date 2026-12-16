@@ -1,8 +1,8 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-16
-verified: 2026-11-16
+updated: 2026-12-16
+verified: 2026-12-16
 sources:
   - README.md
   - AGENTS.md
@@ -166,6 +166,41 @@ The rule that follows: **a root `package.json` script may chain commands, but th
 moment it encodes a decision, it belongs in a package — and before moving it,
 ask whether the decision needs to exist at all.** `wiki:lint` passes that test;
 `wiki:push` never did.
+
+## Trap: a green gate can still be noisy, and the noise hid real failures
+
+On 2026-12-16 a passing-looking `validate` printed hundreds of lines. They
+turned out to cover two real failures and a test-isolation hole:
+
+- **Two infra tests were failing** with the Windows `EPERM` rename, because
+  `certificate-stack.test.ts` lacked `aws:cdk:disable-asset-staging` (see
+  `AGENTS.md` § Windows CDK test serialization).
+- **Seven agent `index.*` tests built a real `BedrockAgentCoreClient`** because
+  they did not mock the memory client. With no credentials they only logged
+  `CredentialsProviderError`, because memory writes are best-effort and
+  swallowed. With live credentials they would have called AgentCore Memory.
+- **118 React `not wrapped in act(...)` warnings fired on every run.** The
+  cause was `vi.waitFor`, which polls outside `act`; RTL's `waitFor` wraps
+  each poll in it.
+
+Agents missed the noise because Vitest printed no test console output in a
+piped shell. Only `--silent=false` revealed it.
+
+The fix made silence enforceable rather than hoped for:
+
+- The frontend `tests/setup.ts` fails any test that logs an act warning.
+- The agent `tests/setup.ts` fails any test that reaches a real AWS SDK
+  `send`, even when production code catches the error.
+- Every intentional log is spied and asserted.
+- The CloudFormation-Validate `F0001` warning (an empty test-only certificate
+  stack) is acknowledged with `Validations.of(stack).acknowledge`.
+
+The rules live in `AGENTS.md` § Test output is a signal.
+
+Jest apps in `packages/infra` do not read `cdk.json`. On 2026-12-16 all seven
+stacks synthesized identically with and without its four context flags, so
+this is not a gap today. Recheck it if `cdk.json` gains a flag that changes
+templates.
 
 ## What this gate does not mean
 
