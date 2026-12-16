@@ -1,10 +1,11 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-01
-verified: 2026-09-27
+updated: 2026-12-16
+verified: 2026-12-16
 sources:
   - docs/llm-wiki-plan.md@3de6dca
+  - https://github.com/quattro004/Agent004/issues/121
 related: [Wiki-Conventions, Gotchas, Home, Guide-Validation-Gate]
 -->
 
@@ -68,15 +69,22 @@ Full detail in [[Wiki-Conventions]]. The short version:
 - Name the file with an allowed prefix: `Concept-`, `Component-`, `Contract-`,
   `Decision-`, `Feature-`, `Guide-`, `Source-`. Names are globally unique; the
   namespace is flat, folders do not nest.
-- Add the page to [[Index]] and append a line to [[Log]].
+- `Source-*` pages are for **external** sources still referenced by a Decision
+  (must cite at least one external URL). Link in-repo files directly from the
+  owning page instead of summarizing them.
+- Put each fact on the **one** page that owns it and link from elsewhere.
+- Update [[Index]] and append a one-sentence line to [[Log]] stating *why*
+  (max 300 characters).
 - Cite your sources in `sources:`; set `verified:` to the date you actually
   checked the claims against the code.
 - Keep the page under 300 lines.
 - This wiki is **public**: never write "Max Headroom" in project copy (the name
   is **Max Height**), and never write a credential, access key or AWS account
   ID.
-- Hit a non-obvious trap? Write it on the page that owns it and link it from
-  [[Gotchas]], in the same change.
+- Hit a non-obvious trap? Write it on the page that owns it and add a one-line
+  pointer in [[Gotchas]] in the same change; prune the row once fixed in code.
+- Removal is a normal operation: fold lasting conclusions into the owning
+  Decision or Component and delete pages whose subject is gone or superseded.
 
 ## Reverting a bad edit
 

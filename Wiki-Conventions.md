@@ -1,17 +1,24 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-11-01
-verified: 2026-10-02
+updated: 2026-12-16
+verified: 2026-12-16
 sources:
   - docs/llm-wiki-plan.md@3de6dca
   - .specify/memory/constitution.md
+  - https://github.com/quattro004/Agent004/issues/121
 related: [Home, Index, Log, Gotchas, Guide-Wiki-Contributing]
 -->
 
 # Wiki Conventions
 
 The schema layer for this wiki. Read this before writing a page.
+
+> **What this wiki is for:** A page earns its place if it holds **what someone
+> would otherwise have to re-learn** — how Max Height works now, why it is that
+> way, or what will bite you, and that is not already readable in one repo file.
+> The wiki is where project knowledge learned by doing lives; it is not a
+> summary of what is already written down.
 
 ## The three layers
 
@@ -57,13 +64,13 @@ Structure therefore comes from name prefixes and `_Sidebar`, never folders.
 
 | Prefix | Purpose |
 | --- | --- |
-| `Concept-` | Cross-cutting principles, one per constitutional theme |
-| `Component-` | Code entities, from `packages/**/src` |
-| `Contract-` | Interface contracts |
-| `Decision-` | ADR-style, one per resolved choice |
+| `Concept-` | Short principle statement plus links; war stories belong on the owning Component or Decision |
+| `Component-` | How each part works now (from `packages/**/src`). Main destination for knowledge |
+| `Contract-` | Interface contracts where the live protocol differs from, or is not covered by, a frozen spec |
+| `Decision-` | ADR-style, one per resolved choice, including options rejected and the evidence for them |
 | `Feature-` | Current state of a capability |
-| `Guide-` | Operational how-tos |
-| `Source-` | Distilled summary plus provenance for one raw source |
+| `Guide-` | Operational how-tos that do not fit `AGENTS.md` |
+| `Source-` | **External** material only (AWS/SDK docs, pricing, upstream behavior) still referenced by a Decision |
 
 Spine pages carry no prefix: `Home`, `_Sidebar`, `Index`, `Log`,
 `Wiki-Conventions`, `Gotchas`.
@@ -99,14 +106,20 @@ A source that has since left the tree is cited by **pinned git permalink** —
 
 - Every page is listed in [[Index]].
 - No orphans — every page has at least one inbound link.
-- Every `[[wikilink]]` resolves to an existing page.
+- Every `[[wikilink]]` resolves to an existing page (except on [[Log]], which is
+  append-only history so removed pages stay readable without rewriting past rows).
 - A valid metadata block with a known `type` and `status`.
 - Every path in `sources:` resolves — a live repo path, a `path@sha`
   permalink for a source that has been removed, or an absolute URL for an
   off-repo source such as a GitHub issue.
+- Every `Source-*` page cites at least one external URL (`http://` or `https://`);
+  in-repo files are linked directly from the owning page rather than summarized.
 - Filenames match an allowed prefix and are unique.
 - Page length is at most 300 lines; longer pages must split.
 - [[Log]] has an entry at least as new as the newest page `updated:`.
+- New [[Log]] rows (from `2026-12-16` onward) are at most 300 characters — one
+  sentence stating *why*, with no edited-page lists. Historical rows 1–111 are
+  frozen as-is.
 - Tables are intact — no blank line splitting one, and every row closes with
   `|`. GitHub ends a table at the first blank line, so both defects render as
   damage rather than as an error; two *adjacent* tables are still fine, since a
@@ -146,23 +159,29 @@ Agents working in a clone have these as the **`wiki` skill**
 thin procedural checklist that defers to this page for the rules. If you are
 editing in the browser, follow them by hand.
 
-**Ingest** — read the new source (spec, doc, issue, merged PR, AWS doc) → write
-or refresh its `Source-*` page → update every affected `Concept-`, `Component-`,
-`Contract-`, `Decision-` and `Feature-` page → update [[Index]] → append to
-[[Log]] → run `wiki:lint` → push.
+**Ingest** — read the new source (spec, doc, issue, merged PR, AWS doc) → if it
+is an external source still referenced by a Decision, write or refresh its
+`Source-*` page → update the **one** page that owns the fact (`Component-`,
+`Decision-`, `Contract-`, `Concept-`, or `Feature-`) and link from elsewhere →
+update [[Index]] → append a one-sentence row to [[Log]] stating *why* → run
+`wiki:lint` → push.
 
 **Query** — read [[Index]] first, drill into pages, answer **with citations**.
-If the answer is durable, **file it back as a new page**. This is what makes
-exploration compound instead of evaporating into chat history.
+If the answer is durable, **file it back on the owning page**. This is what
+makes exploration compound instead of evaporating into chat history.
 
 **Lint** — run `pnpm run wiki:lint`, then an LLM health pass: contradictions,
 claims stale against current code, orphans, concepts mentioned but lacking a
 page, missing cross-references, gaps worth researching.
 
-**Record a trap** — the standing rule: **when you hit a non-obvious trap, write
-it on the page that owns it and link it from [[Gotchas]] in the same change.**
-This is the human-facing counterpart to the `AGENTS.md` rule about keeping
-steering files current — same discipline, wider audience.
+**Record or prune a trap** — the standing rule: **when you hit a non-obvious
+trap, write it on the page that owns it and add a one-line pointer in
+[[Gotchas]] in the same change.** When a trap is fixed in code, prune its
+[[Gotchas]] row so only live traps remain.
+
+**Removal is a normal operation** — when a page's subject is gone, superseded,
+or no longer live, fold any lasting conclusion into the owning Decision or
+Component and delete the page, rather than marking it "historical."
 
 **Memory or wiki?** — agents also keep Copilot memories. A **user** memory
 follows one builder; a **repository** memory is shared with every contributor
