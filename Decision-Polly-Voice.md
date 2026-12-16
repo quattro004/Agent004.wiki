@@ -117,7 +117,7 @@ evaluates a different speech architecture rather than changing this path.
 | `Stephen` | Sharper articulation, but less warmth for the intended broadcaster tone. |
 | ElevenLabs | Much more expensive and raises voice-cloning/IP concerns. |
 | Google Cloud TTS | More expensive than Polly Neural in the cited comparison. |
-| Amazon Nova Sonic | Not a like-for-like alternative — it is speech-to-speech, so it would replace speech input and the text model too. Researched 2026-09-29, not evaluated as a decision; see [[Source-Nova-Sonic]]. |
+| Amazon Nova Sonic | Not a like-for-like alternative — it is speech-to-speech, so it would replace speech input and the text model too. Researched 2026-09-29, not evaluated as a decision; see [[Decision-Polly-Voice]]. |
 
 ## Open problem: written stutters are spelled out
 
@@ -259,6 +259,10 @@ stays. Whether a nested `prosody` rate is relative to the 115% outer rate or
 absolute is also unverified. Still open: in-app listening through the playback
 chain and the greeting-005 and non-`b` checks. See [[Source-Amazon-Polly]] for
 voice-dependent rate controls and `docs/audio-plan.md` for the commands.
+
+## Rejected: Amazon Nova Sonic (speech-to-speech)
+
+Researched 2026-09-29 and re-checked for Nova 2.5 Sonic in October 2026 ([blog](https://aws.amazon.com/blogs/aws/introducing-amazon-nova-sonic-human-like-voice-conversations-for-generative-ai-applications/), [docs](https://docs.aws.amazon.com/nova/latest/nova2-userguide/using-conversational-speech.html)): **not a Polly replacement, nothing adopted.** Nova Sonic is a unified speech-to-speech model (not a drop-in TTS synthesizer for Haiku's text), requires bidirectional streaming with an 8-minute reconnect loop, offers no SSML stutter control, and Nova 2.5 Sonic had no published model card at review time.
 
 ## Status/verification
 

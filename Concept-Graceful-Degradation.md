@@ -46,7 +46,7 @@ not the same as a cloud outage: the agent may still answer confidently from
 invalid results or from training data. For tool-dependent behavior, test both
 failed calls and success-shaped but invalid results, and make the safe response
 visible to the user. A failure-handling prompt can help, but it is not proof of
-safe behavior. [[Source-AWS-AgentCore-Resilience-Testing]] describes these
+safe behavior. [[Decision-Testing-Strategy]] describes these
 scenarios; it does not establish that Max Height currently handles every one.
 
 Graceful degradation also supports [[Concept-IP-And-Legal-Posture]] because the

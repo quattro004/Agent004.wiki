@@ -81,32 +81,18 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Guide-Wiki-Contributing]]
 - [[Guide-Spec-Kit-Iteration]] — changing spec artifacts without destroying them
 
-## Sources — distilled raw material
+## Sources — external reference material
 
-Each page summarizes one immutable source so an agent can absorb it without
-reading the original, while keeping a citable link back.
+External material (AWS/SDK docs, pricing, upstream behavior) still referenced by
+an active Decision or Component. In-repo files are linked directly from the
+owning page rather than summarized here.
 
 - [[Source-LLM-Wiki-Pattern]] — the Karpathy idea file this wiki implements
-- [[Source-AGENTS-md]] — the open `AGENTS.md` format: build commands belong in it; Copilot CLI reads it only at the git root and cwd
-- [[Source-AgentCore-Bidirectional-Streaming]] — AWS native WebSocket and WebRTC; researched, **not adopted**
 - [[Source-Strands-Harness-SDK-Docs]] — current `@strands-agents/sdk` docs, checked against the 1.19.0 typings; corrects the stale "hooks are observational" claim and the `limits` option names
-- [[Source-AWS-Prescriptive-Guidance-Strands-Agents]] — AWS's framework overview, current TypeScript quickstart, and qualifications on provider, multi-agent, and tool claims
-- [[Source-AWS-Open-Protocols-Strands-Agents-SDK]] — AWS's protocol map for MCP, A2A, AG-UI, and x402, with Python-example and pinned TypeScript SDK qualifications; **no adoption**
-- [[Source-Strands-Harness-Docs]] — the pre-assembled `@strands-agents/harness` (0.1.x): every default and its bearing on the constitution; **not used**, open for the architecture review
-- [[Source-AgentCore-Platform-2026]] — the expanded AgentCore service catalog
 - [[Source-AgentCore-Pricing]] — published rate card, for checking designs against [[Concept-Budget-Ceiling]]
-- [[Source-AWS-New-Account-Experience]] — AWS's new account type: projects, per-project **spend limits that pause at the cap** (minimum $20/month), Region pinned to `us-east-2` for US, and the cap-versus-Region trade-off; **no adoption**
 - [[Source-AWS-Infrastructure-Pricing]] — Oregon infrastructure rates and ongoing allowances for T138; public price lists avoid client-rendered table gaps, without waiving human confirmation
-- [[Source-AgentCore-Evaluations]] — managed LLM-as-judge agent evaluation; an alternative scorer for the golden set, **not adopted**
-- [[Source-AWS-Pricing-Calculator]] — whole-stack estimates; the public calculator excludes Free Tier, so it prices **gross**. In-console bill estimates cost $2 each after five a month, and share links expire after a year
 - [[Source-AgentCore-Long-Term-Memory]] — how extraction and consolidation work. The docs it links show **built-in strategies run inference cross-Region**, which conflicts with spec 003's in-Region rule. The INVALID-record claim is unconfirmed
 - [[Source-AgentCore-Web-Search-Tool]] — managed web search; adopted for `web_search` (see [[Decision-Web-Search-Provider]])
 - [[Source-Amazon-Polly]] — engines, rates, **free-tier expiry**, speech marks; voice/engine IAM condition keys are unsupported
-- [[Source-Nova-Sonic]] — speech-to-speech; researched 2026-09-29, **not a Polly replacement**, nothing adopted. Nova 2.5 Sonic (October 2026) is the same price, but has **no model card yet** and falls under the newer lifecycle policy
-- [[Source-Strands-Bidi-Agents]] — Strands' speech-to-speech `BidiAgent`, GA 2026-10-05: automates the 8-minute reconnect, echo cancellation and voice telemetry, but is **Python only**. The TypeScript SDK has none of it; **not adopted**
-- [[Source-Strands-Decider]] — a 2B **decision model** that scores options instead of generating text, from Strands Labs (October 2026). It reopens P5's live-judge question and is pitched for guardrails. The latency headline is GPU-only: about **1.6 s** on CPU. Python client only; **not adopted**
 - [[Source-Amazon-Nova-Lite]] — Amazon's own cheap text model; 3.3x cheaper than Haiku with built-in web grounding; Nova 2 Lite smoke-tested 2026-12-06, not yet reviewed (T152)
 - [[Source-Bedrock-Model-Lifecycle]] — Active/Legacy/EOL, why "EOL no sooner than" is a floor, and how a Legacy model **gets more expensive**
-- [[Source-Lambda-Web-Functions]] — Lambda's new port-listening HTTP form factor (Node.js 24, Arm64, SSE, CloudFront OAC, **no session affinity**). A better Q4 fallback than a hand-built streaming proxy; as an AgentCore replacement it is simpler to deploy and priced like committed V2 (about 22% under on-demand), but memory bills for the whole life of a fixed 2 GB environment. **Not adopted**
-- [[Source-AWS-Emulator]] — AWS's free local emulator of the AWS APIs, GA 2026-11-11. Its `v1.0.322` scores are a historical snapshot; separate FIS, SSM Automation/Parameter Store, and sample AgentCore-runtime tests make a local resilience spike plausible, but the complete workflow is unverified. **Not adopted**
-- [[Source-AWS-AgentCore-Resilience-Testing]] — AWS FIS + SSM faults inside a deployed Strands/AgentCore runtime; shows why tool-result corruption needs behavior-level tests and observability. Python example, **not adopted**; emulator can test some individual APIs, but not the exact combined flow

@@ -81,7 +81,7 @@ reserved for AWS, so do not declare an `AWS::Logs::LogGroup` or use
 
 ### Tool faults can look healthy
 
-AWS's [[Source-AWS-AgentCore-Resilience-Testing]] reports an experiment where
+AWS's [[Decision-Testing-Strategy]] reports an experiment where
 tool calls failed or returned corrupted data while CloudWatch error metrics
 stayed at zero and every runtime invocation returned HTTP 200. Availability
 signals alone therefore cannot show whether a tool-dependent answer used valid

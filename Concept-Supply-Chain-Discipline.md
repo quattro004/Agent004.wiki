@@ -286,7 +286,7 @@ Exact pins assume a version bump changes code we review. That fails for a
 pre-1.0 package whose own policy lets a **patch** add behavior that is **on by
 default**. The Strands harness is the worked example: its versioning page counts
 "adding new built-in tools or plugins" as non-breaking, and every built-in
-defaults on ([[Source-Strands-Harness-Docs]]). Its docs also advise
+defaults on ([[Decision-Strands-SDK]]). Its docs also advise
 `@strands-agents/harness@~0.1.0`, which this principle forbids.
 
 An exact pin holds until the next bump, and our grouped Dependabot version

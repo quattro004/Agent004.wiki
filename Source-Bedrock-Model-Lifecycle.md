@@ -41,7 +41,7 @@ is easy: it is the one search engines return, and it is the one titled simply
 "Model lifecycle".
 
 **The first exception is Nova 2.5 Sonic** (GA October 2026; see
-[[Source-Nova-Sonic]]). It falls under the *current* policy. Read 2026-10-09,
+[[Decision-Polly-Voice]]). It falls under the *current* policy. Read 2026-10-09,
 that policy differs in three ways:
 
 - It has **two Legacy periods, 6 months or 45 days**, and the card says which
@@ -135,7 +135,7 @@ Models relevant to this project, from the legacy policy's own table:
 | `anthropic.claude-sonnet-4-20250514-v1:0` | 2026-04-14 | 2026-10-14 | 2026-07-14 |
 | `anthropic.claude-opus-4-1-20250805-v1:0` | 2026-07-08 | 2027-01-08 | 2026-10-08 |
 
-Nova Sonic v1 is **already dead** — see [[Source-Nova-Sonic]], which was
+Nova Sonic v1 is **already dead** — see [[Decision-Polly-Voice]], which was
 written before this was checked and had to be corrected.
 
 Claude Haiku 4.5, Nova 2 Lite and Nova 2 Sonic appear nowhere in that table.

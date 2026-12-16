@@ -54,7 +54,7 @@ now goes back to cost, quality and the constitution. None is adopted here.
 | Nova 2 Lite (D2) | Cross-Region only, so ineligible | Eligible through an inference profile. See [[Source-Amazon-Nova-Lite]] |
 | Claude Haiku 5.5, Haiku 4.5 on mantle | "Not available for this account" (S0-3, S0-4) | **Unknown.** S0-4 tried Haiku 5.5's bare ID, but its card lists **no in-Region `bedrock-runtime` endpoint** (read 2026-10-30), only `us.` and `global.` profiles. Spec 003 adds probe S0-9 for the `us.` profile. If that is also refused, suspect the Free plan and re-probe after the upgrade |
 | AgentCore Memory built-in strategies | Run inference cross-Region | AWS documents no extra charge for that. See [[Source-AgentCore-Long-Term-Memory]] |
-| AgentCore Evaluations built-in evaluators | Run inference cross-Region | A cost and fit question only. See [[Source-AgentCore-Evaluations]] |
+| AgentCore Evaluations built-in evaluators | Run inference cross-Region | A cost and fit question only. See [[Concept-Personality-Gate]] |
 | Lambda@Edge | Unsupported on the Free plan | Available. The planned CloudFront Function is still cheaper and simpler. See [[Component-Infra-Stacks]] |
 
 ## Timing
@@ -96,10 +96,9 @@ existing account cannot convert, and AWS's docs describe no path (checked
 amendment A5 (spec 003, T153); see [[Concept-Budget-Ceiling]] and
 `specs/003-architecture-review/`. The analysis behind the decision follows.
 
-On 2026-11-02 the builder found AWS's new account experience, which adds
+On 2026-11-02 the builder found [AWS's new account experience](https://builder.aws.com/content/3Jjk5VP4G85LdDg3plnLLaDLXbF/the-new-way-to-start-on-aws), which adds
 **spend limits that pause a project at the cap, starting at $20/month**. The
-builder wants the monthly ceiling at $20, and the minimum matches. Full facts
-and sources are on [[Source-AWS-New-Account-Experience]]. Nothing is decided.
+builder wants the monthly ceiling at $20, and the minimum matches.
 
 - **Existing accounts do not convert.** Using it means a *new* account, and
   AWS is rolling it out to a subset of new customers, so it may not be offered

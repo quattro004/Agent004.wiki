@@ -101,7 +101,7 @@ messages", and uses assistant messages only as context
    the Free plan documents no cross-Region inference. On 2026-10-29, the
    builder chose not to rely on it, even though S0 found that it works
    ([[Decision-LLM-Model-Selection]]). This is the same trap as
-   [[Source-AgentCore-Evaluations]].
+   [[Concept-Personality-Gate]].
 
    **The builder clarified on 2026-10-30 that this stance is not absolute.**
    It is driven by the budget ([[Concept-Budget-Ceiling]]): cross-Region
@@ -163,4 +163,4 @@ messages", and uses assistant messages only as context
   ([[Decision-AWS-Account-Plan]]).
 
 See also: [[Component-Agent-Runtime]], [[Concept-Budget-Ceiling]],
-[[Source-AgentCore-Platform-2026]].
+[[Decision-AgentCore-Runtime-V2]].

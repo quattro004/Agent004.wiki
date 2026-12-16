@@ -43,7 +43,7 @@ chronological **log**.
 | Ingest / query / lint | The workflows section of [[Wiki-Conventions]] |
 | Content-oriented index | [[Index]] |
 | Chronological append-only log | [[Log]] |
-| Schema in the agent steering file | `AGENTS.md` and `.github/copilot-instructions.md`. The format itself is described on [[Source-AGENTS-md]] |
+| Schema in the agent steering file | `AGENTS.md` and `.github/copilot-instructions.md`. The format itself is described on [[Decision-Wiki-As-Knowledge-Base]] |
 | "Just a git repo of markdown" | The wiki repo, plus a gitignored local clone |
 
 ## What we changed, and why

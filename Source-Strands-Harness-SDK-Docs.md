@@ -28,7 +28,7 @@ The current documentation for `@strands-agents/sdk`, the package
 then, so the 2026-10-01 corrections are errors in this record, not version
 drift. **1.20.0 followed on 2026-10-08.** This page has not been re-read
 against it, and the pin is still 1.19.0. The pre-assembled product layered on
-top is [[Source-Strands-Harness-Docs]].
+top is [[Decision-Strands-SDK]].
 
 This page records what the docs say **now**, emphasising where they contradict
 what [[Decision-Strands-SDK]] was written against at 1.4.0 and 1.15.0; several
@@ -41,13 +41,13 @@ The docs now describe two separate products:
 | Name                   | Package                     | What it is                                                     |
 | ---------------------- | --------------------------- | -------------------------------------------------------------- |
 | **Strands Harness SDK** | `@strands-agents/sdk`       | Build-it-yourself primitives. **This is what we use.**          |
-| **Strands harness**     | `@strands-agents/harness`   | Pre-assembled agent with benchmarked defaults. [[Source-Strands-Harness-Docs]] |
+| **Strands harness**     | `@strands-agents/harness`   | Pre-assembled agent with benchmarked defaults. [[Decision-Strands-SDK]] |
 
 The GitHub repository is now `strands-agents/harness-sdk`.
 
 Beware: **"harness" now names three different things** — the two above plus
 **AgentCore Harness**, an unrelated managed agent-loop service from AWS (see
-[[Source-AgentCore-Platform-2026]]). Recorded in [[Gotchas]].
+[[Decision-AgentCore-Runtime-V2]]). Recorded in [[Gotchas]].
 
 ## Hooks are interceptive, not observational
 
@@ -195,7 +195,7 @@ history plus agent state so an agent resumes across restarts.
 - **Single writer, no lock.** Two live agents on one session id overwrite each
   other silently, and session creation is not atomic. The storage directory is
   trusted, and symlinks inside it are followed. Detailed on
-  [[Source-Strands-Harness-Docs]], whose checkpoints page documents these SDK
+  [[Decision-Strands-SDK]], whose checkpoints page documents these SDK
   managers.
 
 This overlaps with AgentCore Memory, which we have declared but not built. The
@@ -264,7 +264,7 @@ listed from its `package.json` `exports`, for the architecture review:
 | Area | Subpaths under `@strands-agents/sdk/` |
 | --- | --- |
 | Plugins | `vended-plugins/skills`, `context-offloader`, `context-injector`, `goal` |
-| Interventions | `vended-interventions/hitl`, `steering`, `cedar`. The core API (`InterventionHandler`, `InterventionActions`) is exported from the root, but the action *types* are not. See [[Source-Strands-Decider]] |
+| Interventions | `vended-interventions/hitl`, `steering`, `cedar`. The core API (`InterventionHandler`, `InterventionActions`) is exported from the root, but the action *types* are not. See [[Concept-Personality-Gate]] |
 | Tools | `vended-tools/` `shell`, `bash`, `file-editor`, `http-request`, `web-fetch`, `notebook`, `sleep`, `handoff-to-user` |
 | Memory stores | `vended-memory-stores/bedrock-knowledge-base`, `file-memory-store` |
 | Storage and search | `storage`, `session/s3-storage`, `storage/search/bm25`, `storage/search/qmd` |
@@ -294,5 +294,5 @@ unchanged.
 `packages/agent/package.json` actually pins **1.19.0**, which is still the
 latest release. The SDK requires **Node.js 22+** (`engines.node >=22.0.0`).
 
-See also: [[Source-Strands-Harness-Docs]], [[Decision-Strands-SDK]],
+See also: [[Decision-Strands-SDK]], [[Decision-Strands-SDK]],
 [[Component-Agent-Runtime]], [[Index]].

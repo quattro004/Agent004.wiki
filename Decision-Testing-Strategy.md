@@ -35,7 +35,7 @@ Use the following layered testing strategy:
 | `packages/agent/` | Vitest + `aws-sdk-client-mock` | Same Vitest pipeline, mocked Bedrock calls, pure handler tests |
 | `packages/infra/` | Jest + `aws-cdk-lib/assertions` | CDK has first-class Jest support and `Template.fromStack()` assertions |
 | Browser E2E | Playwright | WebSocket interception, audio element testing, Web Speech API mocking, cross-browser coverage |
-| Personality | AgentCore Evaluations | 50-case golden set, 6-dimension rubric, async batch scoring. **Superseded in part:** the set has 65 cases, and spec 003's S1 scores it with an offline judge script ([[Concept-Personality-Gate]], [[Source-AgentCore-Evaluations]]) |
+| Personality | AgentCore Evaluations | 50-case golden set, 6-dimension rubric, async batch scoring. **Superseded in part:** the set has 65 cases, and spec 003's S1 scores it with an offline judge script ([[Concept-Personality-Gate]], [[Concept-Personality-Gate]]) |
 
 The final repository quality gate is:
 
@@ -72,7 +72,7 @@ The wiki itself is intentionally outside `pnpm run validate` because the local
 
 Every AWS call in the table above is **mocked**, so the suite asserts what we
 called, never that AWS would have accepted it. That gap was re-examined when AWS
-released [[Source-AWS-Emulator]], a free local emulator of the AWS APIs, on
+released [[Decision-Testing-Strategy]], a free local emulator of the AWS APIs, on
 2026-11-11.
 
 **It was not adopted, and no test tooling changed.** The reasons are recorded in
@@ -93,19 +93,18 @@ described below.
 
 ## Tool-level resilience experiments - reviewed 2026-11-19
 
-[[Source-AWS-AgentCore-Resilience-Testing]] demonstrates FIS-controlled faults
+AWS's [AgentCore resilience-testing post](https://aws.amazon.com/blogs/architecture/resilience-testing-your-agents-on-amazon-bedrock-agentcore/) demonstrates FIS-controlled faults
 inside a deployed AgentCore runtime and measures whether the agent refuses,
 recovers, or fabricates after a tool failure. This complements the existing
 mocked tool tests, but its Python `chaos_plugins()` implementation is not
 directly usable by Max Height's TypeScript agent. No FIS/SSM experiment lane
 is adopted.
 
-AWS Emulator has individual fidelity tests for FIS experiment lifecycle, SSM
+[AWS Emulator](https://docs.aws.amazon.com/emulator/latest/userguide/what-is-service.html) has individual fidelity tests for FIS experiment lifecycle, SSM
 Automation/Parameter Store, and a small invokable AgentCore runtime. The exact
 FIS -> SSM -> AgentCore workflow is not covered as one test, so the emulator
 is only a candidate for an opt-in spike, not a substitute for a dedicated AWS
-runtime test. See [[Source-AWS-Emulator]] for the release and score
-qualifications.
+runtime test.
 
 An adopted deployed experiment would add AWS service use and resources.
 Treat that as a new capability/cost decision requiring Spec Kit and a
@@ -120,7 +119,7 @@ change.
 | Vitest for CDK | Not the AWS-supported path for CDK assertions. |
 | Cypress for E2E | Weaker fit for native WebSocket interception. |
 | Tests after implementation | Violates the mandatory TDD workflow and previously caused drift. |
-| AWS Emulator as a local integration layer | Reviewed 2026-11-11 and held for existing infrastructure tests; a resilience-specific spike was reviewed 2026-11-19 and remains unadopted. See [[Source-AWS-Emulator]] and [[Source-AWS-AgentCore-Resilience-Testing]]. |
+| AWS Emulator as a local integration layer | Reviewed 2026-11-11 and held for existing infrastructure tests (no IAM evaluation, low CloudFormation fidelity); a resilience-specific spike was reviewed 2026-11-19 and remains unadopted. |
 
 ## Status/verification
 

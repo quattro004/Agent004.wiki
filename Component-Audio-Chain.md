@@ -256,7 +256,7 @@ visible in the graph above:
 
 Together these split the migration question in two: swapping TTS keeps the
 character effects and the MVP mouth, and costs the V1 lip-sync path. See
-[[Source-Nova-Sonic]].
+[[Decision-Polly-Voice]].
 
 ## Gotchas
 

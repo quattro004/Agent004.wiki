@@ -80,7 +80,7 @@ Budget risk is not limited to obvious infrastructure. Reviewers should look for:
   decision nobody wrote down. The Strands harness, for instance, turns on
   reasoning, a background subagent, a summarizing model behind `web_fetch` and
   background memory extraction unless each is disabled
-  ([[Source-Strands-Harness-Docs]]); SDK hooks can `retry` a model call or
+  ([[Decision-Strands-SDK]]); SDK hooks can `retry` a model call or
   `resume` an invocation ([[Source-Strands-Harness-SDK-Docs]]).
 
 If a feature is useful but pushes the projected monthly total above **$8**, the
@@ -127,7 +127,7 @@ combined with the tool definitions is unverified. Until someone checks, this is
 an *unproven* saving rather than an unexploited one. Tracked as issue **#49**.
 See [[Source-Strands-Harness-SDK-Docs]] and [[Decision-LLM-Model-Selection]].
 
-Rate cards price one service at a time. [[Source-AWS-Pricing-Calculator]]
+Rate cards price one service at a time. [[Concept-Budget-Ceiling]]
 prices a whole stack, and is how the as-built architecture will be checked
 against a month of measured spend. The public calculator excludes Free Tier, so
 it prices **gross**. That is the right basis for a credit-funded account, whose
@@ -237,7 +237,7 @@ amendment (T156). There is **no mandatory voice cut**, but the unused viseme
 call (#47) must be settled before the first deployment (T154).
 
 AWS's own spend limit (new accounts only, minimum $20, pauses the project at the
-cap) is not being adopted: see [[Source-AWS-New-Account-Experience]] and
+cap) is not being adopted: see [[Decision-AWS-Account-Plan]] and
 [[Decision-AWS-Account-Plan]].
 
 ### The voice path is free, but on a timer
@@ -261,7 +261,7 @@ whether the unused viseme call should be deferred. See [[Source-Amazon-Polly]]
 and [[Decision-Polly-Voice]].
 
 Any successor that bills continuously rather than per character would change
-the *shape* of this risk — but not necessarily its size. [[Source-Nova-Sonic]]
+the *shape* of this risk — but not necessarily its size. [[Decision-Polly-Voice]]
 now carries published rates and a worked comparison, and the speech-to-speech
 option came out slightly **cheaper** than Polly's double-billed dual call.
 

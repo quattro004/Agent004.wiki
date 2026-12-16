@@ -38,11 +38,10 @@ offline, consistent with P5.
 Nothing has scored it yet: spec 001's T070 never ran. Spec 003's S1 spike
 (`specs/003-architecture-review/contracts/s1-golden-set.md`) sets an absolute
 bar over all 65 cases. Deterministic checks run first, then an offline Bedrock
-judge script, then builder spot-checks. [[Source-AgentCore-Evaluations]] is the
-managed alternative. Its custom evaluators could hold the six rubric dimensions
-and a Lambda could run the auto-fail checks. But it is a new AWS service, and
-it is not adopted. Its built-in evaluators run cross-Region, which matters only
-until the Free plan ends ([[Decision-AWS-Account-Plan]]).
+judge script, then builder spot-checks. [AgentCore Evaluations](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/evaluations.html) is the
+managed alternative (custom evaluators could hold the six rubric dimensions and
+a Lambda could run auto-fail checks), but it is a new AWS service and is **not
+adopted** (built-in evaluators also run cross-Region).
 
 **The first live evidence came from a smoke run, not S1.** On 2026-12-06 the
 builder sent 55 golden-set cases straight to Bedrock from CloudShell (single-turn,
@@ -81,7 +80,7 @@ call per response would add latency, double part of the inference cost, and
 create feedback-loop hazards where the judge influences what it judges.
 
 **Small decision models do not answer the question, only reopen it.** A model
-like [[Source-Strands-Decider]] scores options in one forward pass instead of
+like [Strands Decider](https://strandsagents.com/blog/introducing-strands-decider/) (2B Python-only decision model, ~1.6 s on CPU, **not adopted**) scores options in one forward pass instead of
 generating text. That weakens the cost and latency arguments, though only on a
 GPU. It leaves the feedback-loop hazard intact: its `Guide` verdict is written
 back into the model's turn. P5 does not say whether such a model is an "LLM",

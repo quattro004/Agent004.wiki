@@ -51,6 +51,6 @@ Max Height is the core interactive TV experience: a visitor powers on a CRT-styl
 
 ## Current capability boundary
 
-The current repo supports a local, mostly frontend-realized core experience with static greetings, avatar/theme presentation, audio-chain hooks, typed frontend messaging, and an agent HTTP skeleton. It should not be described as fully deployed, fully memory-enabled, streaming live turns, or contract-complete until C4/C5 and the WebSocket handler gaps are closed. Model alternatives such as [[Source-Amazon-Nova-Lite]] (#50) and voice alternatives such as [[Source-Nova-Sonic]] (#48) are research candidates, not parts of the built path.
+The current repo supports a local, mostly frontend-realized core experience with static greetings, avatar/theme presentation, audio-chain hooks, typed frontend messaging, and an agent HTTP skeleton. It should not be described as fully deployed, fully memory-enabled, streaming live turns, or contract-complete until C4/C5 and the WebSocket handler gaps are closed. Model alternatives such as [[Source-Amazon-Nova-Lite]] (#50) and voice alternatives such as [[Decision-Polly-Voice]] (#48) are research candidates, not parts of the built path.
 
 Use [[Contract-Message-Protocol]] and [[Contract-WebSocket-API]] when implementing the transport and turn flow; use [[Contract-Greeting-Manifest]] and [[Contract-Re-Engagement-Manifest]] when changing static content pools.

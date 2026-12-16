@@ -49,7 +49,7 @@ constitution is amended.
 **Open question: developer tooling.** P1 says "all LLM inference" and does not
 distinguish between the product and the tools around it. Running a small local
 model to pre-screen offline evaluation runs is one example, as with
-[[Source-Strands-Decider]]. Offline evaluation is the use P5 permits, but it is
+[[Concept-Personality-Gate]]. Offline evaluation is the use P5 permits, but it is
 still inference outside AWS, so ask before assuming it is allowed. A model
 hosted server-side on AWS satisfies P1, but it is new compute. That makes it a
 cost-model change and a Spec Kit trigger.

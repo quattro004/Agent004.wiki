@@ -116,7 +116,7 @@ to ship Memory in the first deployment (see `specs/003-architecture-review/`).
 These rates were human-read again on 2026-10-18, unchanged. Built-in rates
 include the judge model's usage. Custom evaluators do **not**: their model
 usage is billed separately in your account. See
-[[Source-AgentCore-Evaluations]] for why only custom evaluators may work on
+[[Concept-Personality-Gate]] for why only custom evaluators may work on
 the Free plan.
 
 ## Policy

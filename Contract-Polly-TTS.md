@@ -121,7 +121,7 @@ Step 7 is also the project's only tie to a Polly-specific feature. Viseme
 speech marks are how Polly exposes phoneme timing; the MVP's analyser-driven
 binary mouth does not need them, but the V1 3D lip-sync this contract stores
 them for does. Any future change of TTS provider has to answer where visemes
-come from, which is why [[Source-Nova-Sonic]] treats it as a migration cost
+come from, which is why [[Decision-Polly-Voice]] treats it as a migration cost
 rather than a detail.
 
 ## Verified implementation status

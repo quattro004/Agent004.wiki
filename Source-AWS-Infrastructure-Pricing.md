@@ -86,7 +86,7 @@ enterprise billing merely because the sign-in flow uses OIDC protocols.
 
 The Lambda rates above are for **Event Functions**, including deployment and
 operational handlers. They are not the Web Functions rates described on
-[[Source-Lambda-Web-Functions]].
+[[Decision-AgentCore-Runtime-V2]].
 
 ## CloudFront: price the configured plan
 

@@ -170,7 +170,7 @@ change together:
 
 The 32 KB maximum message size already matches. Full detail, including the
 WebRTC option and its budget implications, is on
-[[Source-AgentCore-Bidirectional-Streaming]].
+[[Decision-AgentCore-Runtime-V2]].
 
 ## Verified implementation status
 

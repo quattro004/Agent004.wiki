@@ -88,7 +88,7 @@ agentic workloads:
 
 Input modalities are text, image and video. Unlike Nova 2 Omni, Nova 2 Lite
 does **not** take audio — it is a text model, not a speech one. For the
-speech-to-speech option see [[Source-Nova-Sonic]].
+speech-to-speech option see [[Decision-Polly-Voice]].
 
 ## Pricing
 

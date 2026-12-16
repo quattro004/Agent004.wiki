@@ -125,7 +125,7 @@ invocation. #45 owns the streaming change, not this documentation update.
 
 ## Resilience-testing reference
 
-[[Source-AWS-AgentCore-Resilience-Testing]] describes a Python
+[[Decision-Testing-Strategy]] describes a Python
 `chaos_plugins()` integration controlled by FIS and SSM. The current
 `createMaxHeightAgent()` registers its tools without a `plugins` option, and
 the pinned Strands dependency is the TypeScript SDK; the blog's implementation
@@ -141,7 +141,7 @@ There is no MCP or A2A integration in this runtime. The browser contract remains
 the custom WebSocket frames in [[Contract-WebSocket-API]]; the current HTTP/SSE
 agent path is not an AG-UI integration. None of these protocols, including
 x402 payments, is adopted. See
-[[Source-AWS-Open-Protocols-Strands-Agents-SDK]] for the protocol map and
+[[Decision-Strands-SDK]] for the protocol map and
 version-specific qualifications.
 
 ## Memory behavior
@@ -214,4 +214,4 @@ findings about current code. The fixes are planned, not built. See
 - Native invocation limits (`limits: { turns, outputTokens, totalTokens }` on `agent.invoke`) exist but **reset on every invocation**, so they cannot implement our per-session caps. They are an inner guard, not a replacement. (Until 2026-10-01 this page named them `maxTurns` / `maxTotalTokens` / `maxOutputTokens`, which do not exist in 1.19.0.)
 - Even the 50-turn/20k-token/30-minute application limits only bind a cooperative client: `/invocations` trusts a caller-supplied `sessionId`, and omitting it creates a fresh budget each turn. The endpoint is not authenticated. #55 owns a binding cap; see [[Concept-Budget-Ceiling]].
 - `webSearchTool.ts` calls AgentCore's **`InvokeWebSearch`** through an injected `BedrockAgentCoreClient`, signed with the runtime role, so it needs **no API key** and no SSM parameter. It replaced Google Custom Search on 2026-11-16 because Google's API is closed to new customers and ends 2027-01-01. The first 5,000 queries a month are free, then $7.00/1,000; the hard stop denies the action. `searchForTurn` now awaits the persisted session claim before calling the tool, and turn-local `sent` is for metering/source reporting rather than a second increment at final session write. Quality is untested. See [[Decision-Web-Search-Provider]] and [[Source-AgentCore-Web-Search-Tool]].
-- **Tool callbacks execute with the runtime process's permissions.** This runtime uses custom news, weather, and web-search callbacks that make outbound HTTP requests and read API-key variables from the environment; it does not register the quickstart's file editor or shell tools. Audit a new tool's filesystem, network, and shell behavior and keep credentials and IAM scope tight. See [[Concept-Credential-Hygiene]] and [[Source-AWS-Prescriptive-Guidance-Strands-Agents]].
+- **Tool callbacks execute with the runtime process's permissions.** This runtime uses custom news, weather, and web-search callbacks that make outbound HTTP requests and read API-key variables from the environment; it does not register the quickstart's file editor or shell tools. Audit a new tool's filesystem, network, and shell behavior and keep credentials and IAM scope tight. See [[Concept-Credential-Hygiene]] and [[Decision-Strands-SDK]].

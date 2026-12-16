@@ -30,14 +30,14 @@ Bedrock orchestration layer. That keeps shared types and tooling aligned across
 the repo.
 
 AWS's broader framework overview and its linked TypeScript quickstart are
-summarized in [[Source-AWS-Prescriptive-Guidance-Strands-Agents]]. They describe
+summarized in [[Decision-Strands-SDK]]. They describe
 available options, not a change to this SDK decision or evidence that Max Height
 uses every listed capability.
 
 AWS's open-protocols article gives a separate map of MCP, A2A, AG-UI, and x402.
 It is architecture context, not an adoption decision; its Python examples and
 the pinned TypeScript SDK's verified protocol surface are distinguished in
-[[Source-AWS-Open-Protocols-Strands-Agents-SDK]].
+[[Decision-Strands-SDK]].
 
 ## Decision
 
@@ -125,7 +125,7 @@ Its defaults are a general-purpose task agent's — Opus 5 with reasoning, a hos
 shell, file write, a background subagent, background memory extraction — and
 they collide with P2, P3 and P6. Turned off, what remains is the agent
 `createMaxHeightAgent()` already builds, plus a 0.x dependency whose patch
-releases may add default-on tools. See [[Source-Strands-Harness-Docs]].
+releases may add default-on tools ([Strands Harness docs](https://strandsagents.com/docs/user-guide/harness/)).
 
 **This page does not decide adoption.** It records that the option exists and
 was not considered, so the architecture review weighs it on the evidence.
@@ -133,12 +133,13 @@ was not considered, so the architecture review weighs it on the evidence.
 ## Open for the architecture review: real-time voice is Python-only
 
 Strands' speech-to-speech API, `BidiAgent`, went GA on 2026-10-05 **for
-Python only**. The pinned 1.19.0 and the latest 1.20.0 TypeScript releases
+Python only** ([blog](https://strandsagents.com/blog/bidi-agents-now-ga/)). The pinned 1.19.0 and later TypeScript releases
 export nothing equivalent. Real-time voice through Strands would therefore
 reopen the *Python Strands SDK* alternative rejected above, as a second agent
 runtime. The TypeScript route skips Strands entirely and calls Bedrock's
-bidirectional stream directly. See [[Source-Strands-Bidi-Agents]]. Nothing is
-decided here.
+bidirectional stream directly.
+
+AWS's [Prescriptive Guidance on Strands Agents](https://docs.aws.amazon.com/prescriptive-guidance/latest/agentic-ai-frameworks/strands-agents.html) and [Open Protocols with Strands](https://aws.amazon.com/blogs/opensource/open-protocols-with-the-strands-agents-sdk/) (MCP, A2A, AG-UI, x402) were also reviewed with no adoption; both use Python examples and do not change our pinned TypeScript SDK posture.
 
 ## Status/verification
 

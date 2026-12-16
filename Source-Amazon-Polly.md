@@ -36,7 +36,7 @@ to us but indicates the service tier it sits in.
 
 Polly is TTS and only TTS. It does not listen, and it does not decide what to
 say. That is the distinction that matters when comparing it to
-[[Source-Nova-Sonic]].
+[[Decision-Polly-Voice]].
 
 ## Engines and rates
 
@@ -179,4 +179,4 @@ Three facts to carry forward:
    next year's — and on a Free-plan account it may never apply (unverified).
 
 See also: [[Decision-Polly-Voice]], [[Contract-Polly-TTS]],
-[[Source-Nova-Sonic]], [[Concept-Budget-Ceiling]], [[Index]].
+[[Decision-Polly-Voice]], [[Concept-Budget-Ceiling]], [[Index]].
