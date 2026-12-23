@@ -44,6 +44,7 @@ Every page on this wiki. Read this first; drill in from here.
 - [[Component-State-Stores]] — Zustand stores and their ownership boundaries.
 - [[Component-Agent-Runtime]] — Strands agent, tools, memory, personality.
 - [[Component-Infra-Stacks]] — the CDK stacks.
+- [[Component-Release-Workflow]] — draft: the continuous-delivery workflow on PR #125 (disabled until the pilot) and the traps its review found.
 
 ## Contracts — interfaces that must not drift
 

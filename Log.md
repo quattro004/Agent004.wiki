@@ -132,5 +132,6 @@ resolved — see [[Wiki-Conventions]].
 | 111 | 2026-12-14 | **Recorded Max's creator rule after PR #119 merged** (stacked on #118, which also merged). With the prompt silent, Haiku 4.5 credited Anthropic; Max now names his creator, Reese Hodge, and never an AI company. The builder chose the short name over his full one because this wiki and the repo are public. Added to [[Source-Personality-Bible]] § Guardrails, with the caveat that MI-004 is not yet scored live. |
 | 112 | 2026-12-16 | **Completed wiki cleanup (#121).** Removed 29 stale/in-repo/unadopted `Source-*` pages (86→57), trimmed verbose Concepts and `Gotchas` to live facts, and enforced external-only `Source-*` and ≤300-char `Log` rows in `wiki:lint` ([[Decision-Wiki-As-Knowledge-Base]]). |
 | 113 | 2026-12-16 | **Recorded why test output must stay silent.** Noise in `validate` hid two failing infra tests and seven agent tests reaching real AWS; setup guards now fail act warnings and unmocked SDK calls ([[Guide-Validation-Gate]]). |
+| 114 | 2026-12-23 | **Started [[Component-Release-Workflow]] as a draft because PR #125's review found fail-open, concurrency, masked-output and ECR traps worth keeping before the pilot.** The workflow is unmerged and disabled, so revert this page separately if the PR is reworked. |
 
 See also: [[Index]], [[Home]].

@@ -1,7 +1,7 @@
 <!--meta
 type: guide
 status: current
-updated: 2026-12-13
+updated: 2026-12-23
 verified: 2026-09-30
 sources:
   - specs/001-max-height-ai-character/quickstart.md
@@ -184,6 +184,13 @@ The quickstart documents a Lambda `live` alias for the WebSocket handler so a
 bad handler deploy can be rolled back by repointing the alias to a known-good
 version. Treat rollback commands as operational runbooks and keep any concrete
 resource identifiers out of wiki pages.
+
+## Automated releases
+
+Spec 004 replaces the manual deploy of `MaxHeight-Agent` and
+`MaxHeight-Frontend` with an approval-gated workflow. It is a draft on PR #125
+and disabled until the supervised pilot; until then the manual path above is
+the only one. See [[Component-Release-Workflow]].
 
 ## Before and after deployment
 

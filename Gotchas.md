@@ -50,6 +50,9 @@ is fixed or no longer applies. See [[Wiki-Conventions]].
 | Spec Kit: upgrade with `uv tool install --force` + `specify integration upgrade` (never `init --here --force` or Windows `self upgrade`), keep `.ps1` LF, never hand-edit `.specify/extensions.yml` or patch `.specify/extensions/` | [[Decision-Spec-Kit-Upgrade]] |
 | `speckit.plan`/`speckit.tasks` regenerate destructively; `speckit.checklist` writes; Copilot CLI `/agent speckit.clarify` takes the question on the *next* line | [[Guide-Spec-Kit-Iteration]] |
 | MCP config must stay in parity across `.mcp.json` (`mcpServers`) and `.vscode/mcp.json` (`servers`), HTTP-only | [[Guide-MCP-Servers]] |
+| Workflow bash: `errexit` is off inside `$(...)`, `if` and `&&`/`||`, so a failed read that feeds a decision fails open — write it to a file at the step's top level | [[Component-Release-Workflow]] |
+| A concurrency group keeps one running and one pending run, and a newer run replaces the pending one — runs that only skip need their own group | [[Component-Release-Workflow]] |
+| The runner silently drops a job output that contains a masked value (an ARN holding the account ID) — pass the change set UUID instead | [[Component-Release-Workflow]] |
 
 ## AWS, runtime and infrastructure
 
@@ -81,6 +84,7 @@ is fixed or no longer applies. See [[Wiki-Conventions]].
 | AgentCore Memory built-in strategies route cross-Region; `eventExpiryDuration` expires short-term events only, never long-term records | [[Source-AgentCore-Long-Term-Memory]], [[Component-Agent-Runtime]] |
 | CloudFront `errorResponses` are distribution-wide (can turn API 403 into HTML 200); `cloudfront.Function` defaults to JS 1.0 (set `JS_2_0`); `Tags.of` skips `CfnBudget` | [[Component-Infra-Stacks]] |
 | Some AWS pricing tables render client-side — use public regional Price List files and verify free-tier terms separately | [[Source-AWS-Infrastructure-Pricing]] |
+| ECR `batch-delete-image` exits 0 with HTTP 200 and a `failures` list — read the list, treating `ImageNotFound` as success | [[Component-Release-Workflow]] |
 
 ## Product and frontend
 
