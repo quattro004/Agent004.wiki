@@ -88,8 +88,37 @@ property 9). Record writes chain
 on their own ETags (`record_put`), so a write that lost a race fails instead of
 overwriting.
 
+**6. Each step is a fresh shell, and a loop can swallow its own list.**
+Each step runs in a fresh shell, so a helper from `release-lib.sh` is missing
+unless that step sources it. A `while read` loop reads stdin, and `aws`, `gh` and
+the cmd.exe interop shim swallow it, so a later item is silently skipped (a probe
+dropped 5 of 105 images). Loops read their list from a file on a dedicated fd
+(`<&3`), and `release-workflow.test.ts` rejects process substitution and any
+loop that does not.
+
+**7. Validation errors must not echo input.** `record.ts` names the failing rule,
+never an unknown field name from a record the prepare role wrote, because that
+text reaches the public log.
+
+**8. The decision is made late, and a window always remains.**
+`plan-execute` rereads the `main` head, latest candidate and baseline just before
+the change set starts, and the known-good commit is trusted as the diff base only
+while production's live template hashes match it (tasks C40, C41). The site
+archive is pinned to an S3 object version and rechecked around the frontend
+stack, but after that stack the check can only detect, not prevent (C42).
+
+**9. Cleanup trusts the repository listing, never a record.** The prepare role
+writes `candidates/` records, so a digest in one is not proof the image is ours.
+Cleanup lists the bootstrap repository and deletes only images whose tags are all
+`md-release-*` and outside the keep set; records only protect. The listing also
+reclaims an image staged by a run that failed before writing a record (C43).
+
 ## Decisions worth knowing
 
+- **`RELEASE_ENABLED` gates the workflow.** The repository variable
+  `vars.RELEASE_ENABLED == 'true'` is in both the gate `if:` and the concurrency
+  group, so a clone or a re-enabled workflow does nothing until the owner sets it
+  (C39). The variable name is this branch's choice, not a spec number.
 - **The site marker is a content hash, not the commit SHA.** `release.json`
   holds a SHA-256 over every file the site serves
   (`packages/frontend/scripts/releaseMarker.ts`), and verification requires the
