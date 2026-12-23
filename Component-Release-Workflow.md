@@ -113,6 +113,24 @@ Cleanup lists the bootstrap repository and deletes only images whose tags are al
 `md-release-*` and outside the keep set; records only protect. The listing also
 reclaims an image staged by a run that failed before writing a record (C43).
 
+**10. Cleanup keeps what production runs now, and one hole is accepted.** A
+manual Agent deploy publishes `md-release-*` images and moves production without
+a record or the concurrency group, so cleanup reads the live runtime's image
+digest itself (`liveDigest`) and keeps it, and rechecks each image's tags with
+`check-image-tags` (a non-empty list, all `md-release-*`) because a jq test that
+accepted `null` and `[]` let an untagged image through (C44). Do not deploy the
+Agent by hand while a release runs. The prepare role's `PutImage` can still tag
+an unrelated image into the delete set; the owner accepted that rather than
+stop reclaiming images from runs that failed before release (T066).
+
+**11. A change set and the site archive are checked against what the run
+built.** `prepare` compares each change set's original template hash with the
+synthesized one (`check-change-set-templates`) and unzips the recorded site
+archive version to `diff -r` it against `cdk.out/asset.<hash>` (C45). Both
+assumptions are unverified until the pilot (T063). On a known-good mismatch the
+record's `deployedCommitBefore` is `unknown`, and the summary sanitizer has no
+hex-neighbour exemption, so reason text cannot hide an account ID (C46).
+
 ## Decisions worth knowing
 
 - **`RELEASE_ENABLED` gates the workflow.** The repository variable

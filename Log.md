@@ -134,5 +134,6 @@ resolved — see [[Wiki-Conventions]].
 | 113 | 2026-12-16 | **Recorded why test output must stay silent.** Noise in `validate` hid two failing infra tests and seven agent tests reaching real AWS; setup guards now fail act warnings and unmocked SDK calls ([[Guide-Validation-Gate]]). |
 | 114 | 2026-12-23 | **Started [[Component-Release-Workflow]] as a draft because PR #125's review found fail-open, concurrency, masked-output and ECR traps worth keeping before the pilot.** The workflow is unmerged and disabled, so revert this page separately if the PR is reworked. |
 | 115 | 2026-12-24 | **Added the second review's traps to [[Component-Release-Workflow]]: sourcing the lib per step, reading loops on their own fd, and cleanup deleting from the repository listing rather than from a record.** Still a draft until the pilot. |
+| 116 | 2026-12-24 | **Added the third review's traps to [[Component-Release-Workflow]]: cleanup keeping the live digest and rechecking tags strictly, and the change set and site archive checked against what the run built.** One ECR tagging residual is accepted, not fixed. |
 
 See also: [[Index]], [[Home]].
