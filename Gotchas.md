@@ -87,7 +87,8 @@ is fixed or no longer applies. See [[Wiki-Conventions]].
 | ECR `batch-delete-image` exits 0 with HTTP 200 and a `failures` list — read the list, treating `ImageNotFound` as success | [[Component-Release-Workflow]] |
 | Cleanup must not trust a candidates/ record: the prepare role writes them, so delete only repository images tagged entirely md-release-* and use records only to keep | [[Component-Release-Workflow]] |
 | Cleanup must also keep the digest production runs right now (a manual Agent deploy bypasses the release record and group), and its per-image tag recheck must require a non-empty all-md-release-* list, never `null` or `[]` | [[Component-Release-Workflow]] |
-| Workflow bash: each step is a fresh shell (source the lib again), and a while read loop must take its list on its own fd or ws/gh eat it | [[Component-Release-Workflow]] |
+| Workflow bash: each step is a fresh shell (source the lib again), and a while read loop must take its list on its own fd or aws/gh eat it | [[Component-Release-Workflow]] |
+| A pre-existing image tag is not proof of its content: cdk skips build and push when it exists, so the recorded digest must be vouched for by a release, the running image or this run's own build | [[Component-Release-Workflow]] |
 
 ## Product and frontend
 

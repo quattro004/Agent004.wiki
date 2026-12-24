@@ -131,6 +131,19 @@ assumptions are unverified until the pilot (T063). On a known-good mismatch the
 record's `deployedCommitBefore` is `unknown`, and the summary sanitizer has no
 hex-neighbour exemption, so reason text cannot hide an account ID (C46).
 
+**12. A tag that already exists is not proof of its content.** cdk skips the
+build and the push when `md-release-<hash>` exists, and the prepare role can
+write any tag, so a pre-created tag would make the recorded digest the
+attacker's and `release`'s live-digest check circular. `prepare` runs
+`check-image-provenance` first: an image this run built must match the
+registry, and a reused one must equal the known-good record's or the running
+image's digest (C47). A rerun whose unreleased image is neither fails closed
+until the source changes or the owner deletes the tag. A compromised running
+job can still misreport, which is accepted. The docker `.Id` meaning and the
+manifest shape are unverified until the pilot (T063). Two smaller traps from
+the same review: `get-object --version-id` needs `s3:GetObjectVersion` (C48),
+and a header check must read values, since an empty CSP or `max-age=0` has
+every header name (C49).
 ## Decisions worth knowing
 
 - **`RELEASE_ENABLED` gates the workflow.** The repository variable
